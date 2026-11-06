@@ -166,6 +166,8 @@ Every assumption in the project, why it was chosen, and how it was validated. Ge
 
 **8. The capacity bottleneck depends on assumptions (I4, I5, R2).** Layer 2 shows capacity is priced only on days 18-19, and those prices disappear without the ending-stock rule. Under the realistic-cost preset, they fall from a sum of 800 to 11 CU per line hour.
 
+**9. The fill-rate constraint doesn't bind because of the cost data (R1, S2).** Unit costs from the published range are only 4-20% of real M5 prices, so serving always beats losing a sale. See `fill_rate_diagnostic.md`.
+
 ## Sources
 
 Secondary sources are marked. Published details are in `references.md`.

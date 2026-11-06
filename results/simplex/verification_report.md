@@ -24,17 +24,17 @@ Times are for the solve only. Median of 5 runs, except the complete LP (1 run) a
 
 | Case | Rows | Variables | Solver | Status | Objective | Iterations | Median seconds |
 |---|---|---|---|---|---|---|---|
-| small | 95 | 62 | Revised simplex (Python, from scratch) | optimal | 65,005.6155 | 43.0000 | 0.0127 |
-| small | 95 | 62 | HiGHS simplex | optimal | 65,005.6155 | - | 0.0121 |
-| small | 95 | 62 | HiGHS interior point | optimal | 65,005.6155 | - | 0.0130 |
-| small | 95 | 62 | MATLAB revised simplex | optimal | 65,005.6155 | 42.0000 | 0.0838 |
-| medium | 355 | 392 | Revised simplex (Python, from scratch) | optimal | 172,122.6335 | 270.0000 | 1.2827 |
-| medium | 355 | 392 | HiGHS simplex | optimal | 172,122.6335 | - | 0.0390 |
-| medium | 355 | 392 | HiGHS interior point | optimal | 172,122.6335 | - | 0.0464 |
-| medium | 355 | 392 | MATLAB revised simplex | optimal | 172,122.6335 | 753.0000 | 2.5095 |
-| full | 1027 | 1260 | Revised simplex (Python, from scratch) | optimal | 534,722.1692 | 780.0000 | 62.3600 |
-| full | 1027 | 1260 | HiGHS simplex | optimal | 534,722.1692 | - | 0.1165 |
-| full | 1027 | 1260 | HiGHS interior point | optimal | 534,722.1692 | - | 0.1393 |
+| small | 95 | 62 | Revised simplex (Python, from scratch) | optimal | 65,005.6155 | 43.0000 | 0.0126 |
+| small | 95 | 62 | HiGHS simplex | optimal | 65,005.6155 | - | 0.0120 |
+| small | 95 | 62 | HiGHS interior point | optimal | 65,005.6155 | - | 0.0134 |
+| small | 95 | 62 | MATLAB revised simplex | optimal | 65,005.6155 | 42.0000 | 0.0814 |
+| medium | 355 | 392 | Revised simplex (Python, from scratch) | optimal | 172,122.6335 | 270.0000 | 1.2287 |
+| medium | 355 | 392 | HiGHS simplex | optimal | 172,122.6335 | - | 0.0405 |
+| medium | 355 | 392 | HiGHS interior point | optimal | 172,122.6335 | - | 0.0470 |
+| medium | 355 | 392 | MATLAB revised simplex | optimal | 172,122.6335 | 753.0000 | 2.7333 |
+| full | 1027 | 1260 | Revised simplex (Python, from scratch) | optimal | 534,722.1692 | 780.0000 | 61.2842 |
+| full | 1027 | 1260 | HiGHS simplex | optimal | 534,722.1692 | - | 0.1081 |
+| full | 1027 | 1260 | HiGHS interior point | optimal | 534,722.1692 | - | 0.1269 |
 
 ## Decision variables compared
 
