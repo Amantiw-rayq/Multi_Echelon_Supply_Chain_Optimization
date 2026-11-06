@@ -5,3 +5,4 @@ One row per full run of `run_all_tests.py`. Runs before the first row were not l
 | run_id | git_commit | uncommitted_at_start | pass | fail | recorded | not_run | base_lp_objective | simplex_full_objective | simplex_full_seconds | matlab_small_objective |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-11-07_011533 | c089c18 | 0 | 1660 | 0 | 133 | 0 | 534722.17 | 534722.1692 | 62.19 | 65005.6155 |
+| 2026-11-07_011959 | 2725fe8 | 0 | 1661 | 0 | 132 | 0 | 534722.17 | 534722.1692 | 62.36 | 65005.6155 |
