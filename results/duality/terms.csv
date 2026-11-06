@@ -1,0 +1,10 @@
+Dual objective term,CU
+"Demand served, valued at lambda",475136.78943128407
+"Opening stock, valued at lambda",34447.281095875
+"Plant capacity, -H x mu",-13138.166797247512
+Overtime cap,-0.0
+"Storage, -S x nu",-1392.7540000000006
+"Dock, -B x delta",-13622.043672094758
+Fill rate,-0.0
+Lost-sales limit,-0.0
+"Ending stock, +E x eps",53291.06314514788

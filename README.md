@@ -1,0 +1,76 @@
+# NorthStar: integrated production-distribution planning under uncertainty
+
+HS3102 project, Team 15. **Current stage: data layer, Layer 1 LP, Layer 2 duality analysis and Layer 3 revised simplex. No MILP, stochastic or simulation models exist yet.**
+
+NorthStar Consumer Goods is fictional. Demand history comes from real M5 Walmart data; all operational parameters are synthetic or drawn from published ranges and are documented.
+
+## Run it
+
+Use the project environment in `.venv`, which has every package, including Pyomo and HiGHS. The `python` found first on this machine's PATH (MSYS2) doesn't have them. To recreate it, run `python -m venv .venv` with the Windows Python install, then `.venv\Scripts\python.exe -m pip install -r requirements.txt`.
+
+```powershell
+.venv\Scripts\python.exe run_data_pipeline.py all         # generate, validate, report
+.venv\Scripts\python.exe run_lp.py                        # hand examples, then the LP
+.venv\Scripts\python.exe run_duality.py                   # duals, shadow prices, sensitivity
+.venv\Scripts\python.exe run_simplex.py                   # revised simplex benchmark, uses MATLAB if found
+.venv\Scripts\python.exe run_excel.py                     # assumptions document and Excel model
+powershell -ExecutionPolicy Bypass -File tools\verify_excel.ps1   # tests the workbook in Excel
+.venv\Scripts\python.exe -m unittest discover -s tests    # run after the above
+```
+
+`run_data_pipeline.py` and `run_lp.py` exit with status 1 if any validation check fails. The M5 archive must be at `data/raw/m5/m5-forecasting-accuracy.zip`; see `docs/references.md` for its source and checksum.
+
+## Folder structure
+
+```
+matheconproject/
+├── README.md
+├── requirements.txt              pinned package versions
+├── run_data_pipeline.py          command-line entry point
+├── config/data_config.json       every parameter and seed
+├── config/assumption_register.json  source for the assumptions document and Excel sheet
+├── excel/NorthStar_LP_Model.xlsx    live Excel version of the LP
+├── run_excel.py                  builds the assumptions document and workbook
+├── tools/verify_excel.ps1        tests the workbook in real Excel
+├── data/
+│   ├── raw/m5/                   M5 archive, unchanged
+│   ├── final/                    the 13 CSV files (base case)
+│   ├── sensitivity/              presets that replace some base files
+│   └── metadata/                 calibration, checksums, day-of-week and SNAP terms
+├── docs/
+│   ├── data_dictionary.md        generated: columns, types, units, keys, examples
+│   ├── assumptions.md            generated: every assumption and how it was validated
+│   ├── decisions.md              formulation and method rulings
+│   ├── lp_formulation.md         Layer 1 equations, examples and findings
+│   ├── duality.md                Layer 2 dual derivation, shadow prices, sensitivity
+│   ├── revised_simplex.md        Layer 3 theory, worked example and benchmark
+│   ├── deck_formulation.md       the deck's equations, uncorrected
+│   ├── schedule.md               revised 15-week schedule
+│   └── references.md             sources and what was verified
+├── experiments/                  one-off tests, such as the forecast trend test
+├── results/lp/                   LP summary, validation report, schedules per case, charts
+├── results/duality/              Layer 2 tables and charts
+├── results/simplex/              Layer 3 benchmark, iteration logs, verification report
+├── matlab/                       MATLAB simplex and benchmark script
+├── src/northstar/simplex/        standard form, revised simplex, instances
+├── results/data_summary/
+│   ├── validation_report*.md     generated, one per case
+│   ├── summary_statistics.md     generated
+│   ├── demand_statistics.csv     generated
+│   └── figures/                  six generated charts
+├── src/northstar/data/
+│   ├── schema.py                 definition of the 13 tables
+│   ├── m5.py                     real data extraction
+│   ├── demand.py                 forecasts, error model, scenarios, outages
+│   ├── parameters.py             network, production, labor, fleet, inventory
+│   ├── generate.py               builds and writes all tables
+│   ├── validate.py               automated checks
+│   └── report.py                 statistics, figures, dictionary
+├── src/northstar/lp/             data, model, solver, results, validation, examples, reporting
+├── run_lp.py                     Layer 1 entry point
+└── tests/                        fault injection, hand examples, leakage, reproducibility
+```
+
+## Key rule for later stages
+
+Only `demand_history` rows with `split = train` may be used for fitting. Rows with `split = holdout` are the real demand for days 1–21, kept for out-of-sample testing.
