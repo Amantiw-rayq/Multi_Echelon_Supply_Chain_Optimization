@@ -1,0 +1,24 @@
+# Project history
+
+A chronology from the start of the project.
+
+**How to read this:** before `run_all_tests.py` existed, test results were only printed to the screen. So the rows below record **what was reported at the time; they aren't test evidence, and their outputs can't be recovered.** The evidence for the current project is in `results/test_logs/`, which re-runs every test from Task 1 onward. Changes since the baseline commit are in `git log`.
+
+| Stage | What was done | Test results reported at the time | Status now |
+|---|---|---|---|
+| Deck and plan review | Extracted the deck's equations and reviewed the 15-week plan | No tests | `docs/deck_formulation.md`, `docs/schedule.md` |
+| Task 1, first version | Data architecture, generator and validator | 397 checks, then 398 after strengthening a check that let flat error pass; 22 unit tests | Superseded |
+| Task 1, your five decisions | SNAP term, plant cost gap, presets, citations, approved values | 405, 393 and 391 checks across three datasets; 29 unit tests | Superseded |
+| Forecast trend test | Tested two trend terms against a pass rule fixed in advance | Neither met the rule | Re-run in each log |
+| Task 2, first version | LP as Task 2 was written, with a provisional pipeline. Objective 289,562.18 CU | 7 hand examples; 21 of 21 base checks; 44 unit tests | Kept as the `task2_literal` case, and tested for regression |
+| Task 2, your decisions | Truck cost per case, market stock, overtime, docks, opening market stock, ending stock. Objective 534,722.17 CU | 11 hand examples; 26 of 26 base checks; 48 unit tests | Current base case |
+| Assumptions and Excel | Assumption register and live workbook | 73 assumptions; 7 of 7 Excel tests, including Solver on the hand example | Current, since extended |
+| Task 3 | Dual derivation, shadow prices, sensitivity, envelope theorem | Strong duality at 534,722.1692; 25 of 25 prices confirmed; 66 unit tests | Current |
+| Task 4 | Revised simplex, HiGHS and MATLAB benchmark | All solvers agree; no variable differs; 83 unit tests | Current |
+| Git and test logging | Repository, full test log, and history | First logged run is the first row of `results/test_logs/history.md` | Current |
+
+## Versions
+
+- **Before the baseline commit:** not under version control. Earlier file versions can't be recovered.
+- **Baseline commit `a604cf1`:** the project through Task 4.
+- **After that:** each change and logged test run is a commit.

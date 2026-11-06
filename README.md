@@ -20,6 +20,19 @@ powershell -ExecutionPolicy Bypass -File tools\verify_excel.ps1   # tests the wo
 
 `run_data_pipeline.py` and `run_lp.py` exit with status 1 if any validation check fails. The M5 archive must be at `data/raw/m5/m5-forecasting-accuracy.zip`; see `docs/references.md` for its source and checksum.
 
+## Test logs
+
+To run every test in the project and log it, with conditions, expected and obtained values, results and interpretations:
+
+```powershell
+.venv\Scripts\python.exe run_all_tests.py --commit
+```
+
+- `results/test_logs/latest/test_log.md`: the newest run, in readable form
+- `results/test_logs/latest/test_log.csv`: the same, for filtering
+- `results/test_logs/history.md`: one row per run
+- `docs/project_history.md`: what happened before logging began
+
 ## Folder structure
 
 ```

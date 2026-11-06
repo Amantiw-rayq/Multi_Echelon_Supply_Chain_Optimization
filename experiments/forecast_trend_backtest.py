@@ -21,6 +21,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -107,10 +108,12 @@ def main():
     ]
     passes = {name: True for name in CANDIDATES}
     reductions = {name: [] for name in CANDIDATES}
+    records = []
     for product, by in errors.items():
         current = by["current"]
         rmse0, bias0 = np.sqrt(np.nanmean(current**2)), np.nanmean(current)
         lines.append(f"| {product} | current | {rmse0:.5f} | | {bias0:+.5f} | | |")
+        records.append({"family": product, "forecast": "current", "rmse": rmse0, "rmse_change_pct": 0.0, "mean_log_error": bias0, "mse_change_low": None, "mse_change_high": None, "passes": None})
         for name in CANDIDATES:
             candidate = by[name]
             rmse, bias = np.sqrt(np.nanmean(candidate**2)), np.nanmean(candidate)
@@ -120,10 +123,12 @@ def main():
             passes[name] = passes[name] and ok
             reductions[name].append(reduction)
             lines.append(f"| {product} | {name} | {rmse:.5f} | {-reduction * 100:+.2f}% | {bias:+.5f} | [{low:+.6f}, {high:+.6f}] | {'Yes' if ok else 'No'} |")
+            records.append({"family": product, "forecast": name, "rmse": rmse, "rmse_change_pct": -reduction * 100, "mean_log_error": bias, "mse_change_low": low, "mse_change_high": high, "passes": ok})
     winners = [n for n, ok in passes.items() if ok]
     best = max(winners, key=lambda n: min(reductions[n])) if winners else None
     verdict = f"Adopt `{best}`." if best else "No candidate meets the rule for both families. **Keep the current forecast, with no trend term.**"
     lines += ["", f"**Decision:** {verdict}", ""]
+    pd.DataFrame(records).to_csv(ROOT / config["paths"]["summary_dir"] / "forecast_trend_test.csv", index=False, lineterminator="\n")
     path = ROOT / config["paths"]["summary_dir"] / "forecast_trend_test.md"
     path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
     print("\n".join(lines))

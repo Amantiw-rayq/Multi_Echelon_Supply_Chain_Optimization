@@ -11,9 +11,11 @@ $xl = New-Object -ComObject Excel.Application
 $xl.Visible = $false
 $xl.DisplayAlerts = $false
 $failures = 0
+$records = New-Object System.Collections.ArrayList
 function Report($name, $ok, $detail) {
     $status = 'FAIL'
     if ($ok) { $status = 'PASS' } else { $script:failures++ }
+    [void]$script:records.Add([pscustomobject]@{ test = $name; result = $status; detail = "$detail" })
     Write-Output ("{0,-58} {1}  {2}" -f $name, $status, $detail)
 }
 try {
@@ -93,11 +95,15 @@ try {
     } else {
         Write-Output "Solver add-in not found at $solverPath"
     }
-    if (-not $solved) { Write-Output 'Excel Solver test: NOT RUN' }
+    if (-not $solved) {
+        Write-Output 'Excel Solver test: NOT RUN'
+        [void]$records.Add([pscustomobject]@{ test = 'Excel Solver solves the hand example'; result = 'NOT RUN'; detail = 'Solver could not be started automatically' })
+    }
     $wb.Close($false)
 } finally {
     $xl.Quit()
     [System.Runtime.InteropServices.Marshal]::ReleaseComObject($xl) | Out-Null
 }
+$records | Export-Csv -Path (Join-Path $root 'excel\verification_results.csv') -NoTypeInformation -Encoding UTF8
 Write-Output "Failures: $failures"
 exit $failures

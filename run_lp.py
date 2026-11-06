@@ -98,6 +98,14 @@ def main():
         for c in failed:
             print(f"   FAIL [{c.group}] {c.name}: {c.detail}")
 
+    # Machine-readable records for the project test log.
+    example_table.to_csv(out / "hand_examples.csv", index=False, lineterminator="\n")
+    pd.DataFrame([{"case": "No market stock and an empty pipeline", "expected": "infeasible", "status": empty_status}]).to_csv(out / "infeasibility_check.csv", index=False, lineterminator="\n")
+    pd.DataFrame([
+        {"case": name, "group": c.group, "check": c.name, "passed": c.passed, "detail": c.detail}
+        for name, run in runs.items() for c in run["checks"]
+    ]).to_csv(out / "checks_all.csv", index=False, lineterminator="\n")
+
     reporting.write_all(runs, example_table, empty_status, out)
     print(f"\nReports written to {out}")
     sys.exit(0 if all_passed else 1)

@@ -4,6 +4,7 @@ Every constraint, cost and check is a live Excel formula. Decision cells hold th
 HiGHS solution as values. The workbook recalculates and re-checks itself if an
 input or decision changes, but it won't re-optimize by itself: see the Guide sheet.
 """
+import json
 import re
 from pathlib import Path
 
@@ -701,6 +702,25 @@ def build_simplex_sheet(wb, root):
     ws.freeze_panes = "A4"
 
 
+def build_test_log_sheet(wb, root):
+    """Copies the most recent completed test log. The workbook's own tests run after this, so they appear in the next log."""
+    latest = Path(root) / "results" / "test_logs" / "latest"
+    if not (latest / "test_log.csv").exists():
+        return
+    ws = wb.create_sheet("Test_Log")
+    environment = json.loads((latest / "environment.json").read_text(encoding="utf-8"))
+    title(ws, "Test log", f"From the last completed run: {environment['Run ID']}, at commit {environment['Git commit tested']}. Filter by stage or result. The full log is in results/test_logs/.")
+    row = _typed_table(ws, 4, pd.read_csv(latest / "summary.csv"), fmt="#,##0")
+    head = row + 1
+    log = pd.read_csv(latest / "test_log.csv", dtype=str).fillna("")
+    header_row(ws, head, list(log.columns))
+    for values in log.itertuples(index=False):
+        ws.append(list(values))
+    ws.auto_filter.ref = f"A{head}:{L(len(log.columns))}{head + len(log)}"
+    widths(ws, {"A": 24, "B": 28, "C": 11, "D": 40, "E": 44, "F": 34, "G": 46, "H": 10, "I": 44, "J": 34})
+    ws.freeze_panes = f"A{head + 1}"
+
+
 def build_hand_example(wb):
     """Example E1, small enough for Excel's built-in Solver. Its answer is 1,120."""
     ws = wb.create_sheet("Hand_Example")
@@ -843,6 +863,7 @@ def build_guide(wb, inst, variable_count, overall):
         ("Sensitivity", "Layer 2: re-solved experiments against local predictions"),
         ("Envelope", "Layer 2: optimal cost as line hours change, and its slope"),
         ("Simplex", "Layer 3: revised simplex benchmark against HiGHS and MATLAB, and an iteration log"),
+        ("Test_Log", "Every test from the last completed run_all_tests.py: conditions, values and interpretation"),
         ("Hand_Example", "Small version you can solve with Excel's Solver"),
         ("Data_...", "The 13 project CSV tables, unchanged"),
         ("Colours", ""),
@@ -888,6 +909,7 @@ def build_workbook(root, inst, sol, register, comparison, path):
     build_results(wb, inst, v, a, overall, comparison)
     duality_status = build_duality_sheets(wb, root, inst)
     build_simplex_sheet(wb, root)
+    build_test_log_sheet(wb, root)
     build_hand_example(wb)
     add_data_sheets(wb, tables)
     active = len(sol.production) + len(sol.shipments) + len(sol.inventory) + len(sol.shortages) + len(sol.overtime)

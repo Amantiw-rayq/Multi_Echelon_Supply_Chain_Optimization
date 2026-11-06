@@ -270,6 +270,8 @@ def main():
         print(f"{'PASS' if passed else 'FAIL'}  {name}: {detail}")
     degeneracy = duality.degeneracy(lp, d, inst)
     print(degeneracy)
+    pd.DataFrame(checks, columns=["check", "passed", "detail"]).to_csv(out / "verification.csv", index=False, lineterminator="\n")
+    pd.DataFrame(list(degeneracy.items()), columns=["measure", "count"]).to_csv(out / "degeneracy.csv", index=False, lineterminator="\n")
 
     full, summary = shadow_tables(inst, lp, d)
     full.to_csv(out / "shadow_prices_all.csv", index=False, lineterminator="\n")
