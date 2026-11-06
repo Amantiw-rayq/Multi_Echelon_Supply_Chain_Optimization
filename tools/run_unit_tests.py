@@ -15,7 +15,7 @@ from northstar import testlog  # noqa: E402
 
 
 def main():
-    suite = unittest.TestLoader().discover(str(ROOT / "tests"), top_level_dir=str(ROOT))
+    suite = unittest.TestLoader().discover(str(ROOT / "tests"))
     records = testlog.run_suite(suite)
     with open(sys.argv[1], "w", encoding="utf-8") as handle:
         json.dump(records, handle, indent=1)

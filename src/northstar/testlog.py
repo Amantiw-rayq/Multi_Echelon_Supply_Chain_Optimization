@@ -154,7 +154,7 @@ def discover_test_ids(root):
             else:
                 ids.append(item.id())
 
-    walk(unittest.TestLoader().discover(str(Path(root) / "tests"), top_level_dir=str(root)))
+    walk(unittest.TestLoader().discover(str(Path(root) / "tests")))
     return ids
 
 

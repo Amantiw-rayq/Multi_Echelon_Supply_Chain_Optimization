@@ -9,15 +9,14 @@ sys.path.insert(0, str(ROOT / "src"))
 from northstar import testlog  # noqa: E402
 
 
-class _Throwaway(unittest.TestCase):
-    def runTest(self):
-        self.assertEqual(2 + 2, self.expected)
-
-
 def _run(expected):
-    case = _Throwaway()
-    case.expected = expected
-    return testlog.run_suite(unittest.TestSuite([case]))[0]
+    """Runs a throwaway test. It's defined here so test discovery doesn't pick it up as a real test."""
+
+    class Throwaway(unittest.TestCase):
+        def runTest(self):
+            self.assertEqual(2 + 2, expected)
+
+    return testlog.run_suite(unittest.TestSuite([Throwaway()]))[0]
 
 
 class TestLog(unittest.TestCase):
