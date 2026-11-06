@@ -23,6 +23,7 @@ STAGES = {
     "T2": "Task 2: Layer 1 LP",
     "T3": "Task 3: Layer 2 duality and sensitivity",
     "T4": "Task 4: Layer 3 revised simplex",
+    "FR": "Diagnostic: fill-rate constraint",
     "EX": "Excel model",
     "UT": "Unit tests",
     "RUN": "This run",
@@ -322,6 +323,24 @@ def collect(root, config, zip_path, log):
         log.add("T4", "Solver agreement", f"{r.Case}: Python vs. {r.Reference}", "Same LP matrices.", "Objectives agree within 1e-6 and no variable differs by more than 1e-6", f"Objective difference {r._3:.2e}; largest variable difference {r._4:.2e}; variables that differ {r._5}", passfail(r._3 < 1e-6 * max(1.0, objective) and r._5 == 0), "Separate implementations reach the same plan.", "results/simplex/comparison.csv")
     for r in pd.read_csv(simplex / "verification.csv").itertuples():
         log.add("T4", "Optimality checks", f"{r.Case}: {r.check}", "Recalculated from the LP's data and the reported solution.", "Within tolerance", f"{r.value:.2e}", passfail(r.passed), "The answer meets the conditions for optimality.", "results/simplex/verification.csv")
+
+    # Fill-rate diagnostic.
+    fill = root / "results" / "fill_rate_diagnostic"
+    if (fill / "7_experiments.csv").exists():
+        for r in pd.read_csv(fill / "1_market_fill.csv").itertuples():
+            log.add("FR", "Achieved fill rates", r.Market, "Base LP. Required fill 95%.", "Measurement", f"Demand {r._2:,.2f}; lost {r._3:,.2f}; achieved {r._4 * 100:.2f}%; slack {r._6:.2f} points; unused allowance {r._8:,.2f} cases", "RECORDED", "Slack above zero means the constraint isn't limiting this market.", "results/fill_rate_diagnostic/1_market_fill.csv")
+        for r in pd.read_csv(fill / "2_constraint_checks.csv").itertuples():
+            log.add("FR", "Constraint verification", f"{r.Market}: {r.Check}", "Read from the model's own row and from the solution tables.", r.Expected, r.Obtained, passfail(r.Passed), "The constraint and its quantities are built correctly.", "results/fill_rate_diagnostic/2_constraint_checks.csv")
+        for r in pd.read_csv(fill / "7_experiments.csv").itertuples():
+            if r.Status == "optimal":
+                obtained = f"Cost {r._5:,.2f} ({r._6:+.2f}%); lowest fill {r._7 * 100:.2f}%; lost {r._9:,.1f}; production {r._10:,.1f}; average stock {r._14:,.1f}; overtime {r._13:.2f} h; fill price sum {r._17:.2f}"
+            else:
+                obtained = f"Status {r.Status}: no plan returned"
+            log.add("FR", f"Experiments: {r.Kind}", r.Experiment, f"One change from the base case. {r.Note if isinstance(r.Note, str) else ''}", "Measurement", obtained, "RECORDED", "Compared with the base case to isolate this change's effect.", "results/fill_rate_diagnostic/7_experiments.csv")
+        for r in pd.read_csv(fill / "9_cases_that_did_not_solve.csv").itertuples():
+            log.add("FR", "Cases that didn't solve", r.Experiment, "Fill constraint removed. Fewest cases the network can lose, and each market's best fill with absolute priority.", "A proven reason why it didn't solve", f"Reported {r._2}; HiGHS {r._3}; relaxed model {r._4}; fewest lost {r._5:,.1f} vs. {r._6:,.1f} allowed; lowest best-possible fill {r._7 * 100:.2f}% at {r._8}. {r.Conclusion}", passfail(r.Conclusion.startswith("Proven") or r.Conclusion.startswith("Infeasible even")), "Explains the case, so it isn't left as an unknown.", "results/fill_rate_diagnostic/9_cases_that_did_not_solve.csv")
+        for r in pd.read_csv(fill / "8_penalty_thresholds.csv").itertuples():
+            log.add("FR", "Thresholds", r.Event, "Bisection with full re-solves.", "Measurement", f"{r._2}. {r.Note}", "RECORDED", "Shows how far values must move before the fill rate is affected.", "results/fill_rate_diagnostic/8_penalty_thresholds.csv")
 
     # Excel.
     excel_file = root / "excel" / "verification_results.csv"

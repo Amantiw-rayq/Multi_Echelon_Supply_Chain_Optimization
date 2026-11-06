@@ -57,6 +57,8 @@ matheconproject/
 │   ├── lp_formulation.md         Layer 1 equations, examples and findings
 │   ├── duality.md                Layer 2 dual derivation, shadow prices, sensitivity
 │   ├── revised_simplex.md        Layer 3 theory, worked example and benchmark
+│   ├── fill_rate_diagnostic.md   why the fill-rate constraint doesn't bind
+│   ├── project_history.md        chronology, including before logging began
 │   ├── deck_formulation.md       the deck's equations, uncorrected
 │   ├── schedule.md               revised 15-week schedule
 │   └── references.md             sources and what was verified
@@ -64,6 +66,8 @@ matheconproject/
 ├── results/lp/                   LP summary, validation report, schedules per case, charts
 ├── results/duality/              Layer 2 tables and charts
 ├── results/simplex/              Layer 3 benchmark, iteration logs, verification report
+├── results/fill_rate_diagnostic/ fill-rate diagnostic tables and charts
+├── results/test_logs/            every test, run by run
 ├── matlab/                       MATLAB simplex and benchmark script
 ├── src/northstar/simplex/        standard form, revised simplex, instances
 ├── results/data_summary/

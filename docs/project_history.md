@@ -16,6 +16,7 @@ A chronology from the start of the project.
 | Task 3 | Dual derivation, shadow prices, sensitivity, envelope theorem | Strong duality at 534,722.1692; 25 of 25 prices confirmed; 66 unit tests | Current |
 | Task 4 | Revised simplex, HiGHS and MATLAB benchmark | All solvers agree; no variable differs; 83 unit tests | Current |
 | Git and test logging | Repository, full test log, and history | First logged run is the first row of `results/test_logs/history.md` | Current |
+| Fill-rate diagnostic | Investigated why the fill-rate constraint doesn't bind. No model or data file changed | In the test log from its first logged run | `docs/fill_rate_diagnostic.md` |
 
 ## Versions
 
