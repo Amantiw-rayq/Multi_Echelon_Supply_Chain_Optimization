@@ -702,6 +702,31 @@ def build_simplex_sheet(wb, root):
     ws.freeze_panes = "A4"
 
 
+def build_milp_sheet(wb, root):
+    """Layer 4 results, as typed values from run_milp.py. Excel's Solver can't handle the MILP."""
+    folder = Path(root) / "results" / "milp"
+    ws = wb.create_sheet("MILP")
+    title(ws, "Lot-sizing MILP (Layer 4)", "Typed values from run_milp.py. Formulation and reading are in docs/milp_formulation.md.")
+    keep = {"Case": "Case", "Model": "Model", "objective": "Total cost", "cost_production": "Production", "cost_setup_or_changeover": "Setups or changeovers", "cost_transport": "Transport", "cost_holding": "Holding", "cost_overtime": "Overtime",
+            "paid_setups": "Setups paid", "changeovers": "Changeovers", "production_family_days": "Family-days made", "line_utilization": "Line use", "overtime_hours": "Overtime hours", "average_stock_cases": "Average stock", "gap": "Gap", "seconds": "Seconds"}
+    row = 4
+    sections = [
+        ("Model comparison", pd.read_csv(folder / "comparison_all_cases.csv")[list(keep)].rename(columns=keep), "#,##0.00"),
+        ("Size and runtime, base case", pd.read_csv(folder / "model_size_and_runtime.csv"), "#,##0.00"),
+        ("Changeover cost sweep", pd.read_csv(folder / "changeover_cost_sweep.csv"), "#,##0.00"),
+        ("Choice of M", pd.read_csv(folder / "bigm_comparison.csv"), "#,##0.0000"),
+        ("Starting setups and final state", pd.read_csv(folder / "starting_setup_sensitivity.csv"), "#,##0.00"),
+        ("LP plan when setups are charged", pd.read_csv(folder / "lp_plan_charged.csv"), "#,##0.00"),
+        ("Hand-calculated examples", pd.read_csv(folder / "hand_examples.csv").drop(columns=["Working"]), "#,##0.00"),
+        ("4b line schedule, realistic-cost preset", pd.read_csv(folder / "realistic_costs" / "changeovers" / "line_schedule.csv"), "#,##0.00"),
+    ]
+    for heading, frame, fmt in sections:
+        text(ws.cell(row, 1), heading, bold=True, fill=SUB_FILL)
+        row = _typed_table(ws, row + 1, frame, fmt=fmt) + 1
+    widths(ws, {"A": 34, "B": 26, **{L(i): 13 for i in range(3, 22)}})
+    ws.freeze_panes = "A4"
+
+
 def build_test_log_sheet(wb, root):
     """Copies the most recent completed test log. The workbook's own tests run after this, so they appear in the next log."""
     latest = Path(root) / "results" / "test_logs" / "latest"
@@ -863,6 +888,7 @@ def build_guide(wb, inst, variable_count, overall):
         ("Sensitivity", "Layer 2: re-solved experiments against local predictions"),
         ("Envelope", "Layer 2: optimal cost as line hours change, and its slope"),
         ("Simplex", "Layer 3: revised simplex benchmark against HiGHS and MATLAB, and an iteration log"),
+        ("MILP", "Layer 4: LP, setups and changeovers compared, with schedules. Results only: Excel's Solver can't handle this model"),
         ("Test_Log", "Every test from the last completed run_all_tests.py: conditions, values and interpretation"),
         ("Hand_Example", "Small version you can solve with Excel's Solver"),
         ("Data_...", "The 13 project CSV tables, unchanged"),
@@ -909,6 +935,7 @@ def build_workbook(root, inst, sol, register, comparison, path):
     build_results(wb, inst, v, a, overall, comparison)
     duality_status = build_duality_sheets(wb, root, inst)
     build_simplex_sheet(wb, root)
+    build_milp_sheet(wb, root)
     build_test_log_sheet(wb, root)
     build_hand_example(wb)
     add_data_sheets(wb, tables)

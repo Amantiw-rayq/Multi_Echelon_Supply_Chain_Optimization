@@ -23,6 +23,7 @@ STAGES = {
     "T2": "Task 2: Layer 1 LP",
     "T3": "Task 3: Layer 2 duality and sensitivity",
     "T4": "Task 4: Layer 3 revised simplex",
+    "T5": "Task 5: Layer 4 lot-sizing MILP",
     "FR": "Diagnostic: fill-rate constraint",
     "EX": "Excel model",
     "UT": "Unit tests",
@@ -341,6 +342,36 @@ def collect(root, config, zip_path, log):
             log.add("FR", "Cases that didn't solve", r.Experiment, "Fill constraint removed. Fewest cases the network can lose, and each market's best fill with absolute priority.", "A proven reason why it didn't solve", f"Reported {r._2}; HiGHS {r._3}; relaxed model {r._4}; fewest lost {r._5:,.1f} vs. {r._6:,.1f} allowed; lowest best-possible fill {r._7 * 100:.2f}% at {r._8}. {r.Conclusion}", passfail(r.Conclusion.startswith("Proven") or r.Conclusion.startswith("Infeasible even")), "Explains the case, so it isn't left as an unknown.", "results/fill_rate_diagnostic/9_cases_that_did_not_solve.csv")
         for r in pd.read_csv(fill / "8_penalty_thresholds.csv").itertuples():
             log.add("FR", "Thresholds", r.Event, "Bisection with full re-solves.", "Measurement", f"{r._2}. {r.Note}", "RECORDED", "Shows how far values must move before the fill rate is affected.", "results/fill_rate_diagnostic/8_penalty_thresholds.csv")
+
+    # Task 5: Layer 4 lot-sizing MILP.
+    milp = root / config["milp"]["results_dir"]
+    if (milp / "comparison_all_cases.csv").exists():
+        for r in pd.read_csv(milp / "hand_examples.csv").itertuples():
+            log.add("T5", "Hand-calculated examples", r.Example, r.Working, f"{r._2:,.2f} CU; {r._4} setups or changeovers", f"{r._3:,.2f} CU; {r._5} setups or changeovers", passfail(r.Match == "Yes"), "The model matches a worked answer.", "results/milp/hand_examples.csv")
+        for r in pd.read_csv(milp / "logic_table.csv").to_dict("records"):
+            log.add("T5", "One-day logic table", f"Start {r['start']}; A to B {r['A to B']}; B to A {r['B to A']}; end A {r['end on A']}, end B {r['end on B']}", "Every combination fixed in the real 4b model, one day.", f"{r['Physical rule']}; make A {r['rule: make A']}; make B {r['rule: make B']}", f"{r['Model']}; make A {r['model: make A']}; make B {r['model: make B']}", passfail(r["Match"] == "Yes"), "The constraints allow exactly what a real line can do.", "results/milp/logic_table.csv")
+        for r in pd.read_csv(milp / "enumeration.csv").itertuples():
+            log.add("T5", "Exhaustive enumeration", f"{r.Instance}: {r.Model}", f"One LP for each of {r._5} possible schedules, with no binaries and no flow constraint.", f"{r._4:,.4f} CU", f"{r._3:,.4f} CU", passfail(r.Match == "Yes"), "The solver found the true best schedule, proved by trying them all.", "results/milp/enumeration.csv")
+        for r in pd.read_csv(milp / "block_off_check.csv").itertuples():
+            log.add("T5", "Switching the block off", r.Case, "Base data with the block's costs and times at zero.", f"LP objective {r._2:,.4f}, within {r.Allowed:,.2f}", f"{r._3:,.4f}; difference {r.Difference:,.4f}", passfail(r.Match == "Yes"), "With nothing to pay, the MILP gives back the validated LP.", "results/milp/block_off_check.csv")
+        for r in pd.read_csv(milp / "fixed_binary_check.csv").itertuples():
+            log.add("T5", "Fixed-decision re-solve", r.Model, "All binaries fixed at the plan's values, then re-solved.", f"At most the MILP objective {r._2:,.4f}, within the gap", f"{r._3:,.4f}; difference {r.Difference:,.4f}", passfail(r.Match == "Yes"), "The continuous part of the plan is optimal for its setup decisions.", "results/milp/fixed_binary_check.csv")
+        for r in pd.read_csv(milp / "checks_all.csv").itertuples():
+            log.add("T5", f"Plan checks: {r.group}", f"{r.case}, {r.model}: {r.check}", "Separate arithmetic from the plan's tables, including a walk of each line from its initial setup.", "Check holds", r.detail if isinstance(r.detail, str) else "Holds", passfail(r.passed), "The plan is physically possible and correctly costed.", "results/milp/checks_all.csv")
+        for r in pd.read_csv(milp / "comparison_all_cases.csv").itertuples():
+            log.add("T5", "Model comparison", f"{r.Case}: {r.Model}", f"Status {r.status}; relative gap target {config['milp']['mip_gap']}.", "Measurement", f"Cost {r.objective:,.2f}; setups {r.paid_setups}; changeovers {r.changeovers}; utilization {r.line_utilization * 100:.1f}%; overtime {r.overtime_hours:.2f} h; average stock {r.average_stock_cases:,.0f}; gap {r.gap}; bound {r.best_bound}; nodes {r.nodes}; {r.seconds:.2f} s", "RECORDED", "See docs/milp_formulation.md for the reading of these figures.", "results/milp/comparison_all_cases.csv")
+        bigm = pd.read_csv(milp / "bigm_comparison.csv")
+        for r in bigm.to_dict("records"):
+            log.add("T5", "Tight bounds change nothing but the proof", f"{r['Model']}: {r['M']}: tight optimum lies in the proven interval", "Same data and solver settings. A weak formulation may stop early.", "Proven bound <= tight optimum <= plan cost", f"Bound {r['Proven bound']:,.2f}; plan {r['Objective']:,.2f}; status {r['Status']}", passfail(r["Tight optimum inside proven interval"] == "Yes"), "Tightening removes no optimal plan.", "results/milp/bigm_comparison.csv")
+            log.add("T5", "Tight bounds: measurements", f"{r['Model']}: {r['M']}", "Same data and solver settings.", "Measurement", f"Gap at stop {r['Gap at stop']:.2e}; root relaxation {r['Root relaxation']:,.2f}; root gap {r['Root gap'] * 100:.2f}%; nodes {r['Nodes']}; {r['Seconds']:.2f} s", "RECORDED", "A higher root relaxation means the formulation proves more before branching.", "results/milp/bigm_comparison.csv")
+        for r in pd.read_csv(milp / "changeover_cost_sweep.csv").itertuples():
+            log.add("T5", "Changeover cost sweep", f"Multiplier {r._1:g}", "4b, base data. Changeover time unchanged.", "Measurement", f"Changeovers {r.Changeovers}; total {r._9:,.2f}; transport {r._6:,.2f}; holding {r._7:,.2f}; gap {r.Gap}", "RECORDED", "Shows how costly a changeover must be before a plant stays dedicated.", "results/milp/changeover_cost_sweep.csv")
+        for r in pd.read_csv(milp / "starting_setup_sensitivity.csv").to_dict("records"):
+            log.add("T5", "Starting setups and final state", f"{r['Data']}: {r['Case']}", "4b. Provisional assumption R10 and default D4 varied, one at a time.", "Measurement", f"Changeovers {r['Changeovers']}; total {r['Total cost']:,.2f}; transport {r['Transport cost']:,.2f}; P1 makes {r['P1 F1']:,.0f} F1 and {r['P1 F2']:,.0f} F2; P2 makes {r['P2 F1']:,.0f} F1 and {r['P2 F2']:,.0f} F2; status {r['Status']}", "RECORDED", "Shows how far the plan depends on an assumed starting state.", "results/milp/starting_setup_sensitivity.csv")
+        for r in pd.read_csv(milp / "model_size_and_runtime.csv").to_dict("records"):
+            log.add("T5", "Repeatability", f"{r['Model']}: same objective on every repeat", f"{r['Repeats']} repeats, fixed threads.", "Spread at most 1e-6 CU", f"Spread {r['Objective spread across repeats']:.2e}; median {r['Median seconds']:.2f} s", passfail(r["Same objective every time"] == "Yes"), "Results don't depend on solver timing.", "results/milp/model_size_and_runtime.csv")
+        for r in pd.read_csv(milp / "lp_plan_charged.csv").itertuples():
+            log.add("T5", "LP plan when setups are charged", r.Model, "LP production fixed; only setup decisions and flows re-solved.", "Measurement", f"Status {r.Status}; cost {r._3}; own plan {r._8:,.2f}; saving {r._9}", "RECORDED", "The cost of planning without the setup block, then implementing the plan.", "results/milp/lp_plan_charged.csv")
 
     # Excel.
     excel_file = root / "excel" / "verification_results.csv"

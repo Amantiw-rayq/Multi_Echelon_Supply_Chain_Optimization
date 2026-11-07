@@ -1,6 +1,6 @@
 COMMAND: C:\Users\Jayaram\Downloads\matheconproject\.venv\Scripts\python.exe run_duality.py
 EXIT CODE: 0
-SECONDS: 30.6
+SECONDS: 29.9
 
 PASS  Strong duality: separate dual LP equals primal: primal 534,722.1692, dual LP 534,722.1692 (optimal)
 PASS  Strong duality: HiGHS duals in the hand-derived objective: primal 534,722.1692, dual objective 534,722.1692

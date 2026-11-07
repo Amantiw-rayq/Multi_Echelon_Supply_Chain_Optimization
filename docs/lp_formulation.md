@@ -288,7 +288,7 @@ Every market reaches a 100% fill rate.
 
 **6. Dock limits bind slightly,** during the early stock moves and the build-up for ending stock.
 
-**7. Layer 4 implications.** Each plant makes both families on 17 of 21 days, so changeovers should matter there. This suggests your cost constraint is working, but only Layer 4 can confirm it.
+**7. Layer 4 implications.** Each plant makes both families on 17 of 21 days, so changeovers should matter there. This suggests your cost constraint is working. Layer 4 later found that, under the published changeover costs, the plants stop making both families altogether (`milp_formulation.md`).
 
 **8. This plan understates cost.** It has no setups or workers, and it assumes full trucks and free in-transit holding.
 

@@ -48,14 +48,14 @@ Every assumption in the project, why it was chosen, and how it was validated. Ge
 |---|---|---|---|---|---|---|
 | R1 | Unit cost in [1, 10] CU per case, with plants within 10% per family | Published range, constrained; **Approved** | Published range, with your constraint so plants don't specialize by chance. | Range read in Gruson et al., working paper p. 18. Automated checks confirm the range and the gap. Departs from the paper: costs don't vary over time, because the deck's c_pf has no time index, and plant costs are linked. | B | Production is 51% of base cost. |
 | R2 | Holding cost in [1, 5] CU per case-day | Published range; **Approved** | Published range, kept as the baseline at your request. | Read in Gruson et al., p. 18. Automated check confirms the range. At this scale it is 3-16% of price per day, which is unrealistic; the published range is abstract. | B | Tested: the realistic preset lowers holding from 33,442 to 526 CU. |
-| R3 | Setup cost = theta x unit cost, base theta = 1000 | Published rule, chosen value; **Approved** | Published rule and values. You approved the base value. | Read in Gruson et al., p. 18. Automated check confirms the formula. Not used by this LP. | B | Used from Layer 4. |
+| R3 | Setup cost = theta x unit cost, base theta = 1000 | Published rule, chosen value; **Approved** | Published rule and values. You approved the base value. | Read in Gruson et al., p. 18. Automated check confirms the formula. Used by Layer 4a. | B | Sets 4a's setup cost: 113,806 CU in the base plan, whose +32.3% over the LP mostly reflects 4a having no carry-over. |
 | R4 | Capacity H = C x mean daily demand-hours, with C = 1.5, 1.75, 2.0 | Published rule; **Approved** | Credited to Gruson et al. (2018), Eq. (35), by your decision. | Read in the working paper, p. 35. Extended from units to line hours, using training demand. Effective C on the forecast is 1.38, 1.61 and 1.84. Compare the equation number with the Omega version before submission. | B | Tested: C = 1.5 adds 0.6% to cost; C = 2.0 lowers it 0.1%. |
 | R5 | Each plant sized for 50% of demand | Assumed; **Provisional** | Neutral starting point. The optimizer can allocate differently. | Sizing only. The solved plan uses P1 at 44% and P2 at 60% of line hours, so it isn't forced to be equal. | D | Not tested. |
 | R6 | Line speed factors: plants 1.0 and 1.1; families 1.0 and 1.25 | Assumed; **Provisional** | Gives plants and families real differences. | Automated check confirms rates and hours agree. No outside evidence. | E | Not tested. |
 | R7 | Plants average 16 line hours at C = 1.75 | Assumed; **Provisional** | Equals two 8-hour shifts in the base case. | Automated check confirms line hours fit within available shifts in every case. | D | Sets the scale of a_pf. |
-| R8 | Changeover time: F1 to F2 1.5 h, F2 to F1 3.0 h; P2 takes 10% longer | Assumed; **Provisional** | Reasoning: moving to food needs more cleaning. | Automated check confirms both directions exist. No outside evidence. Not used by this LP. | E | Used from Layer 4. |
-| R9 | Changeover cost = destination setup cost x direction's hours / mean hours | Assumed; **Provisional** | Links Layer 4b's cost scale to Layer 4a's. | No outside evidence. Produces lopsided costs: at P1, 1,086 CU one way and 7,507 CU the other. Not used by this LP. | E | Used from Layer 4. |
-| R10 | Starting setups: P1 on F1, P2 on F2 | Assumed; **Provisional** | A starting state is needed. | Automated check confirms exactly one per plant. Not used by this LP. | D | Used from Layer 4. |
+| R8 | Changeover time: F1 to F2 1.5 h, F2 to F1 3.0 h; P2 takes 10% longer | Assumed; **Provisional** | Reasoning: moving to food needs more cleaning. | Automated check confirms both directions exist. No outside evidence. Used by Layer 4b. | E | Little effect alone: with zero cost but full time, 43 changeovers add only 2,206 CU above the LP. |
+| R9 | Changeover cost = destination setup cost x direction's hours / mean hours | Assumed; **Provisional** | Links Layer 4b's cost scale to Layer 4a's. | No outside evidence. Produces lopsided costs: at P1, 1,086 CU one way and 7,507 CU the other. Used by Layer 4b. | E | Decides the main Layer 4 result: no changeovers at the published scale or at 0.75 times it, 10 at 0.5 times, 43 at zero. See docs/milp_formulation.md. |
+| R10 | Starting setups: P1 on F1, P2 on F2 | Assumed; **Provisional** | A starting state is needed. | Automated check confirms exactly one per plant. Used by Layer 4b. | D | Moves base cost by up to 1.3% (588,299-595,843 CU). The plants return to about the same pattern when it's swapped. |
 
 ## Workforce
 
@@ -145,14 +145,14 @@ Every assumption in the project, why it was chosen, and how it was validated. Ge
 | ID | Assumption | Source and status | Why | Validation | Level | Effect |
 |---|---|---|---|---|---|---|
 | P1 | Realistic holding = 25% a year of case price | Assumed; **Approved** | A common planning value. | Secondary sources put carrying cost at about 20-30% a year, citing APQC. Some report wider ranges. Primary benchmarks weren't read. | C | Tested: base falls 8.6% to 488,711 CU. |
-| P2 | Realistic setup = 10 case prices | Assumed; **Approved** | Proportional to price, as you asked. | No outside evidence. Gives 5.2-8.5 days between setups. | E | Used from Layer 4. |
+| P2 | Realistic setup = 10 case prices | Assumed; **Approved** | Proportional to price, as you asked. | No outside evidence. Gives 5.2-8.5 days between setups. Layer 4b's plan switches every 3 to 8 days on each line. | E | Under this preset 4b makes 6 changeovers and costs 0.8% more than the LP. |
 | P3 | Empirical error growth preset: 1.087 and 1.091 | Derived; **Approved** | Tests D10 using the backtest's own fit. | Measured on training data, with common random numbers so comparisons aren't affected by different draws. | A | Used from Layer 6. |
 
 ## Findings to carry into the report
 
 **1. The 1.25 growth ratio is imposed, not an M5 finding (D10).** Real fits are 1.087 and 1.091. Before SNAP was added they were 0.96 and 1.08.
 
-**2. Limiting plant cost gaps doesn't guarantee changeovers (R1).** In the base plan both plants make both families on most days, which suggests changeovers will matter, but only Layer 4 can measure this.
+**2. Limiting plant cost gaps doesn't guarantee changeovers (R1).** In the base plan both plants make both families on most days, but Layer 4b's published-cost plan makes no changeovers at all, and instead dedicates each plant to one family, at 10.0% above the LP.
 
 **3. The forecast still runs low on the holdout (D7).** Food is 5.3% low and Household 2.5% low. The cause isn't established, and the forecast wasn't tuned further, because that would invalidate the out-of-sample test.
 

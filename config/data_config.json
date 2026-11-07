@@ -128,6 +128,17 @@
     "feasibility_tolerance": 1e-6,
     "results_dir": "results/lp"
   },
+  "milp": {
+    "time_limit_seconds": 1200,
+    "max_nodes": 60000,
+    "bigm_time_limit_seconds": 180,
+    "threads": 6,
+    "mip_gap": 1e-05,
+    "allowed_stopped_gap": 0.001,
+    "timing_repeats": 3,
+    "changeover_cost_multipliers": [0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1, 1.5],
+    "results_dir": "results/milp"
+  },
   "sensitivity_presets": {
     "realistic_costs": {
       "annual_carrying_rate": 0.25,

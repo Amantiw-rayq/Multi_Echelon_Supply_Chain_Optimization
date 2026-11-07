@@ -17,6 +17,7 @@ A chronology from the start of the project.
 | Task 4 | Revised simplex, HiGHS and MATLAB benchmark | All solvers agree; no variable differs; 83 unit tests | Current |
 | Git and test logging | Repository, full test log, and history | First logged run is the first row of `results/test_logs/history.md` | Current |
 | Fill-rate diagnostic | Investigated why the fill-rate constraint doesn't bind. No model or data file changed | In the test log from its first logged run | `docs/fill_rate_diagnostic.md` |
+| Task 5 | Layer 4 lot-sizing MILP: 4a setups (707,380.07 CU) and 4b changeovers (588,336.17 CU) against the LP (534,722.17 CU) | In the test log from its first logged run | `docs/milp_formulation.md`, with defaults D1-D7 awaiting a ruling |
 
 ## Versions
 

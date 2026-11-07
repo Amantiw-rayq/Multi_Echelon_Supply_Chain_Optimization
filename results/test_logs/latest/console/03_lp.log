@@ -1,6 +1,6 @@
 COMMAND: C:\Users\Jayaram\Downloads\matheconproject\.venv\Scripts\python.exe run_lp.py
 EXIT CODE: 0
-SECONDS: 11.3
+SECONDS: 11.7
 
                                  Example Hand answer Solver answer Match
           E1 lead times force a shortage      1120.0        1120.0   Yes
@@ -17,13 +17,13 @@ E6 in-transit stock pays no holding cost        15.0          15.0   Yes
 
 No market stock and an empty pipeline: infeasible
 base               optimal  objective     534,722.17  checks 26/26  0.11s
-no_truck_cost      optimal  objective     318,519.18  checks 26/26  0.12s
-no_ending_stock    optimal  objective     489,590.68  checks 25/25  0.11s
-no_overtime        optimal  objective     534,722.17  checks 24/24  0.12s
+no_truck_cost      optimal  objective     318,519.18  checks 26/26  0.11s
+no_ending_stock    optimal  objective     489,590.68  checks 25/25  0.12s
+no_overtime        optimal  objective     534,722.17  checks 24/24  0.10s
 no_dock            optimal  objective     533,756.37  checks 25/25  0.10s
-tight_c150         optimal  objective     537,737.07  checks 26/26  0.12s
-loose_c200         optimal  objective     534,088.90  checks 26/26  0.11s
-realistic_costs    optimal  objective     488,711.03  checks 26/26  0.13s
+tight_c150         optimal  objective     537,737.07  checks 26/26  0.13s
+loose_c200         optimal  objective     534,088.90  checks 26/26  0.12s
+realistic_costs    optimal  objective     488,711.03  checks 26/26  0.11s
 task2_literal      optimal  objective     289,562.18  checks 21/21  0.10s
 
 Reports written to C:\Users\Jayaram\Downloads\matheconproject\results\lp

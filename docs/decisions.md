@@ -64,9 +64,31 @@ Task 3 said to use the validated LP, which was taken as sign-off on the Layer 1 
 | MATLAB method | The Optimization Toolbox isn't installed, so `linprog` isn't available. The benchmark uses a separate revised simplex written in MATLAB, and uses `linprog` automatically if the toolbox is installed later |
 | Instance size | Left to Claude: 1 plant, 1 DC, 2 markets, 1 family, 6 days |
 
+## Layer 4
+
+Task 5 set the requirements. These defaults fill points that the task and deck leave open. **They're proposals applied so the work could run, and the owner hasn't ruled on them.** Workings and alternatives are in `milp_formulation.md`, section 1.
+
+| ID | Question | Default used | Status |
+|---|---|---|---|
+| D1 | Does a 4a setup take line hours? | No, cost only. Setup time was run as a sensitivity | Awaiting ruling |
+| D2 | Does 4a have carry-over? | No: every production day pays again | Awaiting ruling |
+| D3 | Does 4b also pay `setup_cost`? | No, only changeover cost, as on slide 4 | Awaiting ruling |
+| D4 | Must a line end day 21 in a given state? | No. Requiring a return was run as a sensitivity | Awaiting ruling |
+| D5 | Can a line switch and return in one day? | Yes, paying both ways, as slide 4 allows. No reported plan among the main cases does it | Awaiting ruling |
+| D6 | Can overtime cover changeover time? | Yes, as on slide 4 | Awaiting ruling |
+| D7 | Is there one line per plant? | Yes: the data has one line-hours figure per plant | Awaiting ruling |
+
+| Topic | Decision |
+|---|---|
+| Few changeovers at C = 1.75 | Existing ruling applied: none appeared, so this is reported as a finding and C = 1.5 was added. It also shows none |
+| Tight M | The task required it. It leaves the optimum unchanged |
+| Solver stopping rule | Gap target 0.001%, node limit 60,000 and fixed threads, so results don't depend on machine speed. No reported plan stopped early |
+
 ## Still open
 
 - Start and submission dates: TBD.
+- Layer 4 defaults D1-D7, above.
+- Whether to replace R9's changeover cost scale with a sourced or owner-chosen value. It decides whether the Layer 4 plan switches at all.
 - Course requirements to confirm against actual course documents: revised simplex, HiGHS benchmark and interior-point library benchmark. TORA and MATLAB are settled: not required.
 - Whether the instructor needs to be told about A1, A2 and A3.
 - Whether slide 6's "Trigeiro-style" and the slide numbering should be corrected in the deck.

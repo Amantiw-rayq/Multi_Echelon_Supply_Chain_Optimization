@@ -1,9 +1,10 @@
 Stage,Records,PASS,FAIL,RECORDED,NOT RUN
-This run,13,13,0,0,0
+This run,14,14,0,0,0
 Task 1: data,1204,1198,0,6,0
 Task 2: Layer 1 LP,250,238,0,12,0
 Task 3: Layer 2 duality and sensitivity,176,73,0,103,0
 Task 4: Layer 3 revised simplex,56,45,0,11,0
 Diagnostic: fill-rate constraint,78,46,0,32,0
+Task 5: Layer 4 lot-sizing MILP,1376,1337,0,39,0
 Excel model,8,8,0,0,0
-Unit tests,92,92,0,0,0
+Unit tests,137,137,0,0,0
