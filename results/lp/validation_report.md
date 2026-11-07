@@ -62,5 +62,5 @@ Full instance with no market stock and an empty pipeline: **infeasible**, as the
 | Transportation timing | nothing is left in transit at the end of the horizon | PASS | 0.0000 cases |
 | Transportation timing | markets never receive more than could physically reach them early on | PASS | largest excess 0.00e+00 cases |
 | Fill rate | every market meets its fill-rate target | PASS | smallest margin 5.0000 percentage points |
-| Objective | objective matches a recalculation from the tables | PASS | solver 534,722.1692, recalculated 534,722.1692 |
-| Objective | interior-point solve gives the same objective | PASS | simplex 534,722.1692, interior point 534,722.1692 |
+| Objective | objective matches a recalculation from the tables | PASS | solver 534,614.3314, recalculated 534,614.3314 |
+| Objective | interior-point solve gives the same objective | PASS | simplex 534,614.3314, interior point 534,614.3314 |

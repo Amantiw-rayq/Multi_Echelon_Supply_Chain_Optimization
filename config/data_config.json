@@ -102,7 +102,8 @@
   },
   "capacity_sizing": {
     "storage_days": {"plant": 3.0, "dc": 7.0, "market": 2.0},
-    "dock_multiple_of_mean_flow": {"plant": 2.0, "dc": 2.0, "market": 2.0}
+    "dock_multiple_of_mean_flow": {"plant": 2.0, "dc": 2.0, "market": 2.0},
+    "dock_minimum_truckloads": 1
   },
   "service": {
     "fill_rate_target": 0.95,
@@ -128,6 +129,10 @@
       "ending_stock": true
     },
     "feasibility_tolerance": 1e-6,
+    "rebaseline": {
+      "from_objective": 534722.1692,
+      "reason": "Owner's decision of 2026-11-07: every site's dock limit is at least one full truck (1,000 cases). Only Houston changed, from 563 to 1,000 cases a day."
+    },
     "results_dir": "results/lp"
   },
   "milp": {

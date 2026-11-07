@@ -252,13 +252,13 @@ All eleven match the solver. **E1 was also solved separately with Excel's own So
 
 ## 9. What the results show
 
-**Base optimal objective: 534,722.17 CU.**
+**Base optimal objective: 534,614.33 CU.** (534,722.17 before your decision of 2026-11-07 to give every site a dock limit of at least one full truck, which raised Houston from 563 to 1,000 cases a day.)
 
 | Cost | CU | Share |
 |---|---:|---:|
 | Production | 275,236 | 51.5% |
 | Transport | 226,045 | 42.3% |
-| Holding | 33,442 | 6.3% |
+| Holding | 33,334 | 6.2% |
 | Shortage | 0 | 0% |
 | Overtime | 0 | 0% |
 
@@ -266,19 +266,19 @@ Every market reaches a 100% fill rate.
 
 | Case | Total cost | Change from base |
 |---|---:|---:|
-| Base | 534,722 | |
-| Without truck cost per case | 318,519 | −40.4% |
+| Base | 534,614 | |
+| Without truck cost per case | 318,348 | −40.5% |
 | Without ending stock | 489,591 | −8.4% |
-| Without overtime | 534,722 | None: never used |
+| Without overtime | 534,614 | None: never used |
 | Without dock limits | 533,756 | −0.2% |
-| C = 1.5 | 537,737 | +0.6% |
-| C = 2.0 | 534,089 | −0.1% |
+| C = 1.5 | 537,624 | +0.6% |
+| C = 2.0 | 533,981 | −0.1% |
 | Realistic-cost preset | 488,711 | −8.6% |
 | Earlier version (Task 2 as written, with an opening pipeline) | 289,562 | −45.8% |
 
 **1. Truck cost is what makes routes meaningful.** With a flat 0.25 per case, the earlier version's routes were arbitrary: at exactly the same cost, case-miles could fall from 120.2 to 97.8 million (`results/lp/route_ties.md`). With truck cost, cases mostly take nearby routes, and Phoenix to Milwaukee goes unused.
 
-**2. The network ends with the required stock.** Every node finishes at or above its target. Requiring this adds 45,132 CU, or 9.2% above the cost without the rule.
+**2. The network ends with the required stock.** Every node finishes at or above its target. Requiring this adds 45,024 CU, or 9.2% above the cost without the rule.
 
 **3. Opening stock moves downstream early.** Production is zero on days 1–2 and small on day 3, while opening stock flows out, because the plan moves it to cheaper-holding nodes. That partly reflects the published holding costs, so don't read it as an operating recommendation. Some of those first-day moves use long lanes, such as Kansas City to San Francisco.
 

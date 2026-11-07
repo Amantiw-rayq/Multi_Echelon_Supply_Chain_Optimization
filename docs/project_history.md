@@ -19,6 +19,7 @@ A chronology from the start of the project.
 | Fill-rate diagnostic | Investigated why the fill-rate constraint doesn't bind. No model or data file changed | In the test log from its first logged run | `docs/fill_rate_diagnostic.md` |
 | Task 5 | Layer 4 lot-sizing MILP: 4a setups (707,380.07 CU) and 4b changeovers (588,336.17 CU) against the LP (534,722.17 CU) | 3,096 passed, 0 failed (commit f9ee0e9) | Superseded by the R9 change |
 | D1-D7 and R9 | You approved D1-D7, and set R9 to 10 case prices. Data regenerated; Layer 4 re-run: 4b 549,704.22 CU with 32 changeovers | In the test log from the next logged run | `docs/milp_formulation.md` |
+| Houston dock limit | Your decision: every site's dock limit is at least one full truck. Only Houston changed, 563 to 1,000 cases a day. LP 534,614.33 CU (was 534,722.17); 4b 549,590.30 CU; baseline unchanged | In the test log from the next logged run, with the change logged as a re-baseline | All documents updated |
 | Week 5 baseline | Siloed-rules simulation: make to order, reorder points, fixed daily trucks. 1,345,916.98 CU per-case on base data, 621,765.87 on the realistic preset | In the test log from its first logged run | `docs/baseline.md`, provisional until Week 9 |
 
 ## Versions

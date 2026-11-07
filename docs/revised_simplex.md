@@ -13,8 +13,8 @@ All solvers agree on every instance, to within 4e-10 CU, and no decision variabl
 | Instance | Rows × variables | Objective (all solvers) | Python simplex | HiGHS simplex | HiGHS interior point | MATLAB simplex |
 |---|---:|---:|---:|---:|---:|---:|
 | Small | 95 × 62 | 65,005.6155 | 0.016 s | 0.012 s | 0.014 s | 0.093 s |
-| Medium | 355 × 392 | 172,122.6335 | 1.36 s | 0.040 s | 0.053 s | 2.68 s |
-| Complete LP | 1,027 × 1,260 | 534,722.1692 | 64.8 s | 0.114 s | 0.159 s | Not run |
+| Medium | 355 × 392 | 172,009.3941 | 1.36 s | 0.040 s | 0.053 s | 2.68 s |
+| Complete LP | 1,027 × 1,260 | 534,614.3314 | 64.8 s | 0.114 s | 0.159 s | Not run |
 
 ## 1. The theory
 
@@ -192,7 +192,7 @@ All solvers get the same matrices, read from the Pyomo model.
 
 | Measure | Small | Medium | Complete |
 |---|---|---|---|
-| Objective: all solvers | 65,005.6155 | 172,122.6335 | 534,722.1692 |
+| Objective: all solvers | 65,005.6155 | 172,009.3941 | 534,614.3314 |
 | Largest objective difference from Python | 5.1e-11 | 3.5e-10 | 1.2e-10 |
 | Largest decision-variable difference | 2.3e-12 | 4.5e-12 | 9.1e-13 |
 | Decision variables that differ | 0 | 0 | 0 |
@@ -204,15 +204,15 @@ All solvers get the same matrices, read from the Pyomo model.
 
 | | Small | Medium | Complete |
 |---|---:|---:|---:|
-| Python Phase I | 29 | 173 | 471 |
+| Python Phase I | 29 | 172 | 470 |
 | Python Phase II | 14 | 97 | 309 |
-| Degenerate pivots | 12 | 81 | 240 |
+| Degenerate pivots | 12 | 80 | 240 |
 | Pivots under Bland's rule | 0 | 0 | 4 |
-| MATLAB total, Bland's rule throughout | 42 | 753 | Not run |
+| MATLAB total, Bland's rule throughout | 42 | 739 | Not run |
 
 **What the small instance's log shows:** about 28% of its pivots are degenerate, mostly in Phase I. Phase II ends with `stock[M5,F1,4]` entering at a reduced cost of −0.0147, for a final cost of 65,005.6155. Capacity binds on day 3, with a shadow price of 252.32 CU per line hour.
 
-**Dantzig vs. Bland:** on the medium instance, Bland's rule took 753 pivots against 270 for Dantzig's rule, nearly 3 times as many. Those come from different codes, but they use the same maths.
+**Dantzig vs. Bland:** on the medium instance, Bland's rule took 739 pivots against 269 for Dantzig's rule, nearly 3 times as many. Those come from different codes, but they use the same maths.
 
 ### Computational time
 

@@ -389,6 +389,10 @@ def check_recipe_and_sizing(c, t, config=None, profile=BASE):
     peak = mean_forecast.groupby("node_id").max()
     dock = nodes.set_index("node_id")["dock_capacity_cases_per_day"]
     c.check("Capacity sizing", "market docks can receive peak forecast day", (peak <= dock.reindex(peak.index)).all())
+    if config and config["capacity_sizing"].get("dock_minimum_truckloads"):
+        truck = config["fleet"]["truck_capacity_cases"] * config["capacity_sizing"]["dock_minimum_truckloads"]
+        receiving = nodes[nodes["node_type"] != "plant"]
+        c.check("Approved values", "every receiving site can unload one full truck a day", (receiving["dock_capacity_cases_per_day"] >= truck).all(), f"smallest dock {receiving['dock_capacity_cases_per_day'].min():,.0f}, truck {truck:,.0f}")
 
     hours = prod[prod["tightness_c"] == prod["tightness_c"].min()]
     forecast_family = scen[scen["scenario_id"] == scen["scenario_id"].min()].groupby("product_id")["forecast_cases"].sum() / 21

@@ -8,9 +8,9 @@ Per-case cost uses exactly the 4b objective, so it's comparable with 4b now. Who
 
 | Case | Per-case cost | Whole-truck cost | LP | 4b MILP | Baseline above 4b (per-case) | changeovers | overtime_hours | average_stock_cases | Lowest market fill | Ending shortfall vs targets (cases) | Ending stock above targets (cases) | Truck space used | Physical checks |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Base, C = 1.75 | 1,345,917 | 1,454,342 | 534,722 | 549,704 | +144.8% | 34 | 77.7 | 10,121 | 100.00% | 740.9 | 14,431 | 67.5% | all pass |
-| C = 1.5 | 1,324,352 | 1,432,777 | 537,737 | 555,915 | +138.2% | 37 | 92.4 | 9,774 | 100.00% | 740.9 | 13,595 | 67.5% | all pass |
-| C = 2.0 | 1,355,322 | 1,463,747 | 534,089 | 547,551 | +147.5% | 28 | 57.8 | 10,414 | 100.00% | 740.9 | 14,443 | 67.5% | all pass |
+| Base, C = 1.75 | 1,345,917 | 1,454,342 | 534,614 | 549,590 | +144.9% | 34 | 77.7 | 10,121 | 100.00% | 740.9 | 14,431 | 67.5% | all pass |
+| C = 1.5 | 1,324,352 | 1,432,777 | 537,624 | 555,808 | +138.3% | 37 | 92.4 | 9,774 | 100.00% | 740.9 | 13,595 | 67.5% | all pass |
+| C = 2.0 | 1,355,322 | 1,463,747 | 533,981 | 547,444 | +147.6% | 28 | 57.8 | 10,414 | 100.00% | 740.9 | 14,443 | 67.5% | all pass |
 | Realistic-cost preset | 621,766 | 730,191 | 488,711 | 492,773 | +26.2% | 34 | 77.7 | 10,121 | 100.00% | 740.9 | 14,431 | 67.5% | all pass |
 
 ## Closing-stock value (reporting only, M14)
@@ -19,14 +19,14 @@ Every plan's day 21 stock valued by one rule: the cheapest cost to make each cas
 
 | Case | Plan | Operating cost | Closing stock value | Net cost | Stock above day 21 targets (cases) | Ending service gap (cases) |
 |---|---|---|---|---|---|---|
-| Base, C = 1.75 | Continuous LP | 534,722 | 29,769 | 504,953 | 0 | 0.0 |
-| Base, C = 1.75 | 4b MILP | 549,704 | 29,769 | 519,935 | 0 | 0.0 |
+| Base, C = 1.75 | Continuous LP | 534,614 | 29,769 | 504,845 | 0 | 0.0 |
+| Base, C = 1.75 | 4b MILP | 549,590 | 29,769 | 519,821 | 0 | 0.0 |
 | Base, C = 1.75 | Siloed baseline | 1,345,917 | 110,825 | 1,235,092 | 14,431 | 740.9 |
-| C = 1.5 | Continuous LP | 537,737 | 29,769 | 507,968 | 0 | 0.0 |
-| C = 1.5 | 4b MILP | 555,915 | 29,769 | 526,146 | 0 | 0.0 |
+| C = 1.5 | Continuous LP | 537,624 | 29,769 | 507,855 | 0 | 0.0 |
+| C = 1.5 | 4b MILP | 555,808 | 29,769 | 526,038 | 0 | 0.0 |
 | C = 1.5 | Siloed baseline | 1,324,352 | 105,789 | 1,218,563 | 13,595 | 740.9 |
-| C = 2.0 | Continuous LP | 534,089 | 29,769 | 504,320 | 0 | 0.0 |
-| C = 2.0 | 4b MILP | 547,551 | 29,769 | 517,782 | 0 | 0.0 |
+| C = 2.0 | Continuous LP | 533,981 | 29,769 | 504,212 | 0 | 0.0 |
+| C = 2.0 | 4b MILP | 547,444 | 29,769 | 517,674 | 0 | 0.0 |
 | C = 2.0 | Siloed baseline | 1,355,322 | 110,899 | 1,244,423 | 14,443 | 740.9 |
 | Realistic-cost preset | Continuous LP | 488,711 | 29,769 | 458,942 | 0 | 0.0 |
 | Realistic-cost preset | 4b MILP | 492,773 | 29,769 | 463,004 | 0 | 0.0 |

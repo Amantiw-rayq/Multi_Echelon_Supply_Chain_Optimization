@@ -139,6 +139,9 @@ def main():
     previous = pd.read_csv(history).iloc[-1] if history.exists() else None
     if previous is None:
         log.add("RUN", "Comparison with the previous run", "Base LP objective unchanged", "First logged run, so there's nothing earlier to compare.", "No earlier value", f"{objective:,.4f}", "RECORDED", "Later runs will compare against this one.", "history.csv")
+    elif config["lp"].get("rebaseline") and abs(previous["base_lp_objective"] - config["lp"]["rebaseline"]["from_objective"]) < 1e-3 and abs(objective - previous["base_lp_objective"]) >= 1e-4:
+        reason = config["lp"]["rebaseline"]["reason"]
+        log.add("RUN", "Comparison with the previous run", "Base LP objective changed for a logged reason", f"Previous run {previous['run_id']}, at commit {previous['git_commit']}. Logged reason: {reason}", f"Change from {config['lp']['rebaseline']['from_objective']:,.4f}, as logged in config lp.rebaseline", f"{previous['base_lp_objective']:,.4f} to {objective:,.4f}", "PASS", "An intended re-baseline, recorded with its reason. Remove lp.rebaseline after this run, so later runs compare normally.", "config/data_config.json")
     else:
         log.add("RUN", "Comparison with the previous run", "Base LP objective unchanged", f"Previous run {previous['run_id']}, at commit {previous['git_commit']}.", f"{previous['base_lp_objective']:,.4f}", f"{objective:,.4f}", testlog.passfail(abs(objective - previous["base_lp_objective"]) < 1e-4), "Any change here should have a logged reason.", "history.csv")
 

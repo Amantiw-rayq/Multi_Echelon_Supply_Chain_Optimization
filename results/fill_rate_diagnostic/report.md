@@ -96,8 +96,8 @@ Sums by type (for days, average is the sum of each node-family's average):
 
 | Type | Opening | Average end of day | Ending, day 21 | Required at end | Ending above requirement |
 |---|---|---|---|---|---|
-| DC | 8,923.62 | 172.45 | 910.73 | 910.73 | 0.00 |
-| Market | 3,218.90 | 472.38 | 2,974.53 | 2,974.53 | 0.00 |
+| DC | 8,923.62 | 174.36 | 910.73 | 910.73 | 0.00 |
+| Market | 3,218.90 | 470.46 | 2,974.53 | 2,974.53 | 0.00 |
 | Plant | 2,974.54 | 26.26 | 0.00 | 0.00 | 0.00 |
 
 | Node | Type | Family | Opening | Average end of day | Highest | Ending, day 21 | Required at end | Ending above requirement | Days with no stock |
@@ -109,7 +109,7 @@ Sums by type (for days, average is the sum of each node-family's average):
 | D1 | DC | F1 | 2,737.62 | 23.88 | 284.72 | 284.72 | 284.72 | 0.00 | 19 |
 | D1 | DC | F2 | 1,068.18 | 5.95 | 124.89 | 124.89 | 124.89 | 0.00 | 20 |
 | D2 | DC | F1 | 3,764.44 | 17.88 | 375.40 | 375.40 | 375.40 | 0.00 | 20 |
-| D2 | DC | F2 | 1,353.38 | 124.75 | 953.91 | 125.72 | 125.72 | 0.00 | 15 |
+| D2 | DC | F2 | 1,353.38 | 126.66 | 953.91 | 125.72 | 125.72 | 0.00 | 15 |
 | M1 | Market | F1 | 478.79 | 118.10 | 943.18 | 450.30 | 450.30 | 0.00 | 16 |
 | M1 | Market | F2 | 165.70 | 13.74 | 169.48 | 169.48 | 169.48 | 0.00 | 19 |
 | M2 | Market | F1 | 507.10 | 116.64 | 1,050.52 | 462.23 | 462.23 | 0.00 | 16 |
@@ -117,7 +117,7 @@ Sums by type (for days, average is the sum of each node-family's average):
 | M3 | Market | F1 | 377.68 | 61.63 | 588.67 | 374.02 | 374.02 | 0.00 | 17 |
 | M3 | Market | F2 | 151.29 | 7.53 | 158.13 | 158.13 | 158.13 | 0.00 | 20 |
 | M4 | Market | F1 | 204.49 | 9.56 | 200.68 | 200.68 | 200.68 | 0.00 | 20 |
-| M4 | Market | F2 | 76.11 | 5.76 | 80.71 | 80.71 | 80.71 | 0.00 | 19 |
+| M4 | Market | F2 | 76.11 | 3.84 | 80.71 | 80.71 | 80.71 | 0.00 | 20 |
 | M5 | Market | F1 | 857.48 | 43.90 | 680.11 | 680.11 | 680.11 | 0.00 | 19 |
 | M5 | Market | F2 | 200.76 | 19.24 | 212.29 | 212.29 | 212.29 | 0.00 | 19 |
 
@@ -148,8 +148,8 @@ Day 1 is excluded from actual cost to serve, because its value sits at a kink.
 | M2 | F2 | 48.77 | 5.90 | 8.26 | 8.65 | 40.12 | 0.18 |
 | M3 | F1 | 30.84 | 9.01 | 3.42 | 13.28 | 17.56 | 0.43 |
 | M3 | F2 | 46.67 | 4.60 | 10.14 | 9.50 | 37.17 | 0.20 |
-| M4 | F1 | 31.81 | 9.59 | 3.32 | 14.77 | 17.05 | 0.46 |
-| M4 | F2 | 46.05 | 5.18 | 8.88 | 11.01 | 35.04 | 0.24 |
+| M4 | F1 | 31.81 | 9.59 | 3.32 | 12.08 | 19.73 | 0.38 |
+| M4 | F2 | 46.05 | 5.18 | 8.88 | 8.32 | 37.73 | 0.18 |
 | M5 | F1 | 30.70 | 8.97 | 3.42 | 12.54 | 18.16 | 0.41 |
 | M5 | F2 | 42.66 | 4.57 | 9.34 | 8.77 | 33.89 | 0.21 |
 
@@ -166,30 +166,30 @@ Unit cost as a share of real M5 price:
 
 | Experiment | Kind | Status | Note | Total cost | Change from base % | Lowest market fill | Highest market fill | Lost cases | Production (cases) | P1 production | P2 production | Overtime hours | Average total stock | Ending total stock | Markets at the fill limit | Sum of fill prices | Sum of capacity prices | Validator failures |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Base case | Required | optimal | Fill target 95%, C = 1.75 | 534,722.17 | 0.00 | 1.00 | 1.00 | 0.00 | 56,754.10 | 23,899.72 | 32,854.39 | 0.00 | 671.08 | 3,885.26 | 0.00 | 0.00 | 799.73 | 0.00 |
-| Fill-rate constraint removed | Required | optimal | Constraint switched off in this copy | 534,722.17 | 0.00 | 1.00 | 1.00 | 0.00 | 56,754.10 | 23,899.72 | 32,854.39 | 0.00 | 671.08 | 3,885.26 | 0.00 | 0.00 | 799.73 | 0.00 |
-| Fill target 98% | Required | optimal |  | 534,722.17 | 0.00 | 1.00 | 1.00 | 0.00 | 56,754.10 | 23,899.72 | 32,854.39 | 0.00 | 671.08 | 3,885.26 | 0.00 | 0.00 | 799.73 | 0.00 |
-| Fill target 99% | Required | optimal |  | 534,722.17 | 0.00 | 1.00 | 1.00 | 0.00 | 56,754.10 | 23,899.72 | 32,854.39 | 0.00 | 671.08 | 3,885.26 | 0.00 | 0.00 | 799.73 | 0.00 |
-| Capacity C = 1.5 | Required | optimal |  | 537,737.07 | 0.56 | 1.00 | 1.00 | 0.00 | 56,754.10 | 24,334.29 | 32,419.81 | 0.13 | 745.26 | 3,885.26 | 0.00 | 0.00 | 2,003.87 | 0.00 |
-| Fill target 100% | Supporting | optimal | No lost sales allowed | 534,722.17 | 0.00 | 1.00 | 1.00 | 0.00 | 56,754.10 | 23,899.72 | 32,854.39 | 0.00 | 671.08 | 3,885.26 | 5.00 | 0.00 | 799.73 | 0.00 |
-| Penalty x 0.1, target 95% | Supporting | optimal | Tests that the constraint works when it's needed | 510,978.57 | -4.44 | 0.95 | 0.95 | 3,399.30 | 53,354.81 | 21,863.72 | 31,491.09 | 0.00 | 629.02 | 3,885.26 | 5.00 | 30.76 | 0.00 | 0.00 |
-| Penalty x 0.1, constraint removed | Supporting | optimal | What the constraint protects against | 286,085.88 | -46.50 | 0.21 | 0.44 | 47,556.03 | 9,198.08 | 4,588.20 | 4,609.88 | 0.00 | 625.16 | 3,885.26 | 0.00 | 0.00 | 0.00 | 0.00 |
+| Base case | Required | optimal | Fill target 95%, C = 1.75 | 534,614.33 | 0.00 | 1.00 | 1.00 | 0.00 | 56,754.10 | 23,899.72 | 32,854.39 | 0.00 | 671.08 | 3,885.26 | 0.00 | 0.00 | 799.73 | 0.00 |
+| Fill-rate constraint removed | Required | optimal | Constraint switched off in this copy | 534,614.33 | 0.00 | 1.00 | 1.00 | 0.00 | 56,754.10 | 23,899.72 | 32,854.39 | 0.00 | 671.08 | 3,885.26 | 0.00 | 0.00 | 799.73 | 0.00 |
+| Fill target 98% | Required | optimal |  | 534,614.33 | 0.00 | 1.00 | 1.00 | 0.00 | 56,754.10 | 23,899.72 | 32,854.39 | 0.00 | 671.08 | 3,885.26 | 0.00 | 0.00 | 799.73 | 0.00 |
+| Fill target 99% | Required | optimal |  | 534,614.33 | 0.00 | 1.00 | 1.00 | 0.00 | 56,754.10 | 23,899.72 | 32,854.39 | 0.00 | 671.08 | 3,885.26 | 0.00 | 0.00 | 799.73 | 0.00 |
+| Capacity C = 1.5 | Required | optimal |  | 537,624.18 | 0.56 | 1.00 | 1.00 | 0.00 | 56,754.10 | 24,325.60 | 32,428.50 | 0.13 | 745.26 | 3,885.26 | 0.00 | 0.00 | 2,013.35 | 0.00 |
+| Fill target 100% | Supporting | optimal | No lost sales allowed | 534,614.33 | 0.00 | 1.00 | 1.00 | 0.00 | 56,754.10 | 23,899.72 | 32,854.39 | 0.00 | 671.08 | 3,885.26 | 5.00 | 0.00 | 799.73 | 0.00 |
+| Penalty x 0.1, target 95% | Supporting | optimal | Tests that the constraint works when it's needed | 510,978.57 | -4.42 | 0.95 | 0.95 | 3,399.30 | 53,354.81 | 21,863.72 | 31,491.09 | 0.00 | 629.02 | 3,885.26 | 5.00 | 30.76 | 0.00 | 0.00 |
+| Penalty x 0.1, constraint removed | Supporting | optimal | What the constraint protects against | 286,085.88 | -46.49 | 0.21 | 0.44 | 47,556.03 | 9,198.08 | 4,588.20 | 4,609.88 | 0.00 | 625.16 | 3,885.26 | 0.00 | 0.00 | 0.00 | 0.00 |
 | Penalty x 0, constraint removed | Supporting | optimal | Losing sales is free | 99,973.90 | -81.30 | 0.22 | 0.23 | 52,868.84 | 3,885.26 | 1,678.20 | 2,207.06 | 0.00 | 624.04 | 3,885.26 | 0.00 | 0.00 | 0.00 | 0.00 |
-| Capacity x 0.5 | Supporting | optimal | Overtime still allowed | 580,224.03 | 8.51 | 1.00 | 1.00 | 0.00 | 56,754.10 | 26,601.87 | 30,152.23 | 71.33 | 982.77 | 3,885.26 | 0.00 | 0.00 | 18,040.02 | 0.00 |
-| Capacity x 0.3 | Supporting | optimal | Overtime still allowed | 734,973.90 | 37.45 | 0.95 | 0.97 | 2,957.54 | 53,796.57 | 27,369.32 | 26,427.25 | 142.01 | 2,764.21 | 3,885.26 | 2.00 | 0.97 | 82,718.15 | 0.00 |
-| Capacity x 0.2 | Supporting | unknown | Overtime still allowed | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - |
+| Capacity x 0.5 | Supporting | optimal | Overtime still allowed | 580,113.41 | 8.51 | 1.00 | 1.00 | 0.00 | 56,754.10 | 26,601.87 | 30,152.23 | 71.33 | 982.77 | 3,885.26 | 0.00 | 0.00 | 18,040.02 | 0.00 |
+| Capacity x 0.3 | Supporting | optimal | Overtime still allowed | 734,973.90 | 37.48 | 0.95 | 0.97 | 2,957.54 | 53,796.57 | 27,369.32 | 26,427.25 | 142.01 | 2,764.21 | 3,885.26 | 2.00 | 0.97 | 82,718.15 | 0.00 |
+| Capacity x 0.2 | Supporting | infeasible | Overtime still allowed | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - |
 | Capacity x 0.1 | Supporting | infeasible | Overtime still allowed | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - |
 | Capacity x 0.05 | Supporting | infeasible | Overtime still allowed | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - |
 | Capacity x 0.5, no overtime | Supporting | infeasible | Overtime switched off | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - |
 | Capacity x 0.4, no overtime | Supporting | infeasible | Overtime switched off | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - |
-| Unit cost 70% of price | Supporting | optimal | Dataset test: unit costs raised | 1,668,881.28 | 212.10 | 1.00 | 1.00 | 0.00 | 56,754.10 | 25,642.61 | 31,111.49 | 0.00 | 660.09 | 3,885.26 | 0.00 | 0.00 | 409.39 | 0.00 |
-| Unit cost 80% of price | Supporting | optimal | Dataset test: unit costs raised | 1,866,761.46 | 249.11 | 0.99 | 1.00 | 411.76 | 56,342.34 | 44,111.46 | 12,230.88 | 0.00 | 640.87 | 3,885.26 | 0.00 | 0.00 | 665.39 | 0.00 |
-| Unit cost 90% of price | Supporting | optimal | Dataset test: unit costs raised | 2,056,355.31 | 284.57 | 0.95 | 0.99 | 2,372.03 | 54,382.07 | 45,291.37 | 9,090.71 | 0.00 | 621.86 | 3,885.26 | 3.00 | 5.96 | 1,037.16 | 0.00 |
-| Plant and DC opening stock x 0.5 | Supporting | optimal | Inventory test: market opening stock kept | 541,294.72 | 1.23 | 1.00 | 1.00 | 0.00 | 62,703.18 | 26,682.22 | 36,020.97 | 0.00 | 260.66 | 3,885.26 | 0.00 | 0.00 | 799.73 | 0.00 |
-| Plant and DC opening stock x 0.25 | Supporting | optimal | Inventory test: market opening stock kept | 575,715.75 | 7.67 | 0.98 | 1.00 | 810.57 | 64,867.15 | 27,594.73 | 37,272.42 | 0.00 | 227.07 | 3,885.26 | 0.00 | 0.00 | 799.73 | 0.00 |
-| No plant or DC opening stock | Supporting | optimal | Inventory test: market opening stock kept | 654,701.11 | 22.44 | 0.95 | 0.96 | 3,041.48 | 65,610.78 | 27,966.55 | 37,644.23 | 0.00 | 227.07 | 3,885.26 | 0.00 | 0.00 | 799.73 | 0.00 |
+| Unit cost 70% of price | Supporting | optimal | Dataset test: unit costs raised | 1,668,767.17 | 212.14 | 1.00 | 1.00 | 0.00 | 56,754.10 | 25,642.61 | 31,111.49 | 0.00 | 660.09 | 3,885.26 | 0.00 | 0.00 | 409.39 | 0.00 |
+| Unit cost 80% of price | Supporting | optimal | Dataset test: unit costs raised | 1,866,711.82 | 249.17 | 0.99 | 1.00 | 371.57 | 56,382.53 | 44,111.46 | 12,271.07 | 0.00 | 642.40 | 3,885.26 | 0.00 | 0.00 | 665.39 | 0.00 |
+| Unit cost 90% of price | Supporting | optimal | Dataset test: unit costs raised | 2,056,355.31 | 284.64 | 0.95 | 0.99 | 2,372.03 | 54,382.07 | 45,291.37 | 9,090.71 | 0.00 | 621.86 | 3,885.26 | 3.00 | 5.96 | 1,037.16 | 0.00 |
+| Plant and DC opening stock x 0.5 | Supporting | optimal | Inventory test: market opening stock kept | 541,186.89 | 1.23 | 1.00 | 1.00 | 0.00 | 62,703.18 | 26,682.22 | 36,020.97 | 0.00 | 260.66 | 3,885.26 | 0.00 | 0.00 | 799.73 | 0.00 |
+| Plant and DC opening stock x 0.25 | Supporting | optimal | Inventory test: market opening stock kept | 575,607.91 | 7.67 | 0.98 | 1.00 | 810.57 | 64,867.15 | 27,594.73 | 37,272.42 | 0.00 | 227.07 | 3,885.26 | 0.00 | 0.00 | 799.73 | 0.00 |
+| No plant or DC opening stock | Supporting | optimal | Inventory test: market opening stock kept | 654,593.27 | 22.44 | 0.95 | 0.96 | 3,041.48 | 65,610.78 | 27,966.55 | 37,644.23 | 0.00 | 227.07 | 3,885.26 | 0.00 | 0.00 | 799.73 | 0.00 |
 | No opening market stock, target 95% | Supporting | infeasible | Formulation test: day 1 can't be served | - | - | - | - | - | - | - | - | - | - | - | - | - | - | - |
-| No opening market stock, target 94% | Supporting | optimal | Formulation test: day 1 can't be served | 647,973.15 | 21.18 | 0.95 | 0.95 | 3,218.90 | 56,754.10 | 23,899.72 | 32,854.39 | 0.00 | 671.08 | 3,885.26 | 0.00 | 0.00 | 799.73 | 0.00 |
+| No opening market stock, target 94% | Supporting | optimal | Formulation test: day 1 can't be served | 647,865.31 | 21.18 | 0.95 | 0.95 | 3,218.90 | 56,754.10 | 23,899.72 | 32,854.39 | 0.00 | 671.08 | 3,885.26 | 0.00 | 0.00 | 799.73 | 0.00 |
 
 ### By market
 
@@ -258,7 +258,7 @@ Unit cost as a share of real M5 price:
 | Unit cost 80% of price | M1 | 1.0000 | 0.9500 | 5.0000 | 0.0000 |
 | Unit cost 80% of price | M2 | 1.0000 | 0.9500 | 5.0000 | 0.0000 |
 | Unit cost 80% of price | M3 | 0.9893 | 0.9500 | 3.9279 | 125.4162 |
-| Unit cost 80% of price | M4 | 0.9934 | 0.9500 | 4.3445 | 40.1900 |
+| Unit cost 80% of price | M4 | 1.0000 | 0.9500 | 5.0000 | 0.0000 |
 | Unit cost 80% of price | M5 | 0.9888 | 0.9500 | 3.8770 | 246.1574 |
 | Unit cost 90% of price | M1 | 0.9823 | 0.9500 | 3.2328 | 250.6168 |
 | Unit cost 90% of price | M2 | 0.9905 | 0.9500 | 4.0471 | 133.9300 |
@@ -292,7 +292,7 @@ Each is re-tested with the fill-rate constraint removed: once with all lost case
 
 | Experiment | Reported status | HiGHS status | Relaxed model status | Fewest cases the network can lose | Total allowed at the targets | Lowest best-possible market fill | That market | Required fill | Conclusion |
 |---|---|---|---|---|---|---|---|---|---|
-| Capacity x 0.2 | unknown | kUnknown | optimal | 9,436.4824 | 3,399.2952 | 1.0000 | M1 | 0.9500 | Proven infeasible: the network must lose more than the total allowance |
+| Capacity x 0.2 | infeasible | kInfeasible | optimal | 9,436.4824 | 3,399.2952 | 1.0000 | M1 | 0.9500 | Proven infeasible: the network must lose more than the total allowance |
 | Capacity x 0.1 | infeasible | kInfeasible | optimal | 18,818.7388 | 3,399.2952 | 1.0000 | M1 | 0.9500 | Proven infeasible: the network must lose more than the total allowance |
 | Capacity x 0.05 | infeasible | kInfeasible | optimal | 24,099.3998 | 3,399.2952 | 1.0000 | M1 | 0.9500 | Proven infeasible: the network must lose more than the total allowance |
 | Capacity x 0.5, no overtime | infeasible | kInfeasible | optimal | 5,259.9595 | 3,399.2952 | 1.0000 | M1 | 0.9500 | Proven infeasible: the network must lose more than the total allowance |
@@ -303,6 +303,6 @@ Each is re-tested with the fill-rate constraint removed: once with all lost case
 
 | Event | Multiple between | Note |
 |---|---|---|
-| Below this penalty multiple, some sales start to be lost | 0.4641 and 0.4644 | Re-solved. The duals predict 0.4642 |
+| Below this penalty multiple, some sales start to be lost | 0.4302 and 0.4306 | Re-solved. The duals predict 0.4306 |
 | Below this penalty multiple, the 95% target starts to bind | 0.3097 and 0.3102 | Re-solved |
 | Below this capacity multiple, some sales start to be lost | 0.3961 and 0.3969 | Re-solved, with overtime allowed |

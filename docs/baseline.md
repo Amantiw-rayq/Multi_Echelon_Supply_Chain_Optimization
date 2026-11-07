@@ -74,9 +74,9 @@ All costs use the **per-case basis**, which is exactly the 4b objective, so they
 
 | Case | LP | 4b MILP | **Siloed baseline** | Baseline above 4b |
 |---|---:|---:|---:|---:|
-| Base, C = 1.75 | 534,722 | 549,704 | **1,345,917** | +144.8% |
-| C = 1.5 | 537,737 | 555,915 | 1,324,352 | +138.2% |
-| C = 2.0 | 534,089 | 547,551 | 1,355,322 | +147.5% |
+| Base, C = 1.75 | 534,614 | 549,590 | **1,345,917** | +144.9% |
+| C = 1.5 | 537,624 | 555,808 | 1,324,352 | +138.3% |
+| C = 2.0 | 533,981 | 547,444 | 1,355,322 | +147.6% |
 | Realistic-cost preset | 488,711 | 492,773 | **621,766** | +26.2% |
 
 ![Cost comparison](../results/baseline/figures/cost_comparison.png)
@@ -86,12 +86,12 @@ All costs use the **per-case basis**, which is exactly the 4b objective, so they
 | Cost (CU) | 4b MILP | Siloed baseline |
 |---|---:|---:|
 | Production | 275,211 | 345,157 |
-| Transport | 225,988 | 224,084 |
-| Holding | 36,814 | **729,312** |
+| Transport | 225,982 | 224,084 |
+| Holding | 36,706 | **729,312** |
 | Changeovers | 11,691 | 12,421 |
 | Overtime | 0 | 34,943 |
 | Lost sales | 0 | 0 |
-| **Total** | **549,704** | **1,345,917** |
+| **Total** | **549,590** | **1,345,917** |
 
 On the **whole-truck basis** (every scheduled truck paid in full), transport rises from 224,084 to 332,509 and the baseline costs 1,454,342. The 9 daily trucks run 200 trips, carry 67.5% of their space on average, and are full on 32 of 140 lane-days.
 
@@ -102,7 +102,7 @@ On the **whole-truck basis** (every scheduled truck paid in full), transport ris
 | Measure | 4b MILP | Siloed baseline |
 |---|---:|---:|
 | Average network stock (cases) | 770 | 10,121 |
-| Average DC stock | 253 | 5,451 |
+| Average DC stock | 255 | 5,451 |
 | Cases produced | 56,754 | 70,444 |
 | Changeovers | 32 | 34 |
 | Overtime hours | 0 | 77.7 |
@@ -121,14 +121,14 @@ Your decision (M14): every plan reports the value of the stock it still holds on
 
 | Case | Plan | Operating cost | Closing-stock value | Net cost | Stock above targets (cases) | Service gap (cases) |
 |---|---|---:|---:|---:|---:|---:|
-| Base | LP | 534,722 | 29,769 | 504,953 | 0 | 0 |
-| Base | 4b MILP | 549,704 | 29,769 | 519,935 | 0 | 0 |
+| Base | LP | 534,614 | 29,769 | 504,845 | 0 | 0 |
+| Base | 4b MILP | 549,590 | 29,769 | 519,821 | 0 | 0 |
 | Base | **Siloed baseline** | 1,345,917 | 110,825 | **1,235,092** | 14,431 | 741 |
 | Realistic | LP | 488,711 | 29,769 | 458,942 | 0 | 0 |
 | Realistic | 4b MILP | 492,773 | 29,769 | 463,004 | 0 | 0 |
 | Realistic | **Siloed baseline** | 621,766 | 110,825 | **510,941** | 14,431 | 741 |
 
-On net cost, the baseline is **+137.5%** above 4b on base costs (against +144.8% on operating cost), and **+10.4%** on the realistic preset (against +26.2%).
+On net cost, the baseline is **+137.5%** above 4b on base costs (against +144.9% on operating cost), and **+10.4%** on the realistic preset (against +26.2%).
 
 The LP and 4b end exactly at the day-22 targets, so their stock is worth the same. The baseline holds 3.7 times as much value, but in the wrong places: a lot of it sits at factories and DCs, while every market is short. That's why the **service gap** is shown as its own column: a value line can't say the markets are ready for day 22 when they aren't.
 
@@ -149,7 +149,7 @@ These are my reading of the numbers, for you to judge.
 
 **1. The silo serves every customer, but holds far too much stock.** Fill is 100% everywhere, yet network stock averages 10,121 cases against 770 in the 4b plan. Every reorder point adds safety stock and lead-time cover, and each layer orders in batches on top of what the layer below already holds. So stock piles up, mostly at the DCs.
 
-**2. Most of the gap is holding cost, which comes from the published holding range.** Holding is 729,312 of the 1,345,917 CU. The published range (R2) is unrealistic at this scale, 3–16% of price per day, so it punishes stock heavily. **Under the realistic preset, the gap shrinks from +144.8% to +26.2%, and to +10.4% once leftover stock is valued.** That's the most defensible estimate so far of what the silo costs, and it's much smaller than the headline.
+**2. Most of the gap is holding cost, which comes from the published holding range.** Holding is 729,312 of the 1,345,917 CU. The published range (R2) is unrealistic at this scale, 3–16% of price per day, so it punishes stock heavily. **Under the realistic preset, the gap shrinks from +144.9% to +26.2%, and to +10.4% once leftover stock is valued.** That's the most defensible estimate so far of what the silo costs, and it's much smaller than the headline.
 
 **3. The silo makes 13,690 more cases than needed, in the wrong places.** Lumpy orders and day 21 production leave 14,431 surplus cases at plants and DCs, while every market ends below its day-22 target. That stock still has value, so the closing-stock line credits it: 110,825 CU against 29,769 for the optimized plans. Even after that credit, the silo costs much more, and its markets still aren't ready for day 22.
 

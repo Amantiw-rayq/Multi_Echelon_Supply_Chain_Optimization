@@ -1,10 +1,12 @@
 # Layer 2: duality and sensitivity analysis
 
+**Updated for the Houston dock change (2026-11-07).** Every site can now unload at least one full truck a day, which raised Houston from 563 to 1,000 cases. The base optimum fell by 107.84 CU, Houston's dock price (2.68 CU on day 21) disappeared, and one price fewer is checked by re-solving. All numbers below are from the new run.
+
 Analysis of the validated Layer 1 base LP (`lp_formulation.md`). Every number comes from a solver run. Tables are in `results/duality/summary.md`, and the Excel version is in the Duality, Sensitivity and Envelope sheets of the workbook.
 
 ## Main findings
 
-- **Strong duality holds.** A separately derived and solved dual LP gives 534,722.1692 CU, the same as the primal.
+- **Strong duality holds.** A separately derived and solved dual LP gives 534,614.3314 CU, the same as the primal.
 - **Plants aren't the real bottleneck.** Capacity is priced only on days 18–19, and those prices vanish when the ending-stock rule is removed.
 - **Demand and transport drive cost.** A 10% change in demand moves cost by −8.7% to +11.4%, and in transport by about ±4.2%. Capacity moves it by under 0.4%.
 - **The fill-rate target and shortage penalty don't matter at current values.** They start to matter only when penalties fall below about half their value.
@@ -95,12 +97,12 @@ Three separate checks, so a mistake in one can't hide in another:
 
 | Check | Result |
 |---|---|
-| Primal objective, HiGHS | 534,722.1692 |
-| **Dual LP built from section 2 and solved by itself** | **534,722.1692** |
-| HiGHS's duals in the section 2 objective | 534,722.1692 |
+| Primal objective, HiGHS | 534,614.3314 |
+| **Dual LP built from section 2 and solved by itself** | **534,614.3314** |
+| HiGHS's duals in the section 2 objective | 534,614.3314 |
 | Dual feasibility: lowest reduced cost | −1.8e-15 (zero, within rounding) |
 | Complementary slackness: largest product | 1.9e-12 |
-| Re-solving with each priced limit moved: prices that match | 25 of 25 |
+| Re-solving with each priced limit moved: prices that match | 24 of 24 |
 
 **Hand checks:** six shadow prices were worked out by hand first, and HiGHS matched each:
 
@@ -119,7 +121,7 @@ Three separate checks, so a mistake in one can't hide in another:
 
 - **The plan is unique in practice:** no non-basic variable has a zero reduced cost.
 - **The duals on limits are unique:** `μ`, `ν`, `δ`, `φ`, `ε`, `ψ` and `ξ` are identical in HiGHS's solution and the separately solved dual.
-- **10 of the 378 case values `λ` differ.** 20 basic variables are at zero, which is primal degeneracy. Both solutions are valid, and a single number misleads at these points. The clearest cases are market day 1, where re-solving shows both values are real one-sided slopes:
+- **9 of the 378 case values `λ` differ.** 20 basic variables are at zero, which is primal degeneracy. Both solutions are valid, and a single number misleads at these points. The clearest cases are market day 1, where re-solving shows both values are real one-sided slopes:
 
 | Market value on day 1 | HiGHS | Dual LP | Measured: one case less | Measured: one case more |
 |---|---:|---:|---:|---:|
@@ -129,7 +131,7 @@ Three separate checks, so a mistake in one can't hide in another:
 | Houston, F2 | −5.31 | +46.05 | −5.31 | +46.05 |
 | Milwaukee, F2 | −4.31 | +42.66 | −4.31 | +42.66 |
 
-Opening stock exactly equals day 1 demand, so this is a kink. One more case of demand is lost at the full penalty, and one less leaves a case to hold. **So don't quote a single day 1 market value.** The other five differences are at plants and a DC on days 2–4. See `results/duality/kinks.csv`.
+Opening stock exactly equals day 1 demand, so this is a kink. One more case of demand is lost at the full penalty, and one less leaves a case to hold. **So don't quote a single day 1 market value.** The other four differences are at plants and a DC on days 2–4. See `results/duality/kinks.csv`.
 
 ## 6. Shadow prices
 
@@ -141,10 +143,10 @@ Non-zero prices appear only on the binding rows below.
 | Plant storage | 42 | 0 | 0 | 0 | CU per case |
 | DC storage | 42 | 0 | 0 | 0 | CU per case |
 | Market storage | 105 | 1 | 1.07 | 1.07 | CU per case |
-| Dock | 140 | 7 | 2.75 | 9.22 | CU per case |
+| Dock | 140 | 7 | 2.75 | 6.53 | CU per case |
 | Market fill rate | 5 | 0 | 0 | 0 | CU per case |
 | Overtime cap | 42 | 0 | 0 | 0 | CU per line hour |
-| Ending stock | 14 | 14 | 19.04 | 178.05 | CU per case |
+| Ending stock | 14 | 14 | 16.37 | 172.68 | CU per case |
 
 **Plant capacity:**
 
@@ -166,7 +168,6 @@ Non-zero prices appear only on the binding rows below.
 | Where | Price (CU per case) | Why |
 |---|---:|---|
 | Phoenix DC, day 20 | 2.75 | Stock build-up for day 21 |
-| Houston, day 21 | 2.68 | Ending stock |
 | Dallas, day 21 | 1.76 | Ending stock |
 | Milwaukee, day 21 | 1.06 | Ending stock |
 | Los Angeles, day 21 | 0.78 | Ending stock |
@@ -175,7 +176,7 @@ Non-zero prices appear only on the binding rows below.
 
 **Transport:** there's no limit row for trucks in this LP, so its dual information is each lane's reduced cost. Phoenix to Milwaukee is the only lane never used, and it would need to be 0.12 CU per case cheaper before it's used. See `results/duality/lanes.csv`.
 
-**Ending stock:** the most expensive required case is Food at Houston, at 19.04 CU. The cheapest is Household at Kansas City, at 4.41 CU. The rule costs 45,132 CU in total. Prices are per extra case, so that total isn't price × target.
+**Ending stock:** the most expensive required case is Food at Milwaukee, at 16.37 CU, with Food at Houston just below at 16.36. The cheapest is Household at Kansas City, at 4.41 CU. The rule costs 45,024 CU in total. Prices are per extra case, so that total isn't price × target.
 
 ### What the case values show
 
@@ -187,13 +188,13 @@ That suggested opening stock is more than the plan wants. A direct test supports
 
 | DC opening stock multiplier | Total cost | Change |
 |---:|---:|---:|
-| 0.25 | 565,570 | +5.77% |
-| 0.5 | 536,598 | +0.35% |
-| **0.75** | **533,137** | **−0.30%** |
-| 0.9 | 533,316 | −0.26% |
-| 1.0 | 534,722 | |
-| 1.1 | 537,088 | +0.44% |
-| 1.25 | 541,388 | +1.25% |
+| 0.25 | 565,463 | +5.77% |
+| 0.5 | 536,490 | +0.35% |
+| **0.75** | **533,029** | **−0.30%** |
+| 0.9 | 533,208 | −0.26% |
+| 1.0 | 534,614 | |
+| 1.1 | 536,980 | +0.44% |
+| 1.25 | 541,280 | +1.25% |
 
 Opening stock costs nothing in this LP, because it's already paid for, so this reflects holding cost only. Of the levels tested, 75% is the cheapest, but the gain is small.
 
@@ -215,11 +216,11 @@ These answer different questions:
 | Item | Range | Point tested | Prediction | Re-solved | Error |
 |---|---|---|---:|---:|---:|
 | P2 line hours, day 19 | 13.08 to 16.84 | Range high, 16.84 | 534,689 | 534,689 | 0 |
-| | | Beyond, 20.61 | 533,122 | 533,792 | −670 |
+| | | Beyond, 20.61 | 533,014 | 533,684 | −670 |
 | Phoenix dock, day 20 | 2,410 to 2,538 | Range high, 2,538 | 534,719 | 534,719 | 0 |
-| | | Beyond, 2,666 | 534,369 | 534,719 | −351 |
+| | | Beyond, 2,666 | 534,261 | 534,612 | −351 |
 | Demand, Milwaukee F1, day 10 | 0 to 1,590 | Range ends | Exact | Exact | 0 |
-| | | Beyond, 3,180 | 555,835 | 563,731 | −7,895 |
+| | | Beyond, 3,180 | 555,728 | 563,623 | −7,895 |
 
 For costs, moving P2's day 19 F1 unit cost within 6.120 to 6.241 leaves the plan unchanged. Just beyond the range, at 6.363, 1,582 cases of decisions move. The full tables are `ranging_limits.csv` and `ranging_costs.csv`.
 
@@ -233,12 +234,12 @@ Each row is a full re-solve. Production and shipments moved are the share of bas
 
 | Multiplier | Total cost | Change | Prediction error | Overtime hours | Lost cases | Production moved |
 |---:|---:|---:|---:|---:|---:|---:|
-| 0.5 | 580,224 | +8.51% | −6.71% | 71 | 0 | 10% |
-| 0.7 | 545,637 | +2.04% | −1.28% | 11 | 0 | 6% |
-| 0.9 | 536,507 | +0.33% | −0.09% | 0 | 0 | 2% |
-| 1.0 | 534,722 | | | 0 | 0 | |
-| 1.1 | 534,255 | −0.09% | −0.16% | 0 | 0 | 2% |
-| 1.5 | 533,559 | −0.22% | −1.01% | 0 | 0 | 2% |
+| 0.5 | 580,113 | +8.51% | −6.71% | 71 | 0 | 10% |
+| 0.7 | 545,526 | +2.04% | −1.28% | 11 | 0 | 6% |
+| 0.9 | 536,396 | +0.33% | −0.09% | 0 | 0 | 2% |
+| 1.0 | 534,614 | | | 0 | 0 | |
+| 1.1 | 534,147 | −0.09% | −0.16% | 0 | 0 | 2% |
+| 1.5 | 533,444 | −0.22% | −1.01% | 0 | 0 | 2% |
 
 Even at half capacity, nothing is lost, as overtime and earlier production fill the gap. Extra capacity above the base is worth little: at most 0.22%.
 
@@ -247,11 +248,11 @@ Even at half capacity, nothing is lost, as overtime and earlier production fill 
 | Multiplier | Total cost | Change |
 |---:|---:|---:|
 | 0.5 | Infeasible | |
-| 0.6 | 535,749 | +0.19% |
-| 0.75 | 535,199 | +0.09% |
-| 1.0 | 534,722 | |
-| 1.25 | 534,681 | −0.01% |
-| 2.0 | 534,681 | −0.01% |
+| 0.6 | 535,641 | +0.19% |
+| 0.75 | 535,091 | +0.09% |
+| 1.0 | 534,614 | |
+| 1.25 | 534,573 | −0.01% |
+| 2.0 | 534,573 | −0.01% |
 
 Storage barely matters until it can't hold the ending target. At 0.5, Dallas's storage of 532 cases falls just under its 532.15-case ending target. Rounding in the storage limit is why this case fails narrowly.
 
@@ -259,21 +260,21 @@ Storage barely matters until it can't hold the ending target. At 0.5, Dallas's s
 
 | Multiplier | Total cost | Change | Prediction error |
 |---:|---:|---:|---:|
-| 0.01 | 488,750 | −8.60% | +2.63% |
-| 0.5 | 515,900 | −3.52% | +0.41% |
-| 1.0 | 534,722 | | |
-| 1.5 | 548,848 | +2.64% | +0.47% |
-| 2.0 | 561,674 | +5.04% | +1.16% |
+| 0.01 | 488,749 | −8.58% | +2.63% |
+| 0.5 | 515,846 | −3.51% | +0.41% |
+| 1.0 | 534,614 | | |
+| 1.5 | 548,687 | +2.63% | +0.47% |
+| 2.0 | 561,459 | +5.02% | +1.16% |
 
 **Transport costs:**
 
 | Multiplier | Total cost | Change | Prediction error | Shipments moved |
 |---:|---:|---:|---:|---:|
-| 0.25 | 358,671 | −32.92% | +1.82% | 10% |
-| 0.5 | 418,377 | −21.76% | +0.79% | 4% |
-| 1.0 | 534,722 | | | |
-| 1.5 | 646,976 | +20.99% | +0.12% | 2% |
-| 2.0 | 756,368 | +41.45% | +0.58% | 6% |
+| 0.25 | 358,522 | −32.94% | +1.83% | 10% |
+| 0.5 | 418,270 | −21.76% | +0.79% | 4% |
+| 1.0 | 534,614 | | | |
+| 1.5 | 646,861 | +21.00% | +0.12% | 2% |
+| 2.0 | 756,260 | +41.46% | +0.58% | 6% |
 
 Cost is almost linear here, and the local prediction stays good, because routes barely change.
 
@@ -281,13 +282,13 @@ Cost is almost linear here, and the local prediction stays good, because routes 
 
 | Multiplier | Total cost | Change | Lost cases | Lowest fill | Sum of fill prices |
 |---:|---:|---:|---:|---:|---:|
-| 0.02 | 502,453 | −6.03% | 3,399 | 95.0% | 43.34 |
-| 0.1 | 510,979 | −4.44% | 3,399 | 95.0% | 30.76 |
-| 0.25 | 526,965 | −1.45% | 3,399 | 95.0% | 7.17 |
-| 0.3 | 531,867 | −0.53% | 2,261 | 95.0% | 0.36 |
-| 0.35 | 534,204 | −0.10% | 742 | 98.2% | 0 |
-| 0.45 | 534,716 | −0.00% | 13 | 99.8% | 0 |
-| 0.5 and above | 534,722 | | 0 | 100% | 0 |
+| 0.02 | 502,453 | −6.02% | 3,399 | 95.0% | 43.34 |
+| 0.1 | 510,979 | −4.42% | 3,399 | 95.0% | 30.76 |
+| 0.25 | 526,965 | −1.43% | 3,399 | 95.0% | 7.17 |
+| 0.3 | 531,867 | −0.51% | 2,261 | 95.0% | 0.36 |
+| 0.35 | 534,198 | −0.08% | 702 | 98.2% | 0 |
+| 0.45 | 534,614 | +0.00% | 13 | 100.0% | 0 |
+| 0.5 and above | 534,614 | | 0 | 100% | 0 |
 
 At half the penalty or more, nothing changes. **The base first-order prediction misses this completely,** because the base plan loses nothing, so it predicts no change at any penalty. Below about 0.3, the 95% target binds and acts as a backstop.
 
@@ -295,13 +296,13 @@ At half the penalty or more, nothing changes. **The base first-order prediction 
 
 | Multiplier | Total cost | Change | Prediction error | Lost cases | All lost on day 1? | Sum of capacity prices |
 |---:|---:|---:|---:|---:|---|---:|
-| 0.7 | 403,668 | −24.51% | −2.85% | 0 | | 208 |
-| 0.9 | 488,394 | −8.66% | −0.24% | 0 | | 256 |
-| 1.0 | 534,722 | | | 0 | | 800 |
-| 1.05 | 564,935 | +5.65% | −1.14% | 161 | Yes | 800 |
-| 1.1 | 595,814 | +11.43% | −2.28% | 322 | Yes | 1,041 |
-| 1.3 | 724,021 | +35.40% | −6.46% | 966 | Yes | 2,778 |
-| 1.5 | 869,033 | +62.52% | −11.13% | 1,609 | Yes | 6,693 |
+| 0.7 | 403,668 | −24.49% | −2.81% | 0 | | 208 |
+| 0.9 | 488,372 | −8.65% | −0.24% | 0 | | 256 |
+| 1.0 | 534,614 | | | 0 | | 800 |
+| 1.05 | 564,784 | +5.64% | −1.14% | 161 | Yes | 800 |
+| 1.1 | 595,620 | +11.41% | −2.28% | 322 | Yes | 1,041 |
+| 1.3 | 723,631 | +35.36% | −6.46% | 966 | Yes | 2,778 |
+| 1.5 | 868,172 | +62.39% | −11.11% | 1,609 | Yes | 6,594 |
 
 **A caveat on higher demand:** opening market stock stays at the base day 1 forecast, so all these lost sales are on day 1, where nothing else can arrive. They come from that fixed opening position, not from a lack of capacity. Ending targets also stay fixed. Cost rises faster than demand because capacity tightens: the sum of capacity prices climbs from 800 to 6,693.
 
@@ -309,7 +310,7 @@ At half the penalty or more, nothing changes. **The base first-order prediction 
 
 | Parameter | 10% lower | 10% higher |
 |---|---:|---:|
-| Demand | −8.66% | +11.43% |
+| Demand | −8.65% | +11.41% |
 | Transport | −4.27% | +4.22% |
 | Holding | −0.63% | +0.60% |
 | Capacity | +0.33% | −0.09% |

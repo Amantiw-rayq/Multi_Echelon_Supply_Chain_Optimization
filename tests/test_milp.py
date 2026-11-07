@@ -322,7 +322,7 @@ class FullInstance(unittest.TestCase):
                 self.assertEqual(str(getattr(lp, name)[key].expr), str(getattr(m, name)[key].expr))
 
     def test_lp_objective_is_unchanged(self):
-        self.assertAlmostEqual(lp_solver.solve(lp_model.build_model(self.inst)).objective, 534722.1692, places=3)
+        self.assertAlmostEqual(lp_solver.solve(lp_model.build_model(self.inst)).objective, 534614.3314, places=3)
 
     def test_binary_counts_match_the_formulation(self):
         count = lambda m: sum(1 for v in m.component_data_objects(pyo.Var) if v.is_binary())

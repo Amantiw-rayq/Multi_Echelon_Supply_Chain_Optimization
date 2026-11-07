@@ -24,17 +24,17 @@ Times are for the solve only. Median of 5 runs, except the complete LP (1 run) a
 
 | Case | Rows | Variables | Solver | Status | Objective | Iterations | Median seconds |
 |---|---|---|---|---|---|---|---|
-| small | 95 | 62 | Revised simplex (Python, from scratch) | optimal | 65,005.6155 | 43.0000 | 0.0138 |
-| small | 95 | 62 | HiGHS simplex | optimal | 65,005.6155 | - | 0.0120 |
+| small | 95 | 62 | Revised simplex (Python, from scratch) | optimal | 65,005.6155 | 43.0000 | 0.0126 |
+| small | 95 | 62 | HiGHS simplex | optimal | 65,005.6155 | - | 0.0128 |
 | small | 95 | 62 | HiGHS interior point | optimal | 65,005.6155 | - | 0.0138 |
-| small | 95 | 62 | MATLAB revised simplex | optimal | 65,005.6155 | 42.0000 | 0.0859 |
-| medium | 355 | 392 | Revised simplex (Python, from scratch) | optimal | 172,122.6335 | 270.0000 | 1.2179 |
-| medium | 355 | 392 | HiGHS simplex | optimal | 172,122.6335 | - | 0.0381 |
-| medium | 355 | 392 | HiGHS interior point | optimal | 172,122.6335 | - | 0.0457 |
-| medium | 355 | 392 | MATLAB revised simplex | optimal | 172,122.6335 | 753.0000 | 2.4787 |
-| full | 1027 | 1260 | Revised simplex (Python, from scratch) | optimal | 534,722.1692 | 780.0000 | 60.6760 |
-| full | 1027 | 1260 | HiGHS simplex | optimal | 534,722.1692 | - | 0.1047 |
-| full | 1027 | 1260 | HiGHS interior point | optimal | 534,722.1692 | - | 0.1234 |
+| small | 95 | 62 | MATLAB revised simplex | optimal | 65,005.6155 | 42.0000 | 0.0822 |
+| medium | 355 | 392 | Revised simplex (Python, from scratch) | optimal | 172,009.3941 | 269.0000 | 1.2847 |
+| medium | 355 | 392 | HiGHS simplex | optimal | 172,009.3941 | - | 0.0396 |
+| medium | 355 | 392 | HiGHS interior point | optimal | 172,009.3941 | - | 0.0454 |
+| medium | 355 | 392 | MATLAB revised simplex | optimal | 172,009.3941 | 739.0000 | 2.3032 |
+| full | 1027 | 1260 | Revised simplex (Python, from scratch) | optimal | 534,614.3314 | 779.0000 | 59.8507 |
+| full | 1027 | 1260 | HiGHS simplex | optimal | 534,614.3314 | - | 0.1019 |
+| full | 1027 | 1260 | HiGHS interior point | optimal | 534,614.3314 | - | 0.1217 |
 
 ## Decision variables compared
 
@@ -63,21 +63,21 @@ Times are for the solve only. Median of 5 runs, except the complete LP (1 run) a
 | small | MATLAB: complementary slackness | 1.91e-12 | True |
 | medium | Primal feasibility: largest row violation | 6.82e-13 | True |
 | medium | Non-negativity: lowest variable | -1.14e-13 | True |
-| medium | Dual feasibility: lowest reduced cost | -3.11e-15 | True |
-| medium | Dual signs match each row's direction: largest error | 2.22e-15 | True |
-| medium | Strong duality: |primal - dual| | 5.82e-11 | True |
+| medium | Dual feasibility: lowest reduced cost | -1.55e-15 | True |
+| medium | Dual signs match each row's direction: largest error | 0.00e+00 | True |
+| medium | Strong duality: |primal - dual| | 0.00e+00 | True |
 | medium | Complementary slackness, rows: largest product | 5.47e-12 | True |
-| medium | Complementary slackness, variables: largest product | 6.96e-12 | True |
+| medium | Complementary slackness, variables: largest product | 1.55e-12 | True |
 | medium | MATLAB: largest primal violation | 3.41e-13 | True |
-| medium | MATLAB: largest dual violation | 2.22e-15 | True |
-| medium | MATLAB: duality gap | 0.00e+00 | True |
-| medium | MATLAB: complementary slackness | 7.20e-12 | True |
+| medium | MATLAB: largest dual violation | 2.44e-15 | True |
+| medium | MATLAB: duality gap | 2.91e-11 | True |
+| medium | MATLAB: complementary slackness | 3.16e-12 | True |
 | full | Primal feasibility: largest row violation | 9.09e-13 | True |
 | full | Non-negativity: lowest variable | 0.00e+00 | True |
-| full | Dual feasibility: lowest reduced cost | -2.66e-15 | True |
+| full | Dual feasibility: lowest reduced cost | -3.55e-15 | True |
 | full | Dual signs match each row's direction: largest error | 0.00e+00 | True |
-| full | Strong duality: |primal - dual| | 1.16e-10 | True |
-| full | Complementary slackness, rows: largest product | 3.72e-12 | True |
+| full | Strong duality: |primal - dual| | 0.00e+00 | True |
+| full | Complementary slackness, rows: largest product | 6.61e-12 | True |
 | full | Complementary slackness, variables: largest product | 1.93e-12 | True |
 
 ## Iteration log: small instance

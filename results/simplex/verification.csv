@@ -12,19 +12,19 @@ small,MATLAB: duality gap,7.275957614183429e-12,True
 small,MATLAB: complementary slackness,1.9088852054593997e-12,True
 medium,Primal feasibility: largest row violation,6.821210263296962e-13,True
 medium,Non-negativity: lowest variable,-1.1368683772161603e-13,True
-medium,Dual feasibility: lowest reduced cost,-3.1086244689504383e-15,True
-medium,Dual signs match each row's direction: largest error,2.220446049250313e-15,True
-medium,Strong duality: |primal - dual|,5.820766091346741e-11,True
-medium,"Complementary slackness, rows: largest product",5.470658379636007e-12,True
-medium,"Complementary slackness, variables: largest product",6.964817922394671e-12,True
+medium,Dual feasibility: lowest reduced cost,-1.5543122344752192e-15,True
+medium,Dual signs match each row's direction: largest error,0.0,True
+medium,Strong duality: |primal - dual|,0.0,True
+medium,"Complementary slackness, rows: largest product",5.470658379636006e-12,True
+medium,"Complementary slackness, variables: largest product",1.5519030976364033e-12,True
 medium,MATLAB: largest primal violation,3.41060513164848e-13,True
-medium,MATLAB: largest dual violation,2.2204460492503103e-15,True
-medium,MATLAB: duality gap,0.0,True
-medium,MATLAB: complementary slackness,7.204416263562049e-12,True
+medium,MATLAB: largest dual violation,2.44249065417534e-15,True
+medium,MATLAB: duality gap,2.9103830456733697e-11,True
+medium,MATLAB: complementary slackness,3.1622876994683298e-12,True
 full,Primal feasibility: largest row violation,9.094947017729282e-13,True
 full,Non-negativity: lowest variable,0.0,True
-full,Dual feasibility: lowest reduced cost,-2.6645352591003757e-15,True
+full,Dual feasibility: lowest reduced cost,-3.552713678800501e-15,True
 full,Dual signs match each row's direction: largest error,0.0,True
-full,Strong duality: |primal - dual|,1.1641532182693481e-10,True
-full,"Complementary slackness, rows: largest product",3.7218272080360396e-12,True
-full,"Complementary slackness, variables: largest product",1.925953593888602e-12,True
+full,Strong duality: |primal - dual|,0.0,True
+full,"Complementary slackness, rows: largest product",6.6118082031607626e-12,True
+full,"Complementary slackness, variables: largest product",1.9259535938886006e-12,True

@@ -17,8 +17,8 @@ Generating tables from M5...
   market_params.csv               10 rows
   disruptions.csv                  6 rows
   plus 4 sensitivity preset files
-Validation [base]: 410 of 410 checks passed, 0 failed.
-Validation [realistic_costs]: 398 of 398 checks passed, 0 failed.
-Validation [empirical_error_growth]: 396 of 396 checks passed, 0 failed.
+Validation [base]: 411 of 411 checks passed, 0 failed.
+Validation [realistic_costs]: 399 of 399 checks passed, 0 failed.
+Validation [empirical_error_growth]: 397 of 397 checks passed, 0 failed.
 Report written.
 

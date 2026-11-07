@@ -122,7 +122,7 @@ Storage,nu,D2-15,0.0,CU per case of space,11942.0,False
 Storage,nu,D2-16,0.0,CU per case of space,11942.0,False
 Storage,nu,D2-17,0.0,CU per case of space,11942.0,False
 Storage,nu,D2-18,0.0,CU per case of space,11931.45664532457,False
-Storage,nu,D2-19,0.0,CU per case of space,11811.31061368732,False
+Storage,nu,D2-19,0.0,CU per case of space,11771.120613687319,False
 Storage,nu,D2-20,0.0,CU per case of space,11942.0,False
 Storage,nu,D2-21,0.0,CU per case of space,11440.88,False
 Storage,nu,M1-1,0.0,CU per case of space,1240.0,False
@@ -207,7 +207,7 @@ Storage,nu,M4-16,0.0,CU per case of space,563.0,False
 Storage,nu,M4-17,0.0,CU per case of space,563.0,False
 Storage,nu,M4-18,0.0,CU per case of space,563.0,False
 Storage,nu,M4-19,0.0,CU per case of space,563.0,False
-Storage,nu,M4-20,0.0,CU per case of space,522.8100000000001,False
+Storage,nu,M4-20,0.0,CU per case of space,563.0,False
 Storage,nu,M4-21,0.0,CU per case of space,281.61,False
 Storage,nu,M5-1,0.0,CU per case of space,1785.0,False
 Storage,nu,M5-2,0.0,CU per case of space,1785.0,False
@@ -330,26 +330,26 @@ Dock,delta,M3-18,0.0,CU per case/day,583.6714999999999,False
 Dock,delta,M3-19,0.0,CU per case/day,541.1169,False
 Dock,delta,M3-20,0.0,CU per case/day,315.2057000000001,False
 Dock,delta,M3-21,1.756200416382578,CU per case/day,0.0,True
-Dock,delta,M4-2,0.0,CU per case/day,278.2901,False
-Dock,delta,M4-3,0.0,CU per case/day,315.4547,False
-Dock,delta,M4-4,0.0,CU per case/day,272.23290000000003,False
-Dock,delta,M4-5,0.0,CU per case/day,259.6001,False
-Dock,delta,M4-6,0.0,CU per case/day,215.05720000000002,False
-Dock,delta,M4-7,0.0,CU per case/day,241.20000000000005,False
-Dock,delta,M4-8,0.0,CU per case/day,246.9251,False
-Dock,delta,M4-9,0.0,CU per case/day,310.1817,False
-Dock,delta,M4-10,0.0,CU per case/day,284.204,False
-Dock,delta,M4-11,0.0,CU per case/day,272.23290000000003,False
-Dock,delta,M4-12,0.0,CU per case/day,259.6001,False
-Dock,delta,M4-13,0.0,CU per case/day,253.3571,False
-Dock,delta,M4-14,0.0,CU per case/day,200.66629999999998,False
-Dock,delta,M4-15,0.0,CU per case/day,282.3982,False
-Dock,delta,M4-16,0.0,CU per case/day,310.1817,False
-Dock,delta,M4-17,0.0,CU per case/day,315.4547,False
-Dock,delta,M4-18,0.0,CU per case/day,304.78880000000004,False
-Dock,delta,M4-19,0.0,CU per case/day,293.294,False
-Dock,delta,M4-20,0.0,CU per case/day,213.1671,False
-Dock,delta,M4-21,2.683200000000001,CU per case/day,0.0,True
+Dock,delta,M4-2,0.0,CU per case/day,715.2900999999999,False
+Dock,delta,M4-3,0.0,CU per case/day,752.4547,False
+Dock,delta,M4-4,0.0,CU per case/day,709.2329,False
+Dock,delta,M4-5,0.0,CU per case/day,696.6001,False
+Dock,delta,M4-6,0.0,CU per case/day,652.0572,False
+Dock,delta,M4-7,0.0,CU per case/day,678.2,False
+Dock,delta,M4-8,0.0,CU per case/day,683.9250999999999,False
+Dock,delta,M4-9,0.0,CU per case/day,747.1817,False
+Dock,delta,M4-10,0.0,CU per case/day,721.204,False
+Dock,delta,M4-11,0.0,CU per case/day,709.2329,False
+Dock,delta,M4-12,0.0,CU per case/day,696.6001,False
+Dock,delta,M4-13,0.0,CU per case/day,690.3571,False
+Dock,delta,M4-14,0.0,CU per case/day,637.6663,False
+Dock,delta,M4-15,0.0,CU per case/day,719.3982,False
+Dock,delta,M4-16,0.0,CU per case/day,747.1817,False
+Dock,delta,M4-17,0.0,CU per case/day,752.4547,False
+Dock,delta,M4-18,0.0,CU per case/day,741.7888,False
+Dock,delta,M4-19,0.0,CU per case/day,730.294,False
+Dock,delta,M4-20,0.0,CU per case/day,690.3571,False
+Dock,delta,M4-21,0.0,CU per case/day,396.80999999999995,False
 Dock,delta,M5-2,0.0,CU per case/day,763.9331,False
 Dock,delta,M5-3,0.0,CU per case/day,943.1410000000001,False
 Dock,delta,M5-4,0.0,CU per case/day,495.28049999999985,False
@@ -385,8 +385,8 @@ Ending stock,eps,M2-F1,14.699139999999998,CU per case,0.0,True
 Ending stock,eps,M2-F2,10.065439999999997,CU per case,0.0,True
 Ending stock,eps,M3-F1,16.28835958361742,CU per case,0.0,True
 Ending stock,eps,M3-F2,14.108260416382578,CU per case,0.0,True
-Ending stock,eps,M4-F1,19.03833020819129,CU per case,0.0,True
-Ending stock,eps,M4-F2,15.257919999999999,CU per case,0.0,True
+Ending stock,eps,M4-F1,16.355130208191287,CU per case,0.0,True
+Ending stock,eps,M4-F2,12.57472,CU per case,0.0,True
 Ending stock,eps,M5-F1,16.36876916723484,CU per case,0.0,True
 Ending stock,eps,M5-F2,11.39587,CU per case,0.0,True
 Overtime cap,psi,P1-1,0.0,CU per line hour,4.0,False

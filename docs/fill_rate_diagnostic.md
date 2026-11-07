@@ -1,5 +1,7 @@
 # Why doesn't the fill-rate constraint bind?
 
+**Updated for the Houston dock change (2026-11-07):** Houston can now unload one full truck a day (1,000 cases, was 563). The conclusions are unchanged. The penalty threshold for the first lost sale moved from 0.46 to 0.43 times, because serving Houston got cheaper.
+
 A diagnostic of the Layer 1 base LP. No model or data file was changed: every experiment ran on an in-memory copy. Tables are in `results/fill_rate_diagnostic/report.md`.
 
 ## The short answer
@@ -61,7 +63,7 @@ The plan leaves its whole 3,399-case allowance unused.
 |---|---:|---:|---:|---:|---:|
 | Plants | 2,974.5 | 26.3 | 0 | 0 | **0** |
 | DCs | 8,923.6 | 172.4 | 910.7 | 910.7 | **0** |
-| Markets | 3,218.9 | 472.4 | 2,974.5 | 2,974.5 | **0** |
+| Markets | 3,218.9 | 470.5 | 2,974.5 | 2,974.5 | **0** |
 
 **There's no unused stock.** Every site ends exactly at its requirement. Opening stock of 15,117 cases is 22% of total demand, and all of it gets used. Most sites hold no stock on most days. The full table by site and family is in the report.
 
@@ -81,21 +83,21 @@ For each market and family, losing a case compared with serving one:
 | M2 F2 | 48.77 | 5.90 | 8.3 × | 8.65 | 40.12 |
 | M3 F1 | 30.84 | 9.01 | 3.4 × | 13.28 | 17.56 |
 | M3 F2 | 46.67 | 4.60 | 10.1 × | 9.50 | 37.17 |
-| M4 F1 | 31.81 | 9.59 | 3.3 × | 14.77 | 17.05 |
-| M4 F2 | 46.05 | 5.18 | 8.9 × | 11.01 | 35.05 |
+| M4 F1 | 31.81 | 9.59 | 3.3 × | 12.08 | 19.73 |
+| M4 F2 | 46.05 | 5.18 | 8.9 × | 8.32 | 35.05 |
 | M5 F1 | 30.70 | 8.97 | 3.4 × | 12.54 | 18.16 |
 | M5 F2 | 42.66 | 4.57 | 9.3 × | 8.77 | 33.89 |
 
-"Highest real cost" includes holding and tight days, and comes from the model's shadow prices. It excludes day 1, where the value sits at a kink. **The penalty is well above it for every pair, with a gap of 17–42 CU per case.**
+"Highest real cost" includes holding and tight days, and comes from the model's shadow prices. It excludes day 1, where the value sits at a kink. **The penalty is well above it for every pair, with a gap of 18–42 CU per case.**
 
 **The penalty is more than high enough.** Re-solving at lower penalties finds where behaviour changes:
 
 | Event | Penalty multiple |
 |---|---:|
-| Sales start to be lost | **Below 0.464** (the model's shadow prices predicted 0.4642, and re-solving found 0.4641–0.4644) |
+| Sales start to be lost | **Below 0.430** (the model's shadow prices predicted 0.4306, and re-solving found 0.4302–0.4306) |
 | The 95% target starts to bind | **Below 0.310** |
 
-So penalties could fall by over half before one sale is lost.
+So penalties could fall by more than half before one sale is lost.
 
 **Why the gap is so large:** the two costs come from different sources.
 
@@ -114,11 +116,11 @@ Each changes one thing from the base case. Total stock is the average across all
 
 | Experiment | Status | Total cost | Change | Lowest fill | Lost cases | Production | Average stock |
 |---|---|---:|---:|---:|---:|---:|---:|
-| **Base case** | Optimal | 534,722 | | 100% | 0 | 56,754 | 671 |
-| **Fill constraint removed** | Optimal | 534,722 | **0** | 100% | 0 | 56,754 | 671 |
-| **Target 98%** | Optimal | 534,722 | **0** | 100% | 0 | 56,754 | 671 |
-| **Target 99%** | Optimal | 534,722 | **0** | 100% | 0 | 56,754 | 671 |
-| **C = 1.5** | Optimal | 537,737 | +0.56% | 100% | 0 | 56,754 | 745 |
+| **Base case** | Optimal | 534,614 | | 100% | 0 | 56,754 | 671 |
+| **Fill constraint removed** | Optimal | 534,614 | **0** | 100% | 0 | 56,754 | 671 |
+| **Target 98%** | Optimal | 534,614 | **0** | 100% | 0 | 56,754 | 671 |
+| **Target 99%** | Optimal | 534,614 | **0** | 100% | 0 | 56,754 | 671 |
+| **C = 1.5** | Optimal | 537,624 | +0.56% | 100% | 0 | 56,754 | 745 |
 
 **In plain words:** removing the rule or tightening it changes nothing at all. Tighter capacity costs a little more, because some production moves earlier and waits, plus 0.13 hours of overtime. Nobody goes unserved.
 
@@ -126,22 +128,22 @@ Each changes one thing from the base case. Total stock is the average across all
 
 | Experiment | Status | Total cost | Change | Lowest fill | Lost cases | Markets at limit |
 |---|---|---:|---:|---:|---:|---:|
-| Target 100% | Optimal | 534,722 | 0 | 100% | 0 | Allowance is 0 |
-| **Penalty × 0.1, target 95%** | Optimal | 510,979 | −4.44% | **95.00%** | 3,399 | **All 5** |
+| Target 100% | Optimal | 534,614 | 0 | 100% | 0 | Allowance is 0 |
+| **Penalty × 0.1, target 95%** | Optimal | 510,979 | −4.42% | **95.00%** | 3,399 | **All 5** |
 | **Penalty × 0.1, no constraint** | Optimal | 286,086 | −46.5% | **20.8%** | 47,556 | |
 | Penalty × 0, no constraint | Optimal | 99,974 | −81.3% | 21.5% | 52,869 | |
-| Capacity × 0.5 | Optimal | 580,224 | +8.51% | 100% | 0 | |
-| Capacity × 0.3 | Optimal | 734,974 | +37.45% | **95.00%** | 2,958 | **2** |
+| Capacity × 0.5 | Optimal | 580,113 | +8.51% | 100% | 0 | |
+| Capacity × 0.3 | Optimal | 734,974 | +37.48% | **95.00%** | 2,958 | **2** |
 | Capacity × 0.2, × 0.1, × 0.05 | **Infeasible** | | | | | |
 | Capacity × 0.5 or × 0.4, no overtime | **Infeasible** | | | | | |
-| Unit cost 70% of price | Optimal | 1,668,881 | +212% | 100% | 0 | |
-| **Unit cost 80% of price** | Optimal | 1,866,761 | +249% | 98.9% | 412 | |
+| Unit cost 70% of price | Optimal | 1,668,767 | +212% | 100% | 0 | |
+| **Unit cost 80% of price** | Optimal | 1,866,712 | +249% | 98.9% | 372 | |
 | **Unit cost 90% of price** | Optimal | 2,056,355 | +285% | **95.00%** | 2,372 | **3** |
-| Plant and DC opening stock × 0.5 | Optimal | 541,295 | +1.23% | 100% | 0 | |
-| Plant and DC opening stock × 0.25 | Optimal | 575,716 | +7.67% | 97.5% | 811 | |
-| No plant or DC opening stock | Optimal | 654,701 | +22.44% | 95.3% | 3,041 | |
+| Plant and DC opening stock × 0.5 | Optimal | 541,187 | +1.23% | 100% | 0 | |
+| Plant and DC opening stock × 0.25 | Optimal | 575,608 | +7.67% | 97.5% | 811 | |
+| No plant or DC opening stock | Optimal | 654,593 | +22.44% | 95.3% | 3,041 | |
 | No market opening stock, target 95% | **Infeasible** | | | | | |
-| No market opening stock, target 94% | Optimal | 647,973 | +21.18% | 95.0% | 3,219 | |
+| No market opening stock, target 94% | Optimal | 647,865 | +21.18% | 95.0% | 3,219 | |
 
 **Sales begin to be lost once capacity falls below about 0.40 of base,** with overtime allowed.
 
@@ -158,13 +160,13 @@ These aren't hidden or left unexplained. Each was re-tested without the fill con
 | Capacity × 0.4, no overtime | 13,709 | 3,399 | Must lose more than allowed |
 | No market opening stock, 95% | 3,219 | 3,399 | San Francisco can reach only 94.97%, even with absolute priority |
 
-**Capacity × 0.2 first came back as `unknown`:** HiGHS stopped without deciding, even without presolve. The test above settles it as truly infeasible.
+**Capacity × 0.2 first came back as `unknown`:** HiGHS stopped without deciding, even without presolve. The test above settles it as truly infeasible. Since the Houston dock change, HiGHS reports it as infeasible directly.
 
 ## 8. Conclusion
 
 | Possible reason | Verdict | Evidence |
 |---|---|---|
-| **Cost incentives** | **Main reason** | Removing the constraint changes nothing. The penalty exceeds the real cost to serve by 17–42 CU per case. It must fall below 0.46 × for any sale to be lost, and below 0.31 × to bind |
+| **Cost incentives** | **Main reason** | Removing the constraint changes nothing. The penalty exceeds the real cost to serve by 18–42 CU per case. It must fall below 0.43 × for any sale to be lost, and below 0.31 × to bind |
 | **Dataset: costs vs. prices** | **The root of that incentive** | Unit costs are 4–20% of real prices. Raising them to 80% of price causes lost sales; at 90%, the target binds |
 | **Excess capacity** | Supports it, but isn't the cause | Plants average 44% and 60%, and sales are lost only below about 0.40 × capacity. It's what makes serving possible. But plenty of capacity alone wouldn't guarantee service: at low penalties, sales are lost despite that spare capacity |
 | **Excess inventory** | **No** | Nothing is left unused above requirements. Halving upstream opening stock loses no sales. Opening stock matters for timing in the first days, because goods made on day 1 can't reach a market until day 3. It isn't a surplus |

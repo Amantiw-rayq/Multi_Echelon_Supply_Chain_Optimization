@@ -131,7 +131,7 @@
   "test_changeover_data_is_sequence_dependent": ["Base data.", "Each direction has its own time and cost: 312.51 CU for F1 to F2 and 418.16 CU for F2 to F1 (R9).", "The data reaches the model."],
   "test_every_lp_constraint_is_preserved": ["All 10 LP constraint groups, in 4a and 4b.", "Same row counts.", "Nothing from the LP was dropped."],
   "test_lp_rows_other_than_capacity_are_identical": ["Balance, storage, dock, ending-stock and fill-rate rows.", "Same expressions as the LP.", "The LP is extended, not rewritten."],
-  "test_lp_objective_is_unchanged": ["LP on base data.", "534,722.1692 CU.", "Adding Layer 4 didn't disturb Layer 1."],
+  "test_lp_objective_is_unchanged": ["LP on base data.", "534,614.3314 CU (534,722.1692 before the Houston dock change).", "Adding Layer 4 didn't disturb Layer 1."],
   "test_binary_counts_match_the_formulation": ["Full instance.", "4a has 84 binaries, and 4b has 88 + 84 = 172.", "The model has the variables the formulation states."],
   "test_tight_bounds_never_exceed_capacity": ["Every plant, family and day.", "M never above the capacity limit.", "M is at least as tight as capacity alone."],
   "test_nothing_made_on_the_last_day_is_useful": ["Day 21 at both plants.", "M = 0.", "Nothing ships on day 21, and plants have no ending target."],

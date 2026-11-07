@@ -23,8 +23,8 @@ base,Transportation timing,cases in transit are never negative,True,lowest 0.00e
 base,Transportation timing,nothing is left in transit at the end of the horizon,True,0.0000 cases
 base,Transportation timing,markets never receive more than could physically reach them early on,True,largest excess 0.00e+00 cases
 base,Fill rate,every market meets its fill-rate target,True,smallest margin 5.0000 percentage points
-base,Objective,objective matches a recalculation from the tables,True,"solver 534,722.1692, recalculated 534,722.1692"
-base,Objective,interior-point solve gives the same objective,True,"simplex 534,722.1692, interior point 534,722.1692"
+base,Objective,objective matches a recalculation from the tables,True,"solver 534,614.3314, recalculated 534,614.3314"
+base,Objective,interior-point solve gives the same objective,True,"simplex 534,614.3314, interior point 534,614.3314"
 no_truck_cost,Solver,solver proved optimality,True,optimal
 no_truck_cost,Non-negativity,production are not negative,True,lowest 0.00e+00
 no_truck_cost,Non-negativity,shipments are not negative,True,lowest 0.00e+00
@@ -49,8 +49,8 @@ no_truck_cost,Transportation timing,cases in transit are never negative,True,low
 no_truck_cost,Transportation timing,nothing is left in transit at the end of the horizon,True,0.0000 cases
 no_truck_cost,Transportation timing,markets never receive more than could physically reach them early on,True,largest excess 0.00e+00 cases
 no_truck_cost,Fill rate,every market meets its fill-rate target,True,smallest margin 5.0000 percentage points
-no_truck_cost,Objective,objective matches a recalculation from the tables,True,"solver 318,519.1844, recalculated 318,519.1844"
-no_truck_cost,Objective,interior-point solve gives the same objective,True,"simplex 318,519.1844, interior point 318,519.1844"
+no_truck_cost,Objective,objective matches a recalculation from the tables,True,"solver 318,348.2684, recalculated 318,348.2684"
+no_truck_cost,Objective,interior-point solve gives the same objective,True,"simplex 318,348.2684, interior point 318,348.2684"
 no_ending_stock,Solver,solver proved optimality,True,optimal
 no_ending_stock,Non-negativity,production are not negative,True,lowest 0.00e+00
 no_ending_stock,Non-negativity,shipments are not negative,True,lowest 0.00e+00
@@ -98,8 +98,8 @@ no_overtime,Transportation timing,cases in transit are never negative,True,lowes
 no_overtime,Transportation timing,nothing is left in transit at the end of the horizon,True,0.0000 cases
 no_overtime,Transportation timing,markets never receive more than could physically reach them early on,True,largest excess 0.00e+00 cases
 no_overtime,Fill rate,every market meets its fill-rate target,True,smallest margin 5.0000 percentage points
-no_overtime,Objective,objective matches a recalculation from the tables,True,"solver 534,722.1692, recalculated 534,722.1692"
-no_overtime,Objective,interior-point solve gives the same objective,True,"simplex 534,722.1692, interior point 534,722.1692"
+no_overtime,Objective,objective matches a recalculation from the tables,True,"solver 534,614.3314, recalculated 534,614.3314"
+no_overtime,Objective,interior-point solve gives the same objective,True,"simplex 534,614.3314, interior point 534,614.3314"
 no_dock,Solver,solver proved optimality,True,optimal
 no_dock,Non-negativity,production are not negative,True,lowest 0.00e+00
 no_dock,Non-negativity,shipments are not negative,True,lowest 0.00e+00
@@ -149,8 +149,8 @@ tight_c150,Transportation timing,cases in transit are never negative,True,lowest
 tight_c150,Transportation timing,nothing is left in transit at the end of the horizon,True,0.0000 cases
 tight_c150,Transportation timing,markets never receive more than could physically reach them early on,True,largest excess 0.00e+00 cases
 tight_c150,Fill rate,every market meets its fill-rate target,True,smallest margin 5.0000 percentage points
-tight_c150,Objective,objective matches a recalculation from the tables,True,"solver 537,737.0693, recalculated 537,737.0693"
-tight_c150,Objective,interior-point solve gives the same objective,True,"simplex 537,737.0693, interior point 537,737.0693"
+tight_c150,Objective,objective matches a recalculation from the tables,True,"solver 537,624.1834, recalculated 537,624.1834"
+tight_c150,Objective,interior-point solve gives the same objective,True,"simplex 537,624.1834, interior point 537,624.1834"
 loose_c200,Solver,solver proved optimality,True,optimal
 loose_c200,Non-negativity,production are not negative,True,lowest 0.00e+00
 loose_c200,Non-negativity,shipments are not negative,True,lowest 0.00e+00
@@ -175,8 +175,8 @@ loose_c200,Transportation timing,cases in transit are never negative,True,lowest
 loose_c200,Transportation timing,nothing is left in transit at the end of the horizon,True,0.0000 cases
 loose_c200,Transportation timing,markets never receive more than could physically reach them early on,True,largest excess 0.00e+00 cases
 loose_c200,Fill rate,every market meets its fill-rate target,True,smallest margin 5.0000 percentage points
-loose_c200,Objective,objective matches a recalculation from the tables,True,"solver 534,088.9037, recalculated 534,088.9037"
-loose_c200,Objective,interior-point solve gives the same objective,True,"simplex 534,088.9037, interior point 534,088.9037"
+loose_c200,Objective,objective matches a recalculation from the tables,True,"solver 533,981.0659, recalculated 533,981.0659"
+loose_c200,Objective,interior-point solve gives the same objective,True,"simplex 533,981.0659, interior point 533,981.0659"
 realistic_costs,Solver,solver proved optimality,True,optimal
 realistic_costs,Non-negativity,production are not negative,True,lowest 0.00e+00
 realistic_costs,Non-negativity,shipments are not negative,True,lowest 0.00e+00
@@ -191,7 +191,7 @@ realistic_costs,Capacity,line hours are within capacity every day,True,largest e
 realistic_costs,Capacity,overtime is within its cap,True,largest excess -4.00e+00 hours
 realistic_costs,Capacity,plant storage is within capacity every day,True,largest excess -3584.81 cases
 realistic_costs,Capacity,DC storage is within capacity every day,True,largest excess -6515.15 cases
-realistic_costs,Capacity,market storage is within capacity every day,True,largest excess -220.71 cases
+realistic_costs,Capacity,market storage is within capacity every day,True,largest excess -123.25 cases
 realistic_costs,Capacity,dock receipts are within capacity every day,True,largest excess 0.00 cases
 realistic_costs,Ending stock,every node ends the horizon at or above its target,True,largest shortfall 0.00e+00 cases
 realistic_costs,Transportation timing,every arrival is exactly L days after dispatch,True,largest gap 0 days

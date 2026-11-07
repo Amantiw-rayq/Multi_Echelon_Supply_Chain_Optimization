@@ -217,6 +217,17 @@ def build_inventory(config, lanes, history, mean_demand, forecasts):
     return pd.DataFrame(rows, columns=["node_id", "product_id", "holding_cost_per_case_day", "initial_inventory_cases", "safety_stock_cases"])
 
 
+def dock_limit(config, kind, flow):
+    """Cases a site can receive per day: 2 x mean daily flow (N6), but never less than one full truck.
+
+    The truck floor is the owner's decision of 2026-11-07. Without it, Houston (563) couldn't unload
+    a single full truck in a day.
+    """
+    sizing = config["capacity_sizing"]
+    floor = sizing.get("dock_minimum_truckloads", 0) * config["fleet"]["truck_capacity_cases"]
+    return max(round(sizing["dock_multiple_of_mean_flow"][kind] * flow, 0), float(floor))
+
+
 def build_nodes(config, lanes, mean_demand):
     sizing, prod = config["capacity_sizing"], config["production"]
     assign = nearest_dc(lanes)
@@ -233,7 +244,7 @@ def build_nodes(config, lanes, mean_demand):
             flow = prod["plant_demand_share"][nid] * total
         rows.append(
             (nid, kind, node["name"], node["city"], node["state"], node["latitude"], node["longitude"],
-             round(sizing["storage_days"][kind] * flow, 0), round(sizing["dock_multiple_of_mean_flow"][kind] * flow, 0),
+             round(sizing["storage_days"][kind] * flow, 0), dock_limit(config, kind, flow),
              "+".join(node["m5_stores"]) if node["m5_stores"] else "-")
         )
     return pd.DataFrame(rows, columns=["node_id", "node_type", "name", "city", "state", "latitude", "longitude",
