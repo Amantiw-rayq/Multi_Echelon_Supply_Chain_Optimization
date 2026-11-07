@@ -116,6 +116,33 @@ class TransportRule(unittest.TestCase):
         self.assertAlmostEqual(parts["transport"], 0.25 * 150 + 4 * 100 + 4 * 200)
 
 
+class ClosingValue(unittest.TestCase):
+    def test_values_by_location(self):
+        # Make at 3; P-D costs 1 and D-M costs 2. So a case is worth 3 at P, 4 at D and 6 at M.
+        from northstar import closing_value
+        values = closing_value.unit_values(examples.trace_instance())
+        self.assertEqual((values["P", "A"], values["D", "A"], values["M", "A"]), (3.0, 4.0, 6.0))
+
+    def test_closing_value_of_the_trace(self):
+        # Day 5 ends with M 25, D 40, P 20: 25 x 6 + 40 x 4 + 20 x 3 = 370. Target at M is 5, so 20 + 40 + 20 = 80 above.
+        from northstar import closing_value
+        inst = examples.trace_instance()
+        sim = policy.simulate(inst, tiny_setup(start="A"), policy.PolicySettings())
+        result = closing_value.evaluate(inst, sim.inventory)
+        self.assertAlmostEqual(result["closing_stock_value"], 370.0)
+        self.assertAlmostEqual(result["ending_surplus_cases"], 80.0)
+        self.assertAlmostEqual(result["ending_shortfall_cases"], 0.0)
+
+    def test_cheapest_route_sets_the_value(self):
+        # Two plants: P2 makes at 5 but its lane to D costs 0.5, so D is worth min(3 + 1, 5 + 0.5) = 4.
+        from northstar import closing_value
+        from northstar.milp.examples import tiny_instance
+        inst = tiny_instance(3, {}, plants=("P1", "P2"))
+        inst.unit_cost[("P2", "A")] = 5.0
+        inst.lanes["P2-D"] = Lane("P2", "D", 1, 0.5)
+        self.assertEqual(closing_value.unit_values(inst)["D", "A"], 4.0)
+
+
 class FaultsAreCaught(unittest.TestCase):
     def test_a_conservation_fault_is_caught(self):
         inst = examples.trace_instance()

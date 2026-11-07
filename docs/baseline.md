@@ -38,9 +38,9 @@ target        = reorder point + 2 days of mean forecast demand
 
 The safety stock is the target you already approved for day 21: one day of mean demand at markets (I5), and the formula stock at DCs (I4). A DC's forecast is the demand of the markets it supplies.
 
-## 2. Defaults W1–W8: for your review
+## 2. Details W1–W8 (approved 2026-11-07)
 
-The three rules leave these details open. I've set provisional defaults, the same approach as D1–D7.
+The three rules leave these details open. They were proposed as defaults, the same approach as D1–D7, and you approved all eight.
 
 | ID | Detail | Default | Why |
 |---|---|---|---|
@@ -115,6 +115,23 @@ On the **whole-truck basis** (every scheduled truck paid in full), transport ris
 
 ![Truck loads](../results/baseline/figures/truck_loads.png)
 
+### Closing-stock value: what's left on day 21 is worth something
+
+Your decision (M14): every plan reports the value of the stock it still holds on day 21, as a separate line, by one rule. Each case is worth **the cheapest cost to make it and move it to where it sits**. So a case at a factory counts for its making cost only, and a case at a market also counts the trucking to get it there. **Net cost** = operating cost − closing-stock value. Operating cost stays the headline. This is reporting only, and never part of any model's objective.
+
+| Case | Plan | Operating cost | Closing-stock value | Net cost | Stock above targets (cases) | Service gap (cases) |
+|---|---|---:|---:|---:|---:|---:|
+| Base | LP | 534,722 | 29,769 | 504,953 | 0 | 0 |
+| Base | 4b MILP | 549,704 | 29,769 | 519,935 | 0 | 0 |
+| Base | **Siloed baseline** | 1,345,917 | 110,825 | **1,235,092** | 14,431 | 741 |
+| Realistic | LP | 488,711 | 29,769 | 458,942 | 0 | 0 |
+| Realistic | 4b MILP | 492,773 | 29,769 | 463,004 | 0 | 0 |
+| Realistic | **Siloed baseline** | 621,766 | 110,825 | **510,941** | 14,431 | 741 |
+
+On net cost, the baseline is **+137.5%** above 4b on base costs (against +144.8% on operating cost), and **+10.4%** on the realistic preset (against +26.2%).
+
+The LP and 4b end exactly at the day-22 targets, so their stock is worth the same. The baseline holds 3.7 times as much value, but in the wrong places: a lot of it sits at factories and DCs, while every market is short. That's why the **service gap** is shown as its own column: a value line can't say the markets are ready for day 22 when they aren't.
+
 ### Order size (W3)
 
 | Order size | Per-case cost | Holding | Changeovers | Average stock |
@@ -132,9 +149,9 @@ These are my reading of the numbers, for you to judge.
 
 **1. The silo serves every customer, but holds far too much stock.** Fill is 100% everywhere, yet network stock averages 10,121 cases against 770 in the 4b plan. Every reorder point adds safety stock and lead-time cover, and each layer orders in batches on top of what the layer below already holds. So stock piles up, mostly at the DCs.
 
-**2. Most of the gap is holding cost, which comes from the published holding range.** Holding is 729,312 of the 1,345,917 CU. The published range (R2) is unrealistic at this scale, 3–16% of price per day, so it punishes stock heavily. **Under the realistic preset, the gap shrinks from +144.8% to +26.2%.** That's the more defensible estimate of what the silo costs.
+**2. Most of the gap is holding cost, which comes from the published holding range.** Holding is 729,312 of the 1,345,917 CU. The published range (R2) is unrealistic at this scale, 3–16% of price per day, so it punishes stock heavily. **Under the realistic preset, the gap shrinks from +144.8% to +26.2%, and to +10.4% once leftover stock is valued.** That's the most defensible estimate so far of what the silo costs, and it's much smaller than the headline.
 
-**3. The silo makes 13,690 more cases than needed.** Lumpy orders and day 21 production leave 14,431 surplus cases at plants and DCs, while every market ends below its day-22 target. The stock ends up in the wrong place, which is what "separate teams" predicts. **This overstates the baseline's cost:** surplus stock still has value after day 21, and this version doesn't credit it. Week 9 should decide how to value it.
+**3. The silo makes 13,690 more cases than needed, in the wrong places.** Lumpy orders and day 21 production leave 14,431 surplus cases at plants and DCs, while every market ends below its day-22 target. That stock still has value, so the closing-stock line credits it: 110,825 CU against 29,769 for the optimized plans. Even after that credit, the silo costs much more, and its markets still aren't ready for day 22.
 
 **4. Lumpy orders cause overtime.** DCs order in batches of up to about 4,600 cases, so factories hit their limits and use 77.7 overtime hours, against none in 4b.
 
@@ -147,7 +164,7 @@ These are my reading of the numbers, for you to judge.
 ## 6. Limits
 
 - **Provisional.** The schedule keeps savings claims for Week 9, when both sides are costed the same way, with workers and whole trucks.
-- **Surplus stock on day 21 isn't credited** (finding 3), and the integrated model is required to hit its ending targets while the baseline isn't. Both favour different sides, in ways not yet measured.
+- **Day 21 stock:** the closing-stock line values it, but the integrated models are required to hit the day-22 targets while the baseline isn't. The service gap (741 cases) shows that difference but doesn't price it.
 - **Demand is the point forecast,** the same as the LP and MILP. Under uncertainty, the silo's buffers might help it, which is a question for Layer 6.
-- **W1–W8 are my provisional defaults.** W3, the order size, matters most.
+- **W1–W8 are approved, but none has outside evidence.** W3, the order size, matters most (section 4).
 - **The transport team's cost on the per-case basis assumes full trucks,** like the LP. The whole-truck basis is shown alongside.

@@ -733,7 +733,7 @@ def build_baseline_sheet(wb, root):
     ws = wb.create_sheet("Baseline")
     title(ws, "Siloed baseline (Week 5, provisional)", "Typed values from run_baseline.py. Rules and reading are in docs/baseline.md. No savings claims before Week 9.")
     row = 4
-    for heading, frame in (("Comparison", pd.read_csv(folder / "comparison.csv")), ("Cost by part", pd.read_csv(folder / "cost_parts.csv")),
+    for heading, frame in (("Comparison", pd.read_csv(folder / "comparison.csv")), ("Closing-stock value (reporting only)", pd.read_csv(folder / "closing_value.csv")), ("Cost by part", pd.read_csv(folder / "cost_parts.csv")),
                            ("Order size sensitivity", pd.read_csv(folder / "order_size_sensitivity.csv")), ("Hand-checked trace", pd.read_csv(folder / "hand_trace.csv")),
                            ("Truck schedule, base data", pd.read_csv(folder / "base" / "truck_schedule.csv"))):
         text(ws.cell(row, 1), heading, bold=True, fill=SUB_FILL)

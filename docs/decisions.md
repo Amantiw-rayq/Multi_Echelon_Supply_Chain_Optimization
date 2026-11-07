@@ -89,7 +89,7 @@ Task 5 set the requirements. These defaults fill points that the task and deck l
 | Topic | Decision |
 |---|---|
 | R9 | **10 case prices** of the family switched to, scaled by that direction's hours (option A, chosen 2026-11-07): 312.51 CU for F1 to F2, 418.16 CU for F2 to F1, at both plants. Replaces the rule scaled from theta x unit cost (1,086 and 7,507 CU at P1). Layer 4 was re-run: 4b now makes 32 changeovers at 549,704 CU |
-| R3 (4a setup cost) | Unchanged at theta = 1000. 4a now charges 13-18 times more per setup than 4b per changeover. Whether to move it to case prices too is open |
+| R3 (4a setup cost) | **Left unchanged at theta = 1000, by the owner's decision of 2026-11-07.** 4a charges 13-18 times more per setup than 4b per changeover, so 4a and 4b costs aren't comparable |
 
 ## Week 5 siloed baseline
 
@@ -99,15 +99,20 @@ Task 5 set the requirements. These defaults fill points that the task and deck l
 | Markets and DCs | Reorder point, order up to a target |
 | Transport | Fixed daily trucks, paid whether full or not |
 
-Details W1-W8 are provisional defaults awaiting the owner's ruling. They're listed in `baseline.md`, section 2, and in the assumption register.
+| Closing-stock value (M14) | **Owner's decision, 2026-11-07.** Every plan reports the value of its day 21 stock as a separate line, valued at the cheapest cost to make each case and move it to where it sits, and a net cost beside its operating cost. Reporting only, never in an objective. The ending service gap is reported separately |
+
+Details W1-W8 were proposed as defaults, and **the owner approved all eight on 2026-11-07**. They're listed in `baseline.md`, section 2, and in the assumption register.
+
+## Project conventions
+
+| Topic | Decision |
+|---|---|
+| Dates | Start and submission dates are project administration and don't affect the models. The schedule stays in relative weeks (owner, 2026-11-07) |
+| Revised simplex | Confirmed as a course requirement (owner, 2026-11-07). Done in Layer 3 |
 
 ## Still open
 
-- Start and submission dates: TBD.
-- Baseline defaults W1-W8 (`baseline.md`, section 2). W3, the order size, matters most.
-- Whether 4a's setup cost (R3) should also move to case prices, to match R9.
-- How Week 9 should value the baseline's surplus stock on day 21.
-- Course requirements to confirm against actual course documents: revised simplex, HiGHS benchmark and interior-point library benchmark. TORA and MATLAB are settled: not required.
+- Course requirements still to confirm: the HiGHS benchmark and the interior-point library benchmark. Revised simplex is confirmed as required (owner, 2026-11-07). TORA and MATLAB are settled: not required.
 - Whether the instructor needs to be told about A1, A2 and A3.
 - Whether slide 6's "Trigeiro-style" and the slide numbering should be corrected in the deck.
 - New parameters the rulings will need, to be defined in the specification: how workers convert to capacity (A3) and the fill-rate penalty (A1).

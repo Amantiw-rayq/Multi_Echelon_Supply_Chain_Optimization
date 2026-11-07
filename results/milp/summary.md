@@ -6,20 +6,20 @@ CU is a synthetic cost unit. Line use is production and changeover hours over re
 
 ## Model comparison
 
-| Case | Model | Total cost | Above LP | Production | Transport | Holding | Setup or changeover | Overtime | Setups | Changeovers | Family-days made | Days making both | Line use | Overtime hours | Average stock | Gap | Seconds | Status |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Base, C = 1.75 | Continuous LP | 534,722 | +0.0% | 275,236 | 226,045 | 33,442 | 0 | 0 | 0 | 0 | 69 | 34 | 52.1% | 0.00 | 671 |  | 0.10 | optimal |
-| Base, C = 1.75 | 4a MILP: setups | 707,380 | +32.3% | 265,636 | 282,746 | 44,923 | 113,806 | 269 | 27 | 0 | 27 | 1 | 50.9% | 0.60 | 1,011 | 9.9e-06 | 34.06 | optimal |
-| Base, C = 1.75 | 4b MILP: changeovers | 549,704 | +2.8% | 275,211 | 225,988 | 36,814 | 11,691 | 0 | 0 | 32 | 67 | 32 | 63.3% | 0.00 | 770 | 0.0e+00 | 4.07 | optimal |
-| C = 1.5 | Continuous LP | 537,737 | +0.0% | 275,052 | 226,869 | 35,758 | 0 | 58 | 0 | 0 | 69 | 34 | 60.7% | 0.13 | 745 |  | 0.11 | optimal |
-| C = 1.5 | 4a MILP: setups | 714,496 | +32.9% | 265,927 | 285,309 | 42,882 | 113,905 | 6,472 | 27 | 0 | 27 | 0 | 59.5% | 14.38 | 973 | 1.7e-06 | 43.12 | optimal |
-| C = 1.5 | 4b MILP: changeovers | 555,915 | +3.4% | 274,014 | 232,251 | 37,802 | 10,960 | 889 | 0 | 30 | 64 | 29 | 72.8% | 1.97 | 796 | 3.3e-06 | 7.43 | optimal |
-| C = 2.0 | Continuous LP | 534,089 | +0.0% | 275,499 | 224,847 | 33,743 | 0 | 0 | 0 | 0 | 69 | 34 | 45.6% | 0.00 | 680 |  | 0.12 | optimal |
-| C = 2.0 | 4a MILP: setups | 705,737 | +32.1% | 266,279 | 277,386 | 47,862 | 114,211 | 0 | 27 | 0 | 27 | 1 | 44.5% | 0.00 | 1,089 | 9.8e-06 | 110.40 | optimal |
-| C = 2.0 | 4b MILP: changeovers | 547,551 | +2.5% | 275,194 | 225,748 | 34,188 | 12,421 | 0 | 0 | 34 | 69 | 34 | 56.0% | 0.00 | 692 | 0.0e+00 | 1.42 | optimal |
-| Realistic-cost preset | Continuous LP | 488,711 | +0.0% | 275,523 | 212,662 | 526 | 0 | 0 | 0 | 0 | 69 | 34 | 52.1% | 0.00 | 1,030 |  | 0.11 | optimal |
-| Realistic-cost preset | 4a MILP: setups | 498,796 | +2.1% | 275,523 | 212,662 | 1,998 | 8,613 | 0 | 24 | 0 | 24 | 0 | 52.1% | 0.00 | 3,626 | 1.0e-05 | 306.09 | optimal |
-| Realistic-cost preset | 4b MILP: changeovers | 492,773 | +0.8% | 275,523 | 212,662 | 2,396 | 2,192 | 0 | 0 | 6 | 44 | 6 | 54.3% | 0.00 | 4,249 | 9.3e-06 | 26.25 | optimal |
+| Case | Model | Total cost | Above LP | Production | Transport | Holding | Setup or changeover | Overtime | Setups | Changeovers | Family-days made | Days making both | Line use | Overtime hours | Average stock | Closing stock value | Net cost | Gap | Seconds | Status |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Base, C = 1.75 | Continuous LP | 534,722 | +0.0% | 275,236 | 226,045 | 33,442 | 0 | 0 | 0 | 0 | 69 | 34 | 52.1% | 0.00 | 671 | 29,769 | 504,953 |  | 0.11 | optimal |
+| Base, C = 1.75 | 4a MILP: setups | 707,380 | +32.3% | 265,636 | 282,746 | 44,923 | 113,806 | 269 | 27 | 0 | 27 | 1 | 50.9% | 0.60 | 1,011 | 29,769 | 677,611 | 9.9e-06 | 33.87 | optimal |
+| Base, C = 1.75 | 4b MILP: changeovers | 549,704 | +2.8% | 275,211 | 225,988 | 36,814 | 11,691 | 0 | 0 | 32 | 67 | 32 | 63.3% | 0.00 | 770 | 29,769 | 519,935 | 0.0e+00 | 3.90 | optimal |
+| C = 1.5 | Continuous LP | 537,737 | +0.0% | 275,052 | 226,869 | 35,758 | 0 | 58 | 0 | 0 | 69 | 34 | 60.7% | 0.13 | 745 | 29,769 | 507,968 |  | 0.11 | optimal |
+| C = 1.5 | 4a MILP: setups | 714,496 | +32.9% | 265,927 | 285,309 | 42,882 | 113,905 | 6,472 | 27 | 0 | 27 | 0 | 59.5% | 14.38 | 973 | 29,769 | 684,727 | 1.7e-06 | 41.70 | optimal |
+| C = 1.5 | 4b MILP: changeovers | 555,915 | +3.4% | 274,014 | 232,251 | 37,802 | 10,960 | 889 | 0 | 30 | 64 | 29 | 72.8% | 1.97 | 796 | 29,769 | 526,146 | 3.3e-06 | 7.03 | optimal |
+| C = 2.0 | Continuous LP | 534,089 | +0.0% | 275,499 | 224,847 | 33,743 | 0 | 0 | 0 | 0 | 69 | 34 | 45.6% | 0.00 | 680 | 29,769 | 504,320 |  | 0.12 | optimal |
+| C = 2.0 | 4a MILP: setups | 705,737 | +32.1% | 266,279 | 277,386 | 47,862 | 114,211 | 0 | 27 | 0 | 27 | 1 | 44.5% | 0.00 | 1,089 | 29,769 | 675,968 | 9.8e-06 | 109.17 | optimal |
+| C = 2.0 | 4b MILP: changeovers | 547,551 | +2.5% | 275,194 | 225,748 | 34,188 | 12,421 | 0 | 0 | 34 | 69 | 34 | 56.0% | 0.00 | 692 | 29,769 | 517,782 | 0.0e+00 | 1.35 | optimal |
+| Realistic-cost preset | Continuous LP | 488,711 | +0.0% | 275,523 | 212,662 | 526 | 0 | 0 | 0 | 0 | 69 | 34 | 52.1% | 0.00 | 1,030 | 29,769 | 458,942 |  | 0.11 | optimal |
+| Realistic-cost preset | 4a MILP: setups | 498,796 | +2.1% | 275,523 | 212,662 | 1,998 | 8,613 | 0 | 24 | 0 | 24 | 0 | 52.1% | 0.00 | 3,626 | 29,769 | 469,026 | 1.0e-05 | 308.11 | optimal |
+| Realistic-cost preset | 4b MILP: changeovers | 492,773 | +0.8% | 275,523 | 212,662 | 2,396 | 2,192 | 0 | 0 | 6 | 44 | 6 | 54.3% | 0.00 | 4,249 | 29,769 | 463,004 | 9.3e-06 | 25.45 | optimal |
 
 ## Production and capacity by plant
 
@@ -42,48 +42,48 @@ CU is a synthetic cost unit. Line use is production and changeover hours over re
 
 | Model | Binary variables | Continuous variables | Constraints | Median seconds | Fastest | Slowest | Repeats | Objective spread across repeats | Same objective every time |
 |---|---|---|---|---|---|---|---|---|---|
-| Continuous LP | 0 | 1260 | 1027 | 0.11 | 0.10 | 0.12 | 3 | 0.00e+00 | Yes |
-| 4a MILP: setups | 84 | 1260 | 1111 | 34.16 | 34.15 | 34.28 | 3 | 0.00e+00 | Yes |
-| 4b MILP: changeovers | 172 | 1260 | 1243 | 4.08 | 4.07 | 4.08 | 3 | 0.00e+00 | Yes |
+| Continuous LP | 0 | 1260 | 1027 | 0.11 | 0.11 | 0.11 | 3 | 0.00e+00 | Yes |
+| 4a MILP: setups | 84 | 1260 | 1111 | 33.74 | 33.64 | 34.56 | 3 | 0.00e+00 | Yes |
+| 4b MILP: changeovers | 172 | 1260 | 1243 | 4.19 | 4.00 | 4.21 | 3 | 0.00e+00 | Yes |
 
 ## Choice of M, base case
 
 | Model | M | Objective | Proven bound | Gap at stop | Root relaxation | Root gap | Nodes | Seconds | Status | Tight optimum inside proven interval |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 4a MILP: setups | Tight: capacity and need | 707,380.07 | 707,373.05 | 9.9e-06 | 621,095.44 | 12.2% | 1389 | 34.21 | optimal | Yes |
-| 4a MILP: setups | Capacity only | 707,380.07 | 707,373.69 | 9.0e-06 | 615,814.87 | 12.9% | 3199 | 46.75 | optimal | Yes |
-| 4a MILP: setups | Arbitrary constant 100,000 | 707,380.07 | 707,373.03 | 9.9e-06 | 537,474.52 | 24.0% | 1923 | 40.94 | optimal | Yes |
-| 4b MILP: changeovers | Tight: capacity and need | 549,704.22 | 549,704.22 | 0.0e+00 | 535,910.18 | 2.5% | 33 | 4.16 | optimal | Yes |
-| 4b MILP: changeovers | Capacity only | 549,704.22 | 549,704.22 | 0.0e+00 | 535,060.12 | 2.7% | 35 | 3.32 | optimal | Yes |
-| 4b MILP: changeovers | Arbitrary constant 100,000 | 549,704.22 | 549,704.22 | 0.0e+00 | 534,733.47 | 2.7% | 49 | 2.85 | optimal | Yes |
+| 4a MILP: setups | Tight: capacity and need | 707,380.07 | 707,373.05 | 9.9e-06 | 621,095.44 | 12.2% | 1389 | 35.51 | optimal | Yes |
+| 4a MILP: setups | Capacity only | 707,380.07 | 707,373.69 | 9.0e-06 | 615,814.87 | 12.9% | 3199 | 47.43 | optimal | Yes |
+| 4a MILP: setups | Arbitrary constant 100,000 | 707,380.07 | 707,373.03 | 9.9e-06 | 537,474.52 | 24.0% | 1923 | 40.12 | optimal | Yes |
+| 4b MILP: changeovers | Tight: capacity and need | 549,704.22 | 549,704.22 | 0.0e+00 | 535,910.18 | 2.5% | 33 | 3.78 | optimal | Yes |
+| 4b MILP: changeovers | Capacity only | 549,704.22 | 549,704.22 | 0.0e+00 | 535,060.12 | 2.7% | 35 | 3.11 | optimal | Yes |
+| 4b MILP: changeovers | Arbitrary constant 100,000 | 549,704.22 | 549,704.22 | 0.0e+00 | 534,733.47 | 2.7% | 49 | 2.77 | optimal | Yes |
 
 ## Changeover cost sweep, 4b, base case
 
 | Changeover cost multiplier | F1 to F2 at P1 | F2 to F1 at P1 | Changeovers | Changeover cost | Transport cost | Holding cost | Production cost | Total cost | Gap | Seconds | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 0.0 | 0.0 | 0.0 | 43 | 0 | 225,833 | 35,757 | 275,339 | 536,928 | 0.0e+00 | 1.14 | optimal |
-| 0.5 | 156.25 | 209.08 | 36 | 6,576 | 226,257 | 35,541 | 275,226 | 543,600 | 0.0e+00 | 0.90 | optimal |
-| 1.0 | 312.51 | 418.16 | 32 | 11,691 | 225,988 | 36,814 | 275,211 | 549,704 | 0.0e+00 | 4.05 | optimal |
-| 2.0 | 625.02 | 836.32 | 25 | 18,372 | 227,125 | 39,721 | 275,333 | 560,550 | 7.3e-06 | 5.29 | optimal |
-| 4.0 | 1250.04 | 1672.64 | 15 | 22,131 | 237,524 | 39,675 | 275,666 | 574,998 | 9.7e-06 | 169.00 | optimal |
-| 8.0 | 2500.08 | 3345.28 | 1 | 3,345 | 281,424 | 36,613 | 265,217 | 586,868 | 9.2e-06 | 61.99 | optimal |
-| 12.0 | 3750.12 | 5017.92 | 0 | 0 | 289,291 | 33,645 | 263,331 | 588,336 | 6.5e-06 | 9.02 | optimal |
+| 0.0 | 0.0 | 0.0 | 43 | 0 | 225,833 | 35,757 | 275,339 | 536,928 | 0.0e+00 | 1.06 | optimal |
+| 0.5 | 156.25 | 209.08 | 36 | 6,576 | 226,257 | 35,541 | 275,226 | 543,600 | 0.0e+00 | 0.86 | optimal |
+| 1.0 | 312.51 | 418.16 | 32 | 11,691 | 225,988 | 36,814 | 275,211 | 549,704 | 0.0e+00 | 4.00 | optimal |
+| 2.0 | 625.02 | 836.32 | 25 | 18,372 | 227,125 | 39,721 | 275,333 | 560,550 | 7.3e-06 | 5.37 | optimal |
+| 4.0 | 1250.04 | 1672.64 | 15 | 22,131 | 237,524 | 39,675 | 275,666 | 574,998 | 9.7e-06 | 168.79 | optimal |
+| 8.0 | 2500.08 | 3345.28 | 1 | 3,345 | 281,424 | 36,613 | 265,217 | 586,868 | 9.2e-06 | 58.80 | optimal |
+| 12.0 | 3750.12 | 5017.92 | 0 | 0 | 289,291 | 33,645 | 263,331 | 588,336 | 6.5e-06 | 9.05 | optimal |
 | 18.0 | 5625.18 | 7526.88 | 0 | 0 | 289,291 | 33,645 | 263,331 | 588,336 | 0.0e+00 | 4.29 | optimal |
 
 ## Starting setups and final state, 4b
 
 | Data | Case | Changeovers | Total cost | Changeover cost | Transport cost | Holding cost | Production cost | P1 F1 | P1 F2 | P2 F1 | P2 F2 | Gap | Seconds | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Base, C = 1.75 | As assumed: P1 on F1, P2 on F2 | 32 | 549,704 | 11,691 | 225,988 | 36,814 | 275,211 | 17,428 | 6,847 | 24,923 | 7,556 | 0.0e+00 | 4.21 | optimal |
-| Base, C = 1.75 | Swapped: P1 on F2, P2 on F1 | 32 | 549,355 | 11,691 | 226,513 | 35,974 | 275,177 | 17,428 | 7,196 | 24,923 | 7,207 | 2.1e-16 | 4.34 | optimal |
-| Base, C = 1.75 | Both on F1 | 33 | 549,465 | 12,003 | 226,257 | 35,978 | 275,226 | 17,428 | 6,694 | 24,923 | 7,709 | 6.3e-06 | 2.35 | optimal |
-| Base, C = 1.75 | Both on F2 | 33 | 549,676 | 12,109 | 225,916 | 36,444 | 275,207 | 17,428 | 6,889 | 24,923 | 7,515 | 2.1e-16 | 3.41 | optimal |
-| Base, C = 1.75 | As assumed, and each line must end where it started | 32 | 549,704 | 11,691 | 225,988 | 36,814 | 275,211 | 17,428 | 6,847 | 24,923 | 7,556 | 0.0e+00 | 1.35 | optimal |
-| Realistic-cost preset | As assumed: P1 on F1, P2 on F2 | 6 | 492,773 | 2,192 | 212,662 | 2,396 | 275,523 | 16,904 | 6,367 | 25,447 | 8,037 | 9.3e-06 | 25.80 | optimal |
-| Realistic-cost preset | Swapped: P1 on F2, P2 on F1 | 7 | 492,800 | 2,610 | 212,662 | 2,005 | 275,523 | 16,904 | 6,367 | 25,447 | 8,037 | 8.6e-06 | 28.49 | optimal |
-| Realistic-cost preset | Both on F1 | 7 | 492,827 | 2,505 | 212,662 | 2,138 | 275,523 | 16,904 | 6,367 | 25,447 | 8,037 | 9.5e-06 | 18.62 | optimal |
-| Realistic-cost preset | Both on F2 | 6 | 492,746 | 2,298 | 212,662 | 2,264 | 275,523 | 16,904 | 6,367 | 25,447 | 8,037 | 9.6e-06 | 18.03 | optimal |
-| Realistic-cost preset | As assumed, and each line must end where it started | 6 | 492,980 | 2,192 | 212,662 | 2,603 | 275,523 | 16,904 | 6,367 | 25,447 | 8,037 | 9.2e-06 | 20.67 | optimal |
+| Base, C = 1.75 | As assumed: P1 on F1, P2 on F2 | 32 | 549,704 | 11,691 | 225,988 | 36,814 | 275,211 | 17,428 | 6,847 | 24,923 | 7,556 | 0.0e+00 | 3.87 | optimal |
+| Base, C = 1.75 | Swapped: P1 on F2, P2 on F1 | 32 | 549,355 | 11,691 | 226,513 | 35,974 | 275,177 | 17,428 | 7,196 | 24,923 | 7,207 | 2.1e-16 | 4.16 | optimal |
+| Base, C = 1.75 | Both on F1 | 33 | 549,465 | 12,003 | 226,257 | 35,978 | 275,226 | 17,428 | 6,694 | 24,923 | 7,709 | 6.3e-06 | 2.37 | optimal |
+| Base, C = 1.75 | Both on F2 | 33 | 549,676 | 12,109 | 225,916 | 36,444 | 275,207 | 17,428 | 6,889 | 24,923 | 7,515 | 2.1e-16 | 3.38 | optimal |
+| Base, C = 1.75 | As assumed, and each line must end where it started | 32 | 549,704 | 11,691 | 225,988 | 36,814 | 275,211 | 17,428 | 6,847 | 24,923 | 7,556 | 0.0e+00 | 1.36 | optimal |
+| Realistic-cost preset | As assumed: P1 on F1, P2 on F2 | 6 | 492,773 | 2,192 | 212,662 | 2,396 | 275,523 | 16,904 | 6,367 | 25,447 | 8,037 | 9.3e-06 | 25.65 | optimal |
+| Realistic-cost preset | Swapped: P1 on F2, P2 on F1 | 7 | 492,800 | 2,610 | 212,662 | 2,005 | 275,523 | 16,904 | 6,367 | 25,447 | 8,037 | 8.6e-06 | 28.52 | optimal |
+| Realistic-cost preset | Both on F1 | 7 | 492,827 | 2,505 | 212,662 | 2,138 | 275,523 | 16,904 | 6,367 | 25,447 | 8,037 | 9.5e-06 | 18.96 | optimal |
+| Realistic-cost preset | Both on F2 | 6 | 492,746 | 2,298 | 212,662 | 2,264 | 275,523 | 16,904 | 6,367 | 25,447 | 8,037 | 9.6e-06 | 18.17 | optimal |
+| Realistic-cost preset | As assumed, and each line must end where it started | 6 | 492,980 | 2,192 | 212,662 | 2,603 | 275,523 | 16,904 | 6,367 | 25,447 | 8,037 | 9.2e-06 | 20.68 | optimal |
 
 ## The LP's production plan when setups or changeovers are charged
 

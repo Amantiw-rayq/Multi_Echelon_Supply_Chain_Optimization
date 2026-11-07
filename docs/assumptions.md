@@ -9,10 +9,10 @@ Every assumption in the project, why it was chosen, and how it was validated. Ge
 | A | Checked against real M5 data | 11 |
 | B | Read in a published source | 5 |
 | C | Compared with an outside benchmark, often secondary coverage | 5 |
-| D | Internal consistency checks only: shows the value is applied correctly, not that it is realistic | 44 |
+| D | Internal consistency checks only: shows the value is applied correctly, not that it is realistic | 45 |
 | E | Judgement, not validated. No evidence supports the value | 22 |
 
-**Total: 87 assumptions.** Values can be changed in `config/data_config.json`, then re-run the pipeline.
+**Total: 88 assumptions.** Values can be changed in `config/data_config.json`, then re-run the pipeline.
 
 ## Fixed by the project brief
 
@@ -130,6 +130,7 @@ Every assumption in the project, why it was chosen, and how it was validated. Ge
 | M11 | Costs are constant across the 21 days | Assumed; **Provisional** | The deck's cost symbols have no time index. Gruson et al. vary them over time. | Documented departure from the published recipe. | D | Removes any incentive from time-varying costs. |
 | M12 | Demand experiments scale daily demand only; opening market stock and ending targets stay at base values | Assumed; **Provisional** | Tests a demand surprise after stock is already in place. | Automated test confirms all extra lost sales fall on day 1, where nothing else can arrive. Scaling these with demand would give a different result, which wasn't tested. | D | Raises the cost of higher demand. A 10% rise loses 322 cases on day 1. |
 | M13 | Shadow prices are read from one HiGHS simplex solution | Method; **Provisional** | Solver duals are exact for the LP, but not always unique. | Limit prices are identical in a separately solved dual, and 25 of 25 match re-solves. 10 of 378 case values aren't unique; measured slopes confirm these are kinks. | A | Don't quote a single day 1 market case value. |
+| M14 | Stock left on day 21 is valued at the cheapest cost to make each case and move it to where it sits; every plan reports it as a separate line and a net cost, next to its operating cost | Owner decision; **Approved** | You chose this on 2026-11-07, so the baseline isn't charged for goods it still owns, by one rule for every plan. Location matters: stock stranded at plants is worth less than at markets. | Unit tests check the values by hand. The optimized plans meet every day 21 target, which a logged check confirms. Never part of an objective: the Layer 4 bounds assume leftover stock earns nothing. | D | Reporting only. See docs/baseline.md. |
 
 ## Revised simplex benchmark
 
@@ -152,14 +153,14 @@ Every assumption in the project, why it was chosen, and how it was validated. Ge
 
 | ID | Assumption | Source and status | Why | Validation | Level | Effect |
 |---|---|---|---|---|---|---|
-| W1 | Each market orders from its nearest DC, and each DC from its nearest plant: shortest lead time, then fewest road miles | Assumed; **Provisional** | Siloed teams use fixed supply lines rather than re-routing. | Automated tests confirm the assignment. P1 supplies Phoenix and P2 Kansas City; Phoenix serves Los Angeles and San Francisco, and Kansas City serves the other three. | D | Week 5 baseline only. |
-| W2 | Stock is reviewed daily; the reorder point covers forecast demand over lead time plus one review day, plus the approved safety stock (I4, I5) | Assumed; **Provisional** | The textbook periodic-review reorder point, using targets you already approved. | Hand-checked trace confirms it. No outside evidence for the parameter choice. | D | Week 5 baseline only. |
-| W3 | An order brings stock up to the reorder point plus 2 days of mean forecast demand | Assumed; **Provisional** | A middle choice between daily top-ups and large batches. | Sensitivity at 1, 2, 3 and 5 days in results/baseline. No outside evidence. | E | Week 5 baseline only. |
-| W4 | Trucks per lane per day = mean daily flow / 1,000 cases, rounded up, at least 1; every scheduled truck is paid | Assumed; **Provisional** | Sizes the fixed schedule to normal volume, as a transport team planning alone would. | Gives 9 trucks a day, which with 1-day lanes uses all 18 trucks. Automated test confirms the sizing. | D | Week 5 baseline only. |
-| W5 | Factories make what their DC is owed, up to line hours and overtime; if both products are owed, make the current one, then switch and end on the other; never make more than can be shipped or stored that day | Assumed; **Provisional** | Make-to-order, your choice. One changeover a day at most, charged at R8 and R9. | Automated tests check sharing of scarce hours, overtime and changeovers by hand. | D | Week 5 baseline only. |
-| W6 | Forecast days after day 21 use the horizon's mean forecast | Assumed; **Provisional** | Reorder points near the end look past the horizon. | Affects only orders on the last days. Not tested. | E | Week 5 baseline only. |
-| W7 | Orders are cut back to fit storage, and shipments to fit trucks and docks, shared in proportion to what's owed | Assumed; **Provisional** | Keeps the plan physically possible without coordination. | The physical checks confirm storage, dock and truck limits hold. | D | Week 5 baseline only. |
-| W8 | Nothing ships if it would arrive after day 21, but factories still make what is owed | Assumed; **Provisional** | Same shipping rule as the LP. A silo doesn't plan for the horizon end. | Visible as plant stock on day 21. Ending stock is reported, not enforced. | D | Week 5 baseline only. |
+| W1 | Each market orders from its nearest DC, and each DC from its nearest plant: shortest lead time, then fewest road miles | Assumed; **Approved** | Siloed teams use fixed supply lines rather than re-routing. | Automated tests confirm the assignment. P1 supplies Phoenix and P2 Kansas City; Phoenix serves Los Angeles and San Francisco, and Kansas City serves the other three. | D | Week 5 baseline only. |
+| W2 | Stock is reviewed daily; the reorder point covers forecast demand over lead time plus one review day, plus the approved safety stock (I4, I5) | Assumed; **Approved** | The textbook periodic-review reorder point, using targets you already approved. | Hand-checked trace confirms it. No outside evidence for the parameter choice. | D | Week 5 baseline only. |
+| W3 | An order brings stock up to the reorder point plus 2 days of mean forecast demand | Assumed; **Approved** | A middle choice between daily top-ups and large batches. | Sensitivity at 1, 2, 3 and 5 days in results/baseline. No outside evidence. | E | Week 5 baseline only. |
+| W4 | Trucks per lane per day = mean daily flow / 1,000 cases, rounded up, at least 1; every scheduled truck is paid | Assumed; **Approved** | Sizes the fixed schedule to normal volume, as a transport team planning alone would. | Gives 9 trucks a day, which with 1-day lanes uses all 18 trucks. Automated test confirms the sizing. | D | Week 5 baseline only. |
+| W5 | Factories make what their DC is owed, up to line hours and overtime; if both products are owed, make the current one, then switch and end on the other; never make more than can be shipped or stored that day | Assumed; **Approved** | Make-to-order, your choice. One changeover a day at most, charged at R8 and R9. | Automated tests check sharing of scarce hours, overtime and changeovers by hand. | D | Week 5 baseline only. |
+| W6 | Forecast days after day 21 use the horizon's mean forecast | Assumed; **Approved** | Reorder points near the end look past the horizon. | Affects only orders on the last days. Not tested. | E | Week 5 baseline only. |
+| W7 | Orders are cut back to fit storage, and shipments to fit trucks and docks, shared in proportion to what's owed | Assumed; **Approved** | Keeps the plan physically possible without coordination. | The physical checks confirm storage, dock and truck limits hold. | D | Week 5 baseline only. |
+| W8 | Nothing ships if it would arrive after day 21, but factories still make what is owed | Assumed; **Approved** | Same shipping rule as the LP. A silo doesn't plan for the horizon end. | Visible as plant stock on day 21. Ending stock is reported, not enforced. | D | Week 5 baseline only. |
 
 ## Findings to carry into the report
 

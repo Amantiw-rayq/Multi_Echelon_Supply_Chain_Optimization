@@ -4,6 +4,7 @@ from dataclasses import dataclass, replace
 import pandas as pd
 import pyomo.environ as pyo
 
+from northstar import closing_value
 from northstar.lp import results as lp_results
 
 from .model import CHANGEOVER, SETUP
@@ -117,6 +118,9 @@ def metrics(inst, setup, sol):
         "peak_stock_cases": float(by_day.max()),
         "lost_sales_cases": float(sol.base.shortages["shortage"].sum()),
     }
+    # Reporting only (M14): never part of an objective.
+    out.update(closing_value.evaluate(inst, sol.base.inventory))
+    out["net_cost"] = out["objective"] - out["closing_stock_value"]
     for f in F:
         out[f"production_{f}"] = float(sol.base.production.query("product_id == @f")["cases"].sum())
     for p in inst.plants:

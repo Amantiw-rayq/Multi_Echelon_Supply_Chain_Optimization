@@ -23,6 +23,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 
+from northstar import closing_value  # noqa: E402
 from northstar.baseline import costing, examples, policy, reporting  # noqa: E402
 from northstar.data import generate  # noqa: E402
 from northstar.lp import data as lp_data  # noqa: E402
@@ -70,7 +71,7 @@ def main():
         sys.exit(1)
 
     milp = pd.read_csv(ROOT / "results" / "milp" / "comparison_all_cases.csv")
-    rows, checks_rows, parts_rows = [], [], []
+    rows, checks_rows, parts_rows, closing_rows = [], [], [], []
     all_ok = True
     kept = {}
     for case, spec in DATASETS.items():
@@ -104,6 +105,18 @@ def main():
             "Physical checks": "all pass" if physical_ok else "FAIL",
         }
         rows.append(row)
+        # Closing-stock value, by one rule for every plan (M14). The LP and 4b plans are read from
+        # results/milp, written by run_milp.py for the same data.
+        plans = {
+            "Continuous LP": (compare.get("Continuous LP"), pd.read_csv(ROOT / "results" / "milp" / case / "lp" / "inventory_trajectories.csv")),
+            "4b MILP": (compare.get("4b MILP: changeovers"), pd.read_csv(ROOT / "results" / "milp" / case / "changeovers" / "inventory_trajectories.csv")),
+            "Siloed baseline": (sol.objective, sim.inventory),
+        }
+        for plan, (operating, inventory) in plans.items():
+            closing = closing_value.evaluate(inst, inventory)
+            closing_rows.append({"Case": spec["label"], "Plan": plan, "Operating cost": operating, "Closing stock value": closing["closing_stock_value"],
+                                 "Net cost": operating - closing["closing_stock_value"], "Stock above day 21 targets (cases)": closing["ending_surplus_cases"],
+                                 "Ending service gap (cases)": closing["ending_shortfall_cases"]})
         for basis, parts in (("per-case", {**sol.base.costs}), ("whole-truck", truck_parts)):
             parts_rows.append({"Case": spec["label"], "Basis": basis, **parts, "Total": sum(parts.values())})
         folder = out / case
@@ -119,6 +132,11 @@ def main():
     csv(comparison, out / "comparison.csv")
     csv(pd.DataFrame(parts_rows), out / "cost_parts.csv")
     csv(pd.DataFrame(checks_rows), out / "checks_all.csv")
+    closing = pd.DataFrame(closing_rows)
+    csv(closing, out / "closing_value.csv")
+    # The optimized plans are required to meet every day 21 target, so their service gap must be zero.
+    gaps = closing[closing["Plan"] != "Siloed baseline"]["Ending service gap (cases)"].max()
+    all_ok = all_ok and gaps <= 1e-4
 
     # How much does the order size (W3) matter?
     inst, setup = kept["base"]["inst"], kept["base"]["setup"]
@@ -136,7 +154,7 @@ def main():
     csv(sensitivity, out / "order_size_sensitivity.csv")
 
     reporting.write_figures(kept, comparison, ROOT, out / "figures")
-    reporting.write_summary(out, comparison, pd.DataFrame(parts_rows), sensitivity, kept["base"]["sim"])
+    reporting.write_summary(out, comparison, pd.DataFrame(parts_rows), sensitivity, kept["base"]["sim"], closing)
     print(f"\nReports written to {out}")
     sys.exit(0 if all_ok else 1)
 

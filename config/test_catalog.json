@@ -150,5 +150,8 @@
   "test_whole_truck_cost_charges_every_scheduled_trip": ["Trace plan with trip costs 100 and 200, handling 0.25.", "Transport 0.25 x 150 + 4 x 100 + 4 x 200.", "Whole-truck cost charges every trip."],
   "test_a_conservation_fault_is_caught": ["5 extra cases of production added to the trace plan.", "Stock balance check fails.", "Validators catch a broken baseline plan."],
   "test_negative_stock_is_caught": ["One stock value set to -1.", "Non-negativity check fails.", "Validators catch negative stock."],
-  "test_factory_never_holds_more_than_its_storage": ["Trucks carry 5 cases a day, plant storage is 12, and the DC keeps ordering.", "Plant stock reaches 12 and never exceeds it.", "A factory never makes more than it can ship or store (W5)."]
+  "test_factory_never_holds_more_than_its_storage": ["Trucks carry 5 cases a day, plant storage is 12, and the DC keeps ordering.", "Plant stock reaches 12 and never exceeds it.", "A factory never makes more than it can ship or store (W5)."],
+  "test_values_by_location": ["Trace network: make at 3, lanes 1 and 2.", "Worth 3 at the plant, 4 at the DC, 6 at the market.", "Closing value reflects where stock sits (M14)."],
+  "test_closing_value_of_the_trace": ["Trace plan's day 5 stock: M 25, D 40, P 20; market target 5.", "Value 370; 80 cases above targets; no shortfall.", "Closing value and target gaps are computed correctly."],
+  "test_cheapest_route_sets_the_value": ["Two plants: costs 3 + 1 against 5 + 0.5.", "DC worth 4.", "The cheapest route sets the value."]
 }

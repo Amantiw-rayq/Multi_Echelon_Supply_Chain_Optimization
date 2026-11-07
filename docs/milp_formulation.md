@@ -385,7 +385,7 @@ Holding rises because batches grow a little: average stock goes from 671 to 770 
 
 **7. Planning with the LP and fixing it afterwards is nearly as good here.** The LP's production plan, charged for its 35 changeovers, costs only 0.55% more than 4b's own plan. Under the old R9 that gap was 15.2%. So how much integrated lot-sizing is worth depends on the changeover cost.
 
-**8. 4a and 4b now use very different cost scales.** 4a still charges R3's setup cost (5,630 CU for Food at P1), while a 4b changeover costs 313–418 CU. So 4a's +32.3% now mostly reflects R3 being 13–18 times dearer than R9, as well as its lack of carry-over. **Whether 4a's setup cost should also move to 10 case prices is your call.** Until then, read 4a only as the simple formulation the task asked for.
+**8. 4a and 4b now use very different cost scales.** 4a still charges R3's setup cost (5,630 CU for Food at P1), while a 4b changeover costs 313–418 CU. So 4a's +32.3% now mostly reflects R3 being 13–18 times dearer than R9, as well as its lack of carry-over. You decided on 2026-11-07 to leave R3 as it is, so read 4a only as the simple formulation the task asked for, not as a cost comparable with 4b.
 
 **9. The model got easier to solve.** Cheap changeovers bring the relaxation within 2.5% of the optimum, and 4b solves in about 4 seconds.
 

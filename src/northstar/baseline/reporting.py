@@ -111,7 +111,7 @@ def write_figures(kept, comparison, root, folder):
     truck_figure(kept["base"]["sim"], folder / "truck_loads.png")
 
 
-def write_summary(out, comparison, parts, sensitivity, base_sim):
+def write_summary(out, comparison, parts, sensitivity, base_sim, closing):
     money = ",.0f"
     view = comparison[["Case", "Per-case cost", "Whole-truck cost", "LP", "4b MILP", "Baseline above 4b (per-case)", "changeovers", "overtime_hours", "average_stock_cases", "Lowest market fill", "Ending shortfall vs targets (cases)", "Ending stock above targets (cases)", "Truck space used", "Physical checks"]]
     trucks = pd.DataFrame([{"Lane": lane, "Trucks per day": n, "Trips paid": base_sim.trips[lane]} for lane, n in base_sim.network.trucks.items()])
@@ -121,6 +121,9 @@ def write_summary(out, comparison, parts, sensitivity, base_sim):
         "Per-case cost uses exactly the 4b objective, so it's comparable with 4b now. Whole-truck cost is the baseline's own bill, with every scheduled truck paid in full.", "",
         "## Comparison", "",
         md_table(view, {"Per-case cost": money, "Whole-truck cost": money, "LP": money, "4b MILP": money, "Baseline above 4b (per-case)": "+.1%", "overtime_hours": ".1f", "average_stock_cases": money, "Lowest market fill": ".2%", "Ending shortfall vs targets (cases)": ",.1f", "Ending stock above targets (cases)": money, "Truck space used": ".1%"}), "",
+        "## Closing-stock value (reporting only, M14)", "",
+        "Every plan's day 21 stock valued by one rule: the cheapest cost to make each case and move it to where it sits. Net cost = operating cost - closing-stock value. Operating cost stays the headline.", "",
+        md_table(closing, {"Operating cost": money, "Closing stock value": money, "Net cost": money, "Stock above day 21 targets (cases)": money, "Ending service gap (cases)": ",.1f"}), "",
         "## Cost by part", "",
         md_table(parts, {c: money for c in parts.columns if c not in ("Case", "Basis")}), "",
         "## Order size (W3), base data", "",
