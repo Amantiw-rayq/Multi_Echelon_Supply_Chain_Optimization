@@ -70,21 +70,26 @@ def draw_unit_costs(config, plants, products):
     return costs
 
 
+def family_prices(market_params, mean_demand):
+    """One real M5 case price per family: market prices weighted by mean training demand."""
+    weights = mean_demand.rename("weight").reset_index()
+    merged = market_params.merge(weights, on=["node_id", "product_id"])
+    return merged.groupby("product_id").apply(
+        lambda g: float(np.average(g["avg_price_per_case"], weights=g["weight"])), include_groups=False
+    )
+
+
 def build_realistic_cost_preset(config, production, inventory, market_params, mean_demand):
     """Sensitivity preset: holding and setup costs proportional to real M5 case prices."""
     preset = config["sensitivity_presets"]["realistic_costs"]
-    weights = mean_demand.rename("weight").reset_index()
-    merged = market_params.merge(weights, on=["node_id", "product_id"])
-    price = merged.groupby("product_id").apply(
-        lambda g: float(np.average(g["avg_price_per_case"], weights=g["weight"])), include_groups=False
-    )
+    price = family_prices(market_params, mean_demand)
     daily_rate = preset["annual_carrying_rate"] / preset["days_per_year"]
     new_inventory = inventory.copy()
     new_inventory["holding_cost_per_case_day"] = (new_inventory["product_id"].map(price) * daily_rate).round(6)
     new_production = production.copy()
     new_production["setup_cost"] = (new_production["product_id"].map(price) * preset["setup_cost_in_case_prices"]).round(2)
     new_production["setup_theta"] = (new_production["setup_cost"] / new_production["unit_production_cost"]).round(6)
-    return new_production, build_changeover(config, new_production), new_inventory, price
+    return new_production, build_changeover(config, price), new_inventory, price
 
 
 def build_production(config, mean_demand):
@@ -121,12 +126,16 @@ def build_production(config, mean_demand):
     return pd.DataFrame(rows, columns=columns)
 
 
-def build_changeover(config, production):
+def build_changeover(config, price):
+    """Changeover cost = k case prices of the family switched to, scaled by that direction's hours (R9).
+
+    k is the owner's choice (10, decided 2026-11-07). The k-price amount is rounded to cents first,
+    the same rounding the realistic preset uses for its setup cost, so the two give identical costs.
+    """
     cfg = config["changeover"]
     products = [p["product_id"] for p in config["products"]]
     plants = [n["node_id"] for n in config["nodes"] if n["node_type"] == "plant"]
-    base = production[production["tightness_c"] == config["gruson_recipe"]["capacity_factor_base"]]
-    setup = base.set_index(["node_id", "product_id"])["setup_cost"]
+    setup = {g: round(float(price[g]) * cfg["cost_in_case_prices"], 2) for g in products}
     mean_hours = np.mean(list(cfg["hours"].values()))
     rows = []
     for p in plants:
@@ -136,8 +145,8 @@ def build_changeover(config, production):
                     continue
                 listed = cfg["hours"][f"{f}->{g}"]
                 hours = listed * cfg["plant_time_factor"][p]
-                # Harder changeovers cost proportionally more than the destination's setup cost.
-                cost = setup[(p, g)] * listed / mean_hours
+                # Harder changeovers cost proportionally more. Both plants use the base hours, so costs match.
+                cost = setup[g] * listed / mean_hours
                 rows.append((p, f, g, round(hours, 4), round(cost, 2)))
     return pd.DataFrame(rows, columns=["node_id", "from_product_id", "to_product_id", "changeover_hours", "changeover_cost"])
 

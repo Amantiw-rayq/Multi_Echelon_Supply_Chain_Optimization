@@ -1,6 +1,6 @@
 # Dataset validation report
 
-**394 of 394 checks passed; 0 failed.**
+**396 of 396 checks passed; 0 failed.**
 
 | Check group | Passed | Failed |
 |---|---:|---:|
@@ -16,8 +16,8 @@
 | 21-day horizon | 5 | 0 |
 | Disruptions | 4 | 0 |
 | Demand consistency | 9 | 0 |
-| Parameter rules | 16 | 0 |
-| Approved values | 6 | 0 |
+| Parameter rules | 17 | 0 |
+| Approved values | 7 | 0 |
 | Capacity sizing | 10 | 0 |
 
 ## Key values reported by checks

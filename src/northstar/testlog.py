@@ -24,6 +24,7 @@ STAGES = {
     "T3": "Task 3: Layer 2 duality and sensitivity",
     "T4": "Task 4: Layer 3 revised simplex",
     "T5": "Task 5: Layer 4 lot-sizing MILP",
+    "W5": "Week 5: siloed baseline",
     "FR": "Diagnostic: fill-rate constraint",
     "EX": "Excel model",
     "UT": "Unit tests",
@@ -372,6 +373,21 @@ def collect(root, config, zip_path, log):
             log.add("T5", "Repeatability", f"{r['Model']}: same objective on every repeat", f"{r['Repeats']} repeats, fixed threads.", "Spread at most 1e-6 CU", f"Spread {r['Objective spread across repeats']:.2e}; median {r['Median seconds']:.2f} s", passfail(r["Same objective every time"] == "Yes"), "Results don't depend on solver timing.", "results/milp/model_size_and_runtime.csv")
         for r in pd.read_csv(milp / "lp_plan_charged.csv").itertuples():
             log.add("T5", "LP plan when setups are charged", r.Model, "LP production fixed; only setup decisions and flows re-solved.", "Measurement", f"Status {r.Status}; cost {r._3}; own plan {r._8:,.2f}; saving {r._9}", "RECORDED", "The cost of planning without the setup block, then implementing the plan.", "results/milp/lp_plan_charged.csv")
+
+    # Week 5: siloed baseline.
+    base_dir = root / config["baseline"]["results_dir"]
+    if (base_dir / "comparison.csv").exists():
+        for r in pd.read_csv(base_dir / "hand_trace.csv").to_dict("records"):
+            log.add("W5", "Hand-checked trace", f"Day {r['Day']}", "One plant, DC and market; 5 days; worked by hand before the code ran (src/northstar/baseline/examples.py).", f"Stock M, D, P {r['Hand: M, D, P stock']}; made, P-D, D-M {r['Hand: made, P-D, D-M']}", f"Stock {r['Simulated']}; flows {r['Simulated ']}", passfail(r["Match"] == "Yes"), "The simulation follows the rules exactly as written.", "results/baseline/hand_trace.csv")
+        for r in pd.read_csv(base_dir / "checks_all.csv").to_dict("records"):
+            outcome = r["kind"] == "outcome of the rules"
+            log.add("W5", f"Plan checks: {r['group']}", f"{r['case']}: {r['check']}", "Same validators as the LP and MILP, with no model equations." + (" An outcome of the rules, so reported rather than required." if outcome else ""), "Measurement" if outcome else "Check holds", r["detail"] if isinstance(r["detail"], str) else "Holds", "RECORDED" if outcome else passfail(r["passed"]), "Whether the rules happen to meet this target." if outcome else "The simulated plan is physically possible and correctly costed.", "results/baseline/checks_all.csv")
+        for r in pd.read_csv(base_dir / "comparison.csv").to_dict("records"):
+            log.add("W5", "Baseline against the optimized plans", r["Case"], "Per-case basis is exactly the 4b objective. Provisional until Week 9.", "Measurement", f"Per-case {r['Per-case cost']:,.2f}; whole-truck {r['Whole-truck cost']:,.2f}; LP {r['LP']:,.2f}; 4b {r['4b MILP']:,.2f}; changeovers {r['changeovers']}; lowest fill {r['Lowest market fill'] * 100:.2f}%; ending shortfall {r['Ending shortfall vs targets (cases)']:,.1f} cases", "RECORDED", "Not a savings claim: the comparison is provisional.", "results/baseline/comparison.csv")
+            if r["Ending shortfall vs targets (cases)"] <= 1e-6 and r["Lowest market fill"] >= 0.95 - 1e-9:
+                log.add("W5", "Baseline cost can't beat the optimum", r["Case"], "The baseline plan meets every 4b constraint, so 4b's optimum must cost no more.", f"4b {r['4b MILP']:,.2f} <= baseline", f"Baseline {r['Per-case cost']:,.2f}", passfail(r["4b MILP"] <= r["Per-case cost"] + 1e-3), "A cheaper feasible baseline would expose an error in 4b.", "results/baseline/comparison.csv")
+        for r in pd.read_csv(base_dir / "order_size_sensitivity.csv").to_dict("records"):
+            log.add("W5", "Order size sensitivity", f"{r['Order size (days of mean demand)']:g} days", "Base data; markets and DCs both changed.", "Measurement", f"Per-case {r['Per-case cost']:,.2f}; holding {r['Holding']:,.2f}; changeovers {r['Changeovers']}; lowest fill {r['Lowest market fill'] * 100:.2f}%", "RECORDED", "Shows how much the result depends on default W3.", "results/baseline/order_size_sensitivity.csv")
 
     # Excel.
     excel_file = root / "excel" / "verification_results.csv"

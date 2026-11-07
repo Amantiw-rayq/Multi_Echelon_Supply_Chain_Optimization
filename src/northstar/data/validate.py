@@ -344,6 +344,19 @@ def check_recipe_and_sizing(c, t, config=None, profile=BASE):
     products = set(t["products"]["product_id"])
     c.check("Parameter rules", "changeover has both directions at each plant", len(change) == t["nodes"]["node_type"].eq("plant").sum() * len(products) * (len(products) - 1))
     c.check("Parameter rules", "no changeover from a family to itself", (change["from_product_id"] != change["to_product_id"]).all())
+    if config and "cost_in_case_prices" in config["changeover"]:
+        k = config["changeover"]["cost_in_case_prices"]
+        hours = config["changeover"]["hours"]
+        mean_hours = sum(hours.values()) / len(hours)
+        prices = t["market_params"].groupby("product_id")["avg_price_per_case"].agg(["min", "max"])
+        worst = 0.0
+        for r in change.itertuples():
+            ratio = hours[f"{r.from_product_id}->{r.to_product_id}"] / mean_hours
+            low, high = prices.loc[r.to_product_id, "min"] * k * ratio, prices.loc[r.to_product_id, "max"] * k * ratio
+            worst = max(worst, low - r.changeover_cost - 0.02, r.changeover_cost - high - 0.02)
+        c.check("Parameter rules", "changeover cost = case prices of the destination family x direction's hours / mean hours", worst <= 0, f"largest breach {worst:.4f} CU")
+        approved = config["approved_values"].get("changeover_cost_in_case_prices")
+        c.check("Approved values", "changeover cost uses 10 case prices", approved is not None and k == approved, f"configured {k}, approved {approved}")
     betas = market.groupby("node_id")["fill_rate_target"].nunique()
     c.check("Parameter rules", "fill rate is set per market", (betas == 1).all())
     c.check("Parameter rules", "fill rate is a valid fraction", market["fill_rate_target"].between(0, 1).all())

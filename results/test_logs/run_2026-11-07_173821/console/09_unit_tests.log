@@ -1,0 +1,12 @@
+EXIT CODE: 1
+
+Ran 151 tests; 1 failed.
+FAIL test_testlog.TestLog.test_catalog_covers_every_test: Lists differ: ['test_factory_never_holds_more_than_its_storage'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'test_factory_never_holds_more_than_its_storage'
+
+- ['test_factory_never_holds_more_than_its_storage']
++ []
+

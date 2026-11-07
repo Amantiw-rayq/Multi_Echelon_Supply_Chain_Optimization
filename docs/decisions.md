@@ -66,17 +66,17 @@ Task 3 said to use the validated LP, which was taken as sign-off on the Layer 1 
 
 ## Layer 4
 
-Task 5 set the requirements. These defaults fill points that the task and deck leave open. **They're proposals applied so the work could run, and the owner hasn't ruled on them.** Workings and alternatives are in `milp_formulation.md`, section 1.
+Task 5 set the requirements. These defaults fill points that the task and deck leave open. **Proposed so the work could run; the owner approved all seven on 2026-11-07.** Workings and alternatives are in `milp_formulation.md`, section 1.
 
 | ID | Question | Default used | Status |
 |---|---|---|---|
-| D1 | Does a 4a setup take line hours? | No, cost only. Setup time was run as a sensitivity | Awaiting ruling |
-| D2 | Does 4a have carry-over? | No: every production day pays again | Awaiting ruling |
-| D3 | Does 4b also pay `setup_cost`? | No, only changeover cost, as on slide 4 | Awaiting ruling |
-| D4 | Must a line end day 21 in a given state? | No. Requiring a return was run as a sensitivity | Awaiting ruling |
-| D5 | Can a line switch and return in one day? | Yes, paying both ways, as slide 4 allows. No reported plan among the main cases does it | Awaiting ruling |
-| D6 | Can overtime cover changeover time? | Yes, as on slide 4 | Awaiting ruling |
-| D7 | Is there one line per plant? | Yes: the data has one line-hours figure per plant | Awaiting ruling |
+| D1 | Does a 4a setup take line hours? | No, cost only. Setup time was run as a sensitivity | Approved 2026-11-07 |
+| D2 | Does 4a have carry-over? | No: every production day pays again | Approved 2026-11-07 |
+| D3 | Does 4b also pay `setup_cost`? | No, only changeover cost, as on slide 4 | Approved 2026-11-07 |
+| D4 | Must a line end day 21 in a given state? | No. Requiring a return was run as a sensitivity | Approved 2026-11-07 |
+| D5 | Can a line switch and return in one day? | Yes, paying both ways, as slide 4 allows. No reported plan among the main cases does it | Approved 2026-11-07 |
+| D6 | Can overtime cover changeover time? | Yes, as on slide 4 | Approved 2026-11-07 |
+| D7 | Is there one line per plant? | Yes: the data has one line-hours figure per plant | Approved 2026-11-07 |
 
 | Topic | Decision |
 |---|---|
@@ -84,11 +84,29 @@ Task 5 set the requirements. These defaults fill points that the task and deck l
 | Tight M | The task required it. It leaves the optimum unchanged |
 | Solver stopping rule | Gap target 0.001%, node limit 60,000 and fixed threads, so results don't depend on machine speed. No reported plan stopped early |
 
+## R9 changeover cost
+
+| Topic | Decision |
+|---|---|
+| R9 | **10 case prices** of the family switched to, scaled by that direction's hours (option A, chosen 2026-11-07): 312.51 CU for F1 to F2, 418.16 CU for F2 to F1, at both plants. Replaces the rule scaled from theta x unit cost (1,086 and 7,507 CU at P1). Layer 4 was re-run: 4b now makes 32 changeovers at 549,704 CU |
+| R3 (4a setup cost) | Unchanged at theta = 1000. 4a now charges 13-18 times more per setup than 4b per changeover. Whether to move it to case prices too is open |
+
+## Week 5 siloed baseline
+
+| Team | Rule chosen by the owner, 2026-11-07 |
+|---|---|
+| Factories | Make what was ordered, switching products when needed, up to capacity |
+| Markets and DCs | Reorder point, order up to a target |
+| Transport | Fixed daily trucks, paid whether full or not |
+
+Details W1-W8 are provisional defaults awaiting the owner's ruling. They're listed in `baseline.md`, section 2, and in the assumption register.
+
 ## Still open
 
 - Start and submission dates: TBD.
-- Layer 4 defaults D1-D7, above.
-- Whether to replace R9's changeover cost scale with a sourced or owner-chosen value. It decides whether the Layer 4 plan switches at all.
+- Baseline defaults W1-W8 (`baseline.md`, section 2). W3, the order size, matters most.
+- Whether 4a's setup cost (R3) should also move to case prices, to match R9.
+- How Week 9 should value the baseline's surplus stock on day 21.
 - Course requirements to confirm against actual course documents: revised simplex, HiGHS benchmark and interior-point library benchmark. TORA and MATLAB are settled: not required.
 - Whether the instructor needs to be told about A1, A2 and A3.
 - Whether slide 6's "Trigeiro-style" and the slide numbering should be corrected in the deck.

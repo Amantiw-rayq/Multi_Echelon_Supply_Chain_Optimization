@@ -112,7 +112,7 @@ Implied days between setups is `sqrt(2 x setup / (holding x plant mean daily dem
 
 | Case | Holding CU/case-day | Setup CU | Changeover CU | Implied days between setups |
 |---|---|---|---|---|
-| Published ranges (base) | 1.4132-4.7983 | 1,630-6,134 | 1,086-8,178 | 1.6-2.3 |
+| Published ranges (base) | 1.4132-4.7983 | 1,630-6,134 | 313-418 | 1.6-2.3 |
 | Realistic costs (sensitivity) | 0.0215-0.0321 | 314-469 | 313-418 | 5.2-8.5 |
 
 ## Can plants specialize and avoid changeovers?

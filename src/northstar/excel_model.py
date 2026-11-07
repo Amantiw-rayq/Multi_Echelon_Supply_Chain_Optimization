@@ -727,6 +727,21 @@ def build_milp_sheet(wb, root):
     ws.freeze_panes = "A4"
 
 
+def build_baseline_sheet(wb, root):
+    """Week 5 siloed baseline, as typed values from run_baseline.py."""
+    folder = Path(root) / "results" / "baseline"
+    ws = wb.create_sheet("Baseline")
+    title(ws, "Siloed baseline (Week 5, provisional)", "Typed values from run_baseline.py. Rules and reading are in docs/baseline.md. No savings claims before Week 9.")
+    row = 4
+    for heading, frame in (("Comparison", pd.read_csv(folder / "comparison.csv")), ("Cost by part", pd.read_csv(folder / "cost_parts.csv")),
+                           ("Order size sensitivity", pd.read_csv(folder / "order_size_sensitivity.csv")), ("Hand-checked trace", pd.read_csv(folder / "hand_trace.csv")),
+                           ("Truck schedule, base data", pd.read_csv(folder / "base" / "truck_schedule.csv"))):
+        text(ws.cell(row, 1), heading, bold=True, fill=SUB_FILL)
+        row = _typed_table(ws, row + 1, frame, fmt="#,##0.00") + 1
+    widths(ws, {"A": 30, "B": 18, **{L(i): 14 for i in range(3, 36)}})
+    ws.freeze_panes = "A4"
+
+
 def build_test_log_sheet(wb, root):
     """Copies the most recent completed test log. The workbook's own tests run after this, so they appear in the next log."""
     latest = Path(root) / "results" / "test_logs" / "latest"
@@ -889,6 +904,7 @@ def build_guide(wb, inst, variable_count, overall):
         ("Envelope", "Layer 2: optimal cost as line hours change, and its slope"),
         ("Simplex", "Layer 3: revised simplex benchmark against HiGHS and MATLAB, and an iteration log"),
         ("MILP", "Layer 4: LP, setups and changeovers compared, with schedules. Results only: Excel's Solver can't handle this model"),
+        ("Baseline", "Week 5: siloed-rules baseline against the LP and 4b. Provisional until Week 9"),
         ("Test_Log", "Every test from the last completed run_all_tests.py: conditions, values and interpretation"),
         ("Hand_Example", "Small version you can solve with Excel's Solver"),
         ("Data_...", "The 13 project CSV tables, unchanged"),
@@ -936,6 +952,7 @@ def build_workbook(root, inst, sol, register, comparison, path):
     duality_status = build_duality_sheets(wb, root, inst)
     build_simplex_sheet(wb, root)
     build_milp_sheet(wb, root)
+    build_baseline_sheet(wb, root)
     build_test_log_sheet(wb, root)
     build_hand_example(wb)
     add_data_sheets(wb, tables)

@@ -73,6 +73,7 @@
     "initial_setup": {"P1": "F1", "P2": "F2"}
   },
   "changeover": {
+    "cost_in_case_prices": 10,
     "hours": {"F1->F2": 1.5, "F2->F1": 3.0},
     "plant_time_factor": {"P1": 1.0, "P2": 1.1}
   },
@@ -108,6 +109,7 @@
     "shortage_penalty_price_multiple": 1.0
   },
   "approved_values": {
+    "changeover_cost_in_case_prices": 10,
     "m5_units_per_case": 12,
     "theta_base": 1000,
     "fleet_size_trucks": 18,
@@ -136,8 +138,13 @@
     "mip_gap": 1e-05,
     "allowed_stopped_gap": 0.001,
     "timing_repeats": 3,
-    "changeover_cost_multipliers": [0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1, 1.5],
+    "changeover_cost_multipliers": [0, 0.5, 1, 2, 4, 8, 12, 18],
     "results_dir": "results/milp"
+  },
+  "baseline": {
+    "settings": {"order_days_market": 2.0, "order_days_dc": 2.0, "review_days": 1, "use_overtime": true, "truck_capacity": 1000.0},
+    "order_days_sensitivity": [1, 2, 3, 5],
+    "results_dir": "results/baseline"
   },
   "sensitivity_presets": {
     "realistic_costs": {

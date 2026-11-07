@@ -1,3 +1,3 @@
 Model,MILP objective,With decisions fixed,Difference,Match
 4a MILP: setups,707380.0677995426,707380.0677995426,0.0,Yes
-4b MILP: changeovers,588336.1691200664,588336.1691200664,0.0,Yes
+4b MILP: changeovers,549704.2233231053,549704.2233231053,0.0,Yes

@@ -17,7 +17,7 @@ FINDINGS = """## Findings to carry into the report
 
 **1. The 1.25 growth ratio is imposed, not an M5 finding (D10).** Real fits are 1.087 and 1.091. Before SNAP was added they were 0.96 and 1.08.
 
-**2. Limiting plant cost gaps doesn't guarantee changeovers (R1).** In the base plan both plants make both families on most days, but Layer 4b's published-cost plan makes no changeovers at all, and instead dedicates each plant to one family, at 10.0% above the LP.
+**2. Limiting plant cost gaps doesn't guarantee changeovers (R1).** In the base plan both plants make both families on most days, and Layer 4b confirms it once changeovers cost 10 case prices (R9): 32 changeovers, 2.8% above the LP. Under the earlier, dearer R9 rule, the plan dedicated each plant to one family instead.
 
 **3. The forecast still runs low on the holdout (D7).** Food is 5.3% low and Household 2.5% low. The cause isn't established, and the forecast wasn't tuned further, because that would invalidate the out-of-sample test.
 

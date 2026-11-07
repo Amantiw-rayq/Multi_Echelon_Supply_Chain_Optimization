@@ -301,7 +301,8 @@ class FullInstance(unittest.TestCase):
     def test_changeover_data_is_sequence_dependent(self):
         self.assertEqual(self.setup.changeover_hours["P1", "F1", "F2"], 1.5)
         self.assertEqual(self.setup.changeover_hours["P1", "F2", "F1"], 3.0)
-        self.assertEqual(self.setup.changeover_cost["P1", "F2", "F1"], 7506.53)
+        self.assertEqual(self.setup.changeover_cost["P1", "F2", "F1"], 418.16)
+        self.assertEqual(self.setup.changeover_cost["P2", "F1", "F2"], 312.51)
 
     def test_every_lp_constraint_is_preserved(self):
         lp = lp_model.build_model(self.inst)

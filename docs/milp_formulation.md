@@ -9,17 +9,19 @@
 - **Tests:** `tests/test_milp.py`
 - **Deck source:** slide 4 in `deck_formulation.md`
 
-**Main result:** under the published costs, the optimal plan has **no changeovers at all**, yet it costs **10.0% more** than the LP. Each plant stays on one family all horizon, and the network pays for that in transport. Changeovers appear only when they're much cheaper. This depends on assumptions R8–R10, which have no outside evidence (section 12).
+**Main result:** with changeovers at 10 case prices (your R9 decision of 2026-11-07), switching is worth doing. The 4b plan makes **32 changeovers**, alternating products almost daily at both plants, and costs only **2.8% more** than the LP. With these costs, the LP's production pattern is close to right.
 
 | Base case, C = 1.75 | Total cost (CU) | Above LP | Setups or changeovers |
 |---|---:|---:|---:|
 | Continuous LP | 534,722 | | None charged |
 | 4a: setup indicators | 707,380 | +32.3% | 27 setups |
-| 4b: sequence-dependent changeovers | 588,336 | +10.0% | 0 changeovers |
+| 4b: sequence-dependent changeovers | 549,704 | +2.8% | 32 changeovers |
+
+**Earlier version.** Under the previous R9 rule (1,086 and 7,507 CU at P1), 4b made no changeovers and cost 588,336 CU (+10.0%), with each plant dedicated to one family. That result is kept here as a sensitivity: it returns once changeovers cost 12 times the new values (section 11).
 
 ## 1. Decisions for you to review
 
-The task and deck settle most of this model. These are the points they leave open. Each is a default I chose so the work could run; **all are yours to overrule**, and each is a one-line change.
+The task and deck settle most of this model. These are the points they leave open. Each was a default chosen so the work could run, and **the owner approved all seven on 2026-11-07**.
 
 | # | Question | Default used | Why | Alternative |
 |---|---|---|---|---|
@@ -31,7 +33,7 @@ The task and deck settle most of this model. These are the points they leave ope
 | D6 | Can overtime cover changeover time? | Yes | Slide 4's line-hours row allows it | Limit changeovers to regular hours |
 | D7 | Is there one line per plant? | Yes | `production_params` has one line-hours figure per plant, and slide 4 has no line index | Would need new data |
 
-R8, R9 and R10 (changeover times, costs and starting setups) are **Provisional** assumptions with no outside evidence, rated level E or D in `assumptions.md`. The results below depend on them.
+R9 (changeover cost) is now your decision: 10 case prices of the family switched to, scaled by that direction's hours. R8 (changeover times) and R10 (starting setups) are still **Provisional**, with no outside evidence.
 
 ## 2. Two formulations, side by side
 
@@ -69,8 +71,10 @@ Everything from the LP (`lp_formulation.md`, sections 1–3) still applies. New 
 
 | Plant | `S` F1 | `S` F2 | F1 → F2 hours | F1 → F2 cost | F2 → F1 hours | F2 → F1 cost | Starts on |
 |---|---:|---:|---:|---:|---:|---:|---|
-| P1 | 5,629.90 | 1,629.70 | 1.50 | 1,086.47 | 3.00 | 7,506.53 | F1 |
-| P2 | 6,133.80 | 1,728.80 | 1.65 | 1,152.53 | 3.30 | 8,178.40 | F2 |
+| P1 | 5,629.90 | 1,629.70 | 1.50 | 312.51 | 3.00 | 418.16 | F1 |
+| P2 | 6,133.80 | 1,728.80 | 1.65 | 312.51 | 3.30 | 418.16 | F2 |
+
+Changeover cost = 10 × the demand-weighted M5 case price of the family switched to (Household 46.87, Food 31.34) × that direction's hours ÷ the mean hours of 2.25. Both plants use the same base hours, so their costs match. **The 4a setup cost (R3: 1000 × unit cost) wasn't changed, so 4a now charges far more per setup than 4b charges per changeover.**
 
 **Variables added.** All binary.
 
@@ -195,7 +199,7 @@ Every test below is in `results/test_logs/`, with its conditions, expected and o
 | 10 hand examples | The model gets known answers right | 10 of 10 |
 | One-day logic table | The state rows allow what a real line can do, and nothing else | 32 of 32 |
 | Enumeration on small instances: one LP per possible schedule, with no binaries | HiGHS finds the true best schedule | 13 of 13 instances, up to 1,024 schedules each |
-| Separate plan checker: walks each line from its initial setup, and recalculates hours and cost | Plans are physically possible and correctly costed | All checks pass on every plan, 1,269 in all |
+| Separate plan checker: walks each line from its initial setup, and recalculates hours and cost | Plans are physically possible and correctly costed | All checks pass on every plan, 1,233 in all |
 | Block switched off: zero setup cost, or zero changeover cost and time | The MILP gives back the validated LP | Both give 534,722.17 exactly |
 | Decisions fixed, then re-solved | The continuous part of each plan is optimal | Same objective |
 | Three kinds of M | Tightening removes no optimal plan | Same objective for all |
@@ -214,17 +218,17 @@ Base case, same solver settings. Root gap is the distance from the relaxation wi
 
 | Model | M | Root relaxation | Root gap | Nodes | Seconds |
 |---|---|---:|---:|---:|---:|
-| 4a | Tight: capacity and need | 621,095 | 12.2% | 1,389 | 37.6 |
-| 4a | Capacity only | 615,815 | 12.9% | 3,199 | 49.9 |
-| 4a | Arbitrary constant 100,000 | 537,475 | 24.0% | 1,923 | 45.8 |
-| 4b | Tight: capacity and need | 541,838 | 7.9% | 618 | 9.3 |
-| 4b | Capacity only | 539,565 | 8.3% | 762 | 11.2 |
-| 4b | Arbitrary constant 100,000 | 534,907 | 9.1% | 596 | 9.0 |
+| 4a | Tight: capacity and need | 621,095 | 12.2% | 1,389 | 34.9 |
+| 4a | Capacity only | 615,815 | 12.9% | 3,199 | 47.4 |
+| 4a | Arbitrary constant 100,000 | 537,475 | 24.0% | 1,923 | 40.8 |
+| 4b | Tight: capacity and need | 535,910 | 2.5% | 33 | 3.9 |
+| 4b | Capacity only | 535,060 | 2.7% | 35 | 3.2 |
+| 4b | Arbitrary constant 100,000 | 534,733 | 2.7% | 49 | 2.8 |
 
 **Reading:**
 - All six reach the same optimum, so tightening removes no optimal plan.
-- Tight M halves 4a's root gap against the arbitrary constant. Before branching it proves 621,095, where the arbitrary constant proves barely more than the LP's 534,722.
-- **Solve time barely changes, and I wouldn't claim a speed gain.** HiGHS's presolve tightens big-M coefficients by itself, so it recovers most of the difference. On these runs 4a takes 18–25% less time, and 4b shows no clear change.
+- Tight M halves 4a's root gap against the arbitrary constant.
+- **Solve time barely changes, and I wouldn't claim a speed gain.** HiGHS's presolve tightens big-M coefficients by itself. For 4b with cheap changeovers, every version solves in a few seconds.
 - The need limit binds on 13 of the 84 values of `M`, late in the horizon. Capacity binds on the other 71.
 
 Tight M is still the right choice. It costs nothing, doesn't rely on a particular solver's presolve, and gives a stronger starting bound.
@@ -239,40 +243,44 @@ Tight M is still the right choice. It costs nothing, doesn't rely on a particula
 
 | Cost (CU) | LP | 4a | 4b |
 |---|---:|---:|---:|
-| Production | 275,236 | 265,636 | 263,331 |
-| Transport | 226,045 | 282,746 | 289,291 |
-| Holding | 33,442 | 44,923 | 33,645 |
-| Setups or changeovers | 0 | 113,806 | 0 |
-| Overtime | 0 | 269 | 2,069 |
+| Production | 275,236 | 265,636 | 275,211 |
+| Transport | 226,045 | 282,746 | 225,988 |
+| Holding | 33,442 | 44,923 | 36,814 |
+| Setups or changeovers | 0 | 113,806 | 11,691 |
+| Overtime | 0 | 269 | 0 |
 | Shortage | 0 | 0 | 0 |
-| **Total** | **534,722** | **707,380** | **588,336** |
+| **Total** | **534,722** | **707,380** | **549,704** |
 
 Every market reaches a 100% fill rate in all three.
 
 ![Cost by part](../results/milp/figures/cost_by_part.png)
 
-### Production, setups, capacity and inventory, base case
+### Production, changeovers, capacity and inventory, base case
 
 | Measure | LP | 4a | 4b |
 |---|---:|---:|---:|
-| P1 makes F1 (cases) | 17,459 | 37,452 | 42,351 |
-| P1 makes F2 | 6,440 | 1,656 | 0 |
-| P2 makes F1 | 24,891 | 4,899 | 0 |
-| P2 makes F2 | 7,963 | 12,747 | 14,403 |
+| P1 makes F1 (cases) | 17,459 | 37,452 | 17,428 |
+| P1 makes F2 | 6,440 | 1,656 | 6,847 |
+| P2 makes F1 | 24,891 | 4,899 | 24,923 |
+| P2 makes F2 | 7,963 | 12,747 | 7,556 |
 | Paid setups | | 27 | |
-| Changeovers | | | 0 |
-| Plant-family-days with production | 69 | 27 | 37 |
-| Plant-days making both families | 34 | 1 | 0 |
-| Line use, both plants | 52.1% | 50.9% | 50.7% |
-| Line use, P1 | 43.7% | 67.7% | 72.6% |
-| Line use, P2 | 59.7% | 35.7% | 30.8% |
-| Plant-days at or above regular hours | 3 | 7 | 6 |
-| Overtime hours | 0 | 0.60 | 4.60 |
-| Average network stock (cases) | 671 | 1,011 | 671 |
+| Changeovers | | | 32 |
+| Plant-family-days with production | 69 | 27 | 67 |
+| Plant-days making both families | 34 | 1 | 32 |
+| Hours lost to changeovers | 0 | 0 | 75.6 |
+| Line use, both plants | 52.1% | 50.9% | 63.3% |
+| Line use, P1 / P2 | 43.7% / 59.7% | 67.7% / 35.7% | 55.8% / 70.1% |
+| Plant-days at or above regular hours | 3 | 7 | 7 |
+| Overtime hours | 0 | 0.60 | 0 |
+| Average network stock (cases) | 671 | 1,011 | 770 |
 
 **Total production is the same in all three,** 42,351 F1 and 14,403 F2. With no lost sales and the same ending targets, the models change where and when goods are made, not how many.
 
+**The 4b schedule.** P1 switches every day from day 4 to day 20 except day 16 (16 changeovers). P2 switches on day 3 and every day from 5 to 18, then on day 20 (16 changeovers). No line ever switches and returns on the same day. The full day-by-day schedule is in `results/milp/base/changeovers/line_schedule.csv`.
+
 ![Production schedule, base](../results/milp/figures/schedule_base.png)
+
+![Line state](../results/milp/figures/line_state.png)
 
 ![Production by plant and family](../results/milp/figures/production_by_plant_family.png)
 
@@ -283,123 +291,110 @@ Every market reaches a 100% fill rate in all three.
 | Model | Binaries | Continuous | Constraints | Median seconds (3 repeats) | Gap at finish | Nodes |
 |---|---:|---:|---:|---:|---:|---:|
 | LP | 0 | 1,260 | 1,027 | 0.12 | | |
-| 4a | 84 | 1,260 | 1,111 | 37.1 | 0.0010% | 1,389 |
-| 4b | 172 | 1,260 | 1,243 | 9.2 | 0.0008% | 618 |
+| 4a | 84 | 1,260 | 1,111 | 34.5 | 0.0010% | 1,389 |
+| 4b | 172 | 1,260 | 1,243 | 4.0 | 0% | 33 |
 
-Times are for this machine, and vary between runs. **4a is harder than 4b despite having half the binaries.** Hardest of all were the mixed cases: 4a on the realistic preset (321 s) and 4b at half the changeover cost (330 s). The proved-optimal runs in this section are repeatable, but the run time isn't a promise for later layers.
+Times are for this machine, and vary between runs. **4a is now much harder than 4b,** because 4b's relaxation is very close to its optimum (root gap 2.5%). The hardest case was 4a on the realistic preset (311 s), followed by 4b at 4 times the changeover cost (173 s).
 
 ### Other capacity levels and the realistic-cost preset
 
 | Case | Model | Total cost | Above LP | Setups | Changeovers | Overtime hours | Average stock | Seconds |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | C = 1.5 | LP | 537,737 | | | | 0.13 | 745 | 0.11 |
-| | 4a | 714,496 | +32.9% | 27 | | 14.38 | 973 | 43.7 |
-| | 4b | 594,825 | +10.6% | | **0** | 14.44 | 693 | 15.2 |
-| C = 2.0 | LP | 534,089 | | | | 0 | 680 | 0.13 |
-| | 4a | 705,737 | +32.1% | 27 | | 0 | 1,089 | 117.3 |
-| | 4b | 586,300 | +9.8% | | **0** | 0.09 | 673 | 7.1 |
-| Realistic costs | LP | 488,711 | | | | 0 | 1,030 | 0.12 |
-| | 4a | 498,796 | +2.1% | 24 | | 0 | 3,626 | 321.3 |
-| | 4b | 492,773 | +0.8% | | **6** | 0 | 4,249 | 29.4 |
+| | 4a | 714,496 | +32.9% | 27 | | 14.38 | 973 | 41.8 |
+| | 4b | 555,915 | +3.4% | | 30 | 1.97 | 796 | 6.8 |
+| C = 2.0 | LP | 534,089 | | | | 0 | 680 | 0.11 |
+| | 4a | 705,737 | +32.1% | 27 | | 0 | 1,089 | 108.6 |
+| | 4b | 547,551 | +2.5% | | 34 | 0 | 692 | 1.3 |
+| Realistic costs | LP | 488,711 | | | | 0 | 1,030 | 0.11 |
+| | 4a | 498,796 | +2.1% | 24 | | 0 | 3,626 | 311.0 |
+| | 4b | 492,773 | +0.8% | | 6 | 0 | 4,249 | 27.9 |
 
-**Changeovers in the realistic-preset plan**
-
-| Plant | Day | Direction | Cost (CU) | F1 made that day | F2 made that day |
-|---|---:|---|---:|---:|---:|
-| P2 | 3 | F2 → F1 | 418.16 | 765 | 1,174 |
-| P1 | 4 | F1 → F2 | 312.51 | 2,122 | 307 |
-| P1 | 9 | F2 → F1 | 418.16 | 822 | 1,128 |
-| P2 | 11 | F1 → F2 | 312.51 | 1,799 | 565 |
-| P2 | 14 | F2 → F1 | 418.16 | 1,175 | 846 |
-| P1 | 17 | F1 → F2 | 312.51 | 2,078 | 342 |
-
-These use 14.25 line hours in all. Line use rises from 52.1% to 54.3%, and no round trips occur in any plan in this table.
-
-![Line state](../results/milp/figures/line_state.png)
+**The realistic preset now has the same changeover costs as the base case,** because both use 10 case prices. The only differences are cheaper holding (25% a year of price) and 4a's setup cost.
 
 ![Production schedule, realistic costs](../results/milp/figures/schedule_realistic.png)
 
-### How cheap must a changeover be?
+### How expensive must a changeover be before plants stop switching?
 
-4b, base data. Changeover cost is scaled, and changeover time stays as published.
+4b, base data. Changeover cost is scaled, and changeover time stays as in R8.
 
-| Multiple of published cost | P1 F1→F2 / F2→F1 (CU) | Changeovers | Total cost |
+| Multiple of the base cost | P1 F1→F2 / F2→F1 (CU) | Changeovers | Total cost |
 |---:|---:|---:|---:|
 | 0 | 0 / 0 | 43 | 536,928 |
-| 0.05 | 54 / 375 | 35 | 545,028 |
-| 0.1 | 109 / 751 | 33 | 552,337 |
-| 0.2 | 217 / 1,501 | 21 | 564,030 |
-| 0.3 | 326 / 2,252 | 19 | 572,864 |
-| 0.5 | 543 / 3,753 | 10 | 585,482 |
-| 0.75 | 815 / 5,630 | 0 | 588,336 |
-| 1 (published) | 1,086 / 7,507 | 0 | 588,336 |
-| 1.5 | 1,630 / 11,260 | 0 | 588,336 |
+| 0.5 | 156 / 209 | 36 | 543,600 |
+| 1 (your choice) | 313 / 418 | 32 | 549,704 |
+| 2 | 625 / 836 | 25 | 560,550 |
+| 4 | 1,250 / 1,673 | 15 | 574,998 |
+| 8 | 2,500 / 3,345 | 1 | 586,868 |
+| 12 | 3,750 / 5,018 | 0 | 588,336 |
+| 18 | 5,625 / 7,527 | 0 | 588,336 |
 
 ![Changeover cost sweep](../results/milp/figures/changeover_cost_sweep.png)
 
 ### Starting setups, final state and setup time
 
-| Data | Case | Changeovers | Total cost | P1 makes F1 / F2 | P2 makes F1 / F2 |
-|---|---|---:|---:|---:|---:|
-| Base | As assumed: P1 on F1, P2 on F2 | 0 | 588,336 | 42,351 / 0 | 0 / 14,403 |
-| Base | Swapped: P1 on F2, P2 on F1 | 2 | 590,461 | 35,679 / 2,202 | 6,672 / 12,201 |
-| Base | Both on F1 | 1 | 588,299 | 41,582 / 0 | 769 / 14,403 |
-| Base | Both on F2 | 1 | 595,843 | 42,351 / 0 | 0 / 14,403 |
-| Base | As assumed, must end where it started | 0 | 588,336 | 42,351 / 0 | 0 / 14,403 |
-| Realistic | As assumed | 6 | 492,773 | 16,904 / 6,367 | 25,447 / 8,037 |
-| Realistic | Swapped | 7 | 492,800 | Same | Same |
-| Realistic | Both on F1 | 7 | 492,827 | Same | Same |
-| Realistic | Both on F2 | 6 | 492,746 | Same | Same |
-| Realistic | As assumed, must end where it started | 6 | 492,980 | Same | Same |
+| Data | Case | Changeovers | Total cost |
+|---|---|---:|---:|
+| Base | As assumed: P1 on F1, P2 on F2 | 32 | 549,704 |
+| Base | Swapped: P1 on F2, P2 on F1 | 32 | 549,355 |
+| Base | Both on F1 | 33 | 549,465 |
+| Base | Both on F2 | 33 | 549,676 |
+| Base | As assumed, must end where it started | 32 | 549,704 |
+| Realistic | As assumed | 6 | 492,773 |
+| Realistic | Swapped | 7 | 492,800 |
+| Realistic | Both on F1 | 7 | 492,827 |
+| Realistic | Both on F2 | 6 | 492,746 |
+| Realistic | As assumed, must end where it started | 6 | 492,980 |
 
-**Setup time in 4a (D1).** Charging each setup the mean changeover time into that family raises 4a from 707,380 to 718,496 CU (+1.6%), with 28 setups rather than 27, and 19.4 overtime hours rather than 0.6.
+**Setup time in 4a (D1).** Charging each setup the mean changeover time into that family raises 4a from 707,380 to 718,496 CU (+1.6%), with 28 setups rather than 27.
+
+### The LP's plan, once changeovers are charged
+
+| | LP plan when charged | Setups or changeovers | This model's own plan | Saving |
+|---|---:|---:|---:|---:|
+| 4a | 797,933 | 69 setups | 707,380 | 90,553 (11.3%) |
+| 4b | 552,740 | 35 changeovers, 11.74 overtime hours | 549,704 | 3,036 (0.55%) |
+
+Here the LP's production is kept, and shipments may still re-optimize.
 
 ## 12. What the results show
 
 These are my reading of the numbers, for you to judge.
 
-**1. With published costs, the best plan never switches.** At every C tested, P1 makes only F1 and P2 only F2. This triggers your ruling on few changeovers: C = 1.75 shows none, so C = 1.5 was added. **It shows none as well.** Capacity doesn't drive changeovers here. Tightening C only adds overtime, because even at C = 1.5 a dedicated plant fits, with P1 at 84.7% of regular hours.
+**1. At 10 case prices, switching pays.** The plan makes 32 changeovers in 21 days, alternating products almost daily, and costs only 2.8% more than the LP. Each plant makes almost exactly what the LP had it make (P1 17,428 F1 against the LP's 17,459, for example). So with changeovers this cheap, the LP's plan was nearly right, and the main cost is the changeovers themselves.
 
-**2. No changeovers doesn't mean no cost.** 4b costs 53,614 CU more than the LP without paying for a single changeover:
+**2. Where the extra 14,982 CU goes.**
 
 | Change from LP to 4b | CU |
 |---|---:|
-| Transport | +63,246 |
-| Overtime | +2,069 |
-| Holding | +203 |
-| Production | −11,905 |
-| Changeovers paid | 0 |
-| **Total** | **+53,614** |
+| Changeovers paid | +11,691 |
+| Holding | +3,372 |
+| Production | −25 |
+| Transport | −57 |
+| **Total** | **+14,982** |
 
-Dedicated plants must ship farther. P1 to Kansas City rises from 1,147 to 22,933 cases, and P2 to Kansas City falls from 33,910 to 15,334. So the changeover cost shows up as a transport bill. Reporting only the changeover line would suggest they don't matter.
+Holding rises because batches grow a little: average stock goes from 671 to 770 cases. Routes barely change.
 
-**3. Why P1 gets F1.** P1 is cheaper for both families, but much more so for F1 (5.63 against 6.13 CU a case) than F2 (1.63 against 1.73). This is why production cost falls: the allocation follows comparative advantage. The starting setups point the same way, but they don't decide it: when they're swapped, the lines still pay 8,659 CU to move most of the way back to this pattern.
+**3. Changeovers now use real capacity.** They take 75.6 line hours, raising line use from 52.1% to 63.3%. At C = 1.5, capacity starts to bind: the plan drops to 30 changeovers and buys 2 hours of overtime. Even so, capacity has only a small effect on the cost.
 
-**4. The starting state changes cost by about 1%,** with a range of 588,299–595,843 CU in the base data. Requiring each line to end where it started changes nothing in the base data. On the realistic preset it adds 207 CU, all of it holding, with the same 6 changeovers at different times. So R10 and D4 barely move the plant pattern, though R10 can move cost by several thousand CU.
+**4. Holding cost decides how often to switch.** The base case and the realistic preset have identical changeover costs, but the base plan switches 32 times and the realistic plan 6. When holding is expensive (base), it's cheaper to switch daily than to store a batch. When holding is cheap (realistic), the plan builds stock (4,249 cases on average) and switches rarely. This is the classic lot-sizing trade-off: setup cost against holding cost.
 
-**5. The changeover cost scale decides everything.** The switch to dedication happens somewhere between 0.5 and 0.75 times the published cost (the sweep doesn't find the exact point). By then, one round trip at P1 costs 4,296–6,445 CU. R9 makes these costs lopsided, and it has no outside evidence. On the realistic preset, a round trip costs about 730 CU and the plan uses 6 changeovers. **The honest finding is that the plant pattern depends on an assumed cost scale**, not that NorthStar should dedicate its plants.
+**5. The earlier "dedicated plants" result needs changeovers about 12 times dearer.** Between 8 and 12 times the base cost, the plan stops switching, and each plant makes one family again (588,336 CU, the old result exactly). So the earlier finding still holds, but only under the old, unsourced cost scale.
 
-**6. Changeover time alone hardly matters.** With zero changeover cost but full time, the plan makes 43 changeovers and costs only 2,206 CU above the LP. There's enough spare capacity to absorb them. This could change once outages remove capacity in Layer 6.
+**6. The starting state hardly matters now:** 549,355–549,704 CU (0.06%) across the four starting setups, because a switch is cheap. Requiring each line to end where it started changes nothing in the base case.
 
-**7. 4a and 4b tell different stories, because they charge differently.** 4a pays again every production day, so it costs 113,806 CU in setups, and batches production into 27 family-days, with stock up 51% on the LP. 4b pays nothing to keep running, so it runs daily and holds no more stock than the LP. **4a's +32.3% is mostly a result of having no carry-over, not of real setups being that dear.** Use 4b as the production model, and 4a as the simple contrast the task asked for.
+**7. Planning with the LP and fixing it afterwards is nearly as good here.** The LP's production plan, charged for its 35 changeovers, costs only 0.55% more than 4b's own plan. Under the old R9 that gap was 15.2%. So how much integrated lot-sizing is worth depends on the changeover cost.
 
-**8. On the realistic preset, 4b behaves like a campaign plan.** Plants make the same totals as the LP, and transport is the same, but average stock rises fourfold, from 1,030 to 4,249 cases, to save on changeovers. Holding is so cheap there (526 CU in the LP) that this costs little. Total cost rises only 0.8%.
+**8. 4a and 4b now use very different cost scales.** 4a still charges R3's setup cost (5,630 CU for Food at P1), while a 4b changeover costs 313–418 CU. So 4a's +32.3% now mostly reflects R3 being 13–18 times dearer than R9, as well as its lack of carry-over. **Whether 4a's setup cost should also move to 10 case prices is your call.** Until then, read 4a only as the simple formulation the task asked for.
 
-**9. Planning without the block is expensive.** If the LP's production plan is kept and the true setup rules are then applied:
-
-| | LP plan when charged | Setups or changeovers | This model's own plan | Saving |
-|---|---:|---:|---:|---:|
-| 4a | 797,933 | 69 setups | 707,380 | 90,553 (11.3%) |
-| 4b | 693,815 | 35 changeovers, 11.74 overtime hours | 588,336 | 105,479 (15.2%) |
-
-In this comparison, shipments may still re-optimize, so the saving is if anything understated. It compares plans within the model, under its assumed costs, and isn't a prediction of real savings.
+**9. The model got easier to solve.** Cheap changeovers bring the relaxation within 2.5% of the optimum, and 4b solves in about 4 seconds.
 
 ## 13. Limits of this model
 
-- **Provisional data decides the main result.** R8, R9 and R10 have no outside evidence. Section 12 shows how much they matter.
-- **Transport is still cost per case, assuming full trucks.** The base result works by moving goods to longer lanes, so it's sensitive to this. Layer 5's whole truck trips could change it.
+- **R8 and R10 are still provisional,** with no outside evidence. R9 is your decision, but the multiple of 10 has no outside source either.
+- **Transport is still cost per case, assuming full trucks.** Layer 5's whole truck trips could change routes.
 - **No workers yet.** Regular labor cost and shifts arrive in Layer 5, so idle line hours are free here.
-- **Demand is known.** Dedication may look worse once outages and scenarios arrive: a dedicated plant can't simply cover the other family without a changeover. That's a question for Layer 6, not something shown here.
+- **Demand is known.** Daily switching may look different once outages and scenarios arrive, in Layer 6.
 - **Horizon effects.** Stock runs down at the start and rebuilds at the end, as in the LP. Nothing made on day 21 is useful, and a free final state slightly favours the plan (D4).
 - **Within-day timing isn't modelled** (section 5).
 - **Two families only** (ruling A5).

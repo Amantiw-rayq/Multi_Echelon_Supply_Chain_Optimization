@@ -44,6 +44,7 @@ STEPS = [
     ("06_simplex", "Revised simplex benchmark, including MATLAB and the complete LP", [PY, "run_simplex.py"], "T4"),
     ("06b_fill_rate_diagnostic", "Fill-rate diagnostic", [PY, "experiments/fill_rate_diagnostic.py"], "FR"),
     ("06c_milp", "Layer 4 lot-sizing MILP", [PY, "run_milp.py"], "T5"),
+    ("06d_baseline", "Week 5 siloed baseline", [PY, "run_baseline.py"], "W5"),
     ("07_excel_build", "Build the assumptions document and workbook", [PY, "run_excel.py"], "EX"),
     ("08_excel_verify", "Test the workbook in real Excel", ["powershell", "-ExecutionPolicy", "Bypass", "-File", "tools/verify_excel.ps1"], "EX"),
 ]

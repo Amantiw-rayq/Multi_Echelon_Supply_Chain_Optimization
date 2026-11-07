@@ -9,10 +9,10 @@ Every assumption in the project, why it was chosen, and how it was validated. Ge
 | A | Checked against real M5 data | 11 |
 | B | Read in a published source | 5 |
 | C | Compared with an outside benchmark, often secondary coverage | 5 |
-| D | Internal consistency checks only: shows the value is applied correctly, not that it is realistic | 38 |
-| E | Judgement, not validated. No evidence supports the value | 20 |
+| D | Internal consistency checks only: shows the value is applied correctly, not that it is realistic | 44 |
+| E | Judgement, not validated. No evidence supports the value | 22 |
 
-**Total: 79 assumptions.** Values can be changed in `config/data_config.json`, then re-run the pipeline.
+**Total: 87 assumptions.** Values can be changed in `config/data_config.json`, then re-run the pipeline.
 
 ## Fixed by the project brief
 
@@ -54,7 +54,7 @@ Every assumption in the project, why it was chosen, and how it was validated. Ge
 | R6 | Line speed factors: plants 1.0 and 1.1; families 1.0 and 1.25 | Assumed; **Provisional** | Gives plants and families real differences. | Automated check confirms rates and hours agree. No outside evidence. | E | Not tested. |
 | R7 | Plants average 16 line hours at C = 1.75 | Assumed; **Provisional** | Equals two 8-hour shifts in the base case. | Automated check confirms line hours fit within available shifts in every case. | D | Sets the scale of a_pf. |
 | R8 | Changeover time: F1 to F2 1.5 h, F2 to F1 3.0 h; P2 takes 10% longer | Assumed; **Provisional** | Reasoning: moving to food needs more cleaning. | Automated check confirms both directions exist. No outside evidence. Used by Layer 4b. | E | Little effect alone: with zero cost but full time, 43 changeovers add only 2,206 CU above the LP. |
-| R9 | Changeover cost = destination setup cost x direction's hours / mean hours | Assumed; **Provisional** | Links Layer 4b's cost scale to Layer 4a's. | No outside evidence. Produces lopsided costs: at P1, 1,086 CU one way and 7,507 CU the other. Used by Layer 4b. | E | Decides the main Layer 4 result: no changeovers at the published scale or at 0.75 times it, 10 at 0.5 times, 43 at zero. See docs/milp_formulation.md. |
+| R9 | Changeover cost = 10 case prices of the family switched to x that direction's hours / mean hours: 312.51 CU for F1 to F2 and 418.16 CU for F2 to F1, at both plants | Owner decision; **Approved** | You chose 10 case prices on 2026-11-07, keeping the direction difference (option A). It replaced a rule scaled from theta x unit cost, which gave 1,086 and 7,507 CU at P1 and had no outside evidence. | Automated check confirms the formula from real M5 prices. No outside evidence for the multiple of 10. Used by Layer 4b. | E | Decides whether the Layer 4 plan switches. Results in docs/milp_formulation.md. |
 | R10 | Starting setups: P1 on F1, P2 on F2 | Assumed; **Provisional** | A starting state is needed. | Automated check confirms exactly one per plant. Used by Layer 4b. | D | Moves base cost by up to 1.3% (588,299-595,843 CU). The plants return to about the same pattern when it's swapped. |
 
 ## Workforce
@@ -148,11 +148,24 @@ Every assumption in the project, why it was chosen, and how it was validated. Ge
 | P2 | Realistic setup = 10 case prices | Assumed; **Approved** | Proportional to price, as you asked. | No outside evidence. Gives 5.2-8.5 days between setups. Layer 4b's plan switches every 3 to 8 days on each line. | E | Under this preset 4b makes 6 changeovers and costs 0.8% more than the LP. |
 | P3 | Empirical error growth preset: 1.087 and 1.091 | Derived; **Approved** | Tests D10 using the backtest's own fit. | Measured on training data, with common random numbers so comparisons aren't affected by different draws. | A | Used from Layer 6. |
 
+## Siloed baseline
+
+| ID | Assumption | Source and status | Why | Validation | Level | Effect |
+|---|---|---|---|---|---|---|
+| W1 | Each market orders from its nearest DC, and each DC from its nearest plant: shortest lead time, then fewest road miles | Assumed; **Provisional** | Siloed teams use fixed supply lines rather than re-routing. | Automated tests confirm the assignment. P1 supplies Phoenix and P2 Kansas City; Phoenix serves Los Angeles and San Francisco, and Kansas City serves the other three. | D | Week 5 baseline only. |
+| W2 | Stock is reviewed daily; the reorder point covers forecast demand over lead time plus one review day, plus the approved safety stock (I4, I5) | Assumed; **Provisional** | The textbook periodic-review reorder point, using targets you already approved. | Hand-checked trace confirms it. No outside evidence for the parameter choice. | D | Week 5 baseline only. |
+| W3 | An order brings stock up to the reorder point plus 2 days of mean forecast demand | Assumed; **Provisional** | A middle choice between daily top-ups and large batches. | Sensitivity at 1, 2, 3 and 5 days in results/baseline. No outside evidence. | E | Week 5 baseline only. |
+| W4 | Trucks per lane per day = mean daily flow / 1,000 cases, rounded up, at least 1; every scheduled truck is paid | Assumed; **Provisional** | Sizes the fixed schedule to normal volume, as a transport team planning alone would. | Gives 9 trucks a day, which with 1-day lanes uses all 18 trucks. Automated test confirms the sizing. | D | Week 5 baseline only. |
+| W5 | Factories make what their DC is owed, up to line hours and overtime; if both products are owed, make the current one, then switch and end on the other; never make more than can be shipped or stored that day | Assumed; **Provisional** | Make-to-order, your choice. One changeover a day at most, charged at R8 and R9. | Automated tests check sharing of scarce hours, overtime and changeovers by hand. | D | Week 5 baseline only. |
+| W6 | Forecast days after day 21 use the horizon's mean forecast | Assumed; **Provisional** | Reorder points near the end look past the horizon. | Affects only orders on the last days. Not tested. | E | Week 5 baseline only. |
+| W7 | Orders are cut back to fit storage, and shipments to fit trucks and docks, shared in proportion to what's owed | Assumed; **Provisional** | Keeps the plan physically possible without coordination. | The physical checks confirm storage, dock and truck limits hold. | D | Week 5 baseline only. |
+| W8 | Nothing ships if it would arrive after day 21, but factories still make what is owed | Assumed; **Provisional** | Same shipping rule as the LP. A silo doesn't plan for the horizon end. | Visible as plant stock on day 21. Ending stock is reported, not enforced. | D | Week 5 baseline only. |
+
 ## Findings to carry into the report
 
 **1. The 1.25 growth ratio is imposed, not an M5 finding (D10).** Real fits are 1.087 and 1.091. Before SNAP was added they were 0.96 and 1.08.
 
-**2. Limiting plant cost gaps doesn't guarantee changeovers (R1).** In the base plan both plants make both families on most days, but Layer 4b's published-cost plan makes no changeovers at all, and instead dedicates each plant to one family, at 10.0% above the LP.
+**2. Limiting plant cost gaps doesn't guarantee changeovers (R1).** In the base plan both plants make both families on most days, and Layer 4b confirms it once changeovers cost 10 case prices (R9): 32 changeovers, 2.8% above the LP. Under the earlier, dearer R9 rule, the plan dedicated each plant to one family instead.
 
 **3. The forecast still runs low on the holdout (D7).** Food is 5.3% low and Household 2.5% low. The cause isn't established, and the forecast wasn't tuned further, because that would invalidate the out-of-sample test.
 

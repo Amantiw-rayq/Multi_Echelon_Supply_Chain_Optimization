@@ -51,7 +51,6 @@ def build_tables(config, zip_path):
     mean_demand = parameters.mean_train_demand(history, window)
     lanes = parameters.build_lanes(config)
     production = parameters.build_production(config, mean_demand)
-    changeover = parameters.build_changeover(config, production)
     fleet, truck_days_need = parameters.build_fleet(config, lanes, mean_demand)
     prices = m5.sales_weighted_prices(sales, calendar, prices_raw, config, window)
 
@@ -67,13 +66,14 @@ def build_tables(config, zip_path):
         "demand_scenarios": scenarios,
         "lanes": lanes,
         "production_params": production,
-        "changeover": changeover,
+        "changeover": None,  # filled below, once family prices exist
         "inventory_params": parameters.build_inventory(config, lanes, history, mean_demand, forecasts),
         "labor": parameters.build_labor(config),
         "fleet": fleet,
         "market_params": parameters.build_market_params(config, prices),
         "disruptions": disruptions,
     }
+    tables["changeover"] = parameters.build_changeover(config, parameters.family_prices(tables["market_params"], mean_demand))
     realistic_production, realistic_changeover, realistic_inventory, family_prices = parameters.build_realistic_cost_preset(
         config, production, tables["inventory_params"], tables["market_params"], mean_demand
     )
