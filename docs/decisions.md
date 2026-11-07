@@ -109,10 +109,11 @@ Details W1-W8 were proposed as defaults, and **the owner approved all eight on 2
 |---|---|
 | Dates | Start and submission dates are project administration and don't affect the models. The schedule stays in relative weeks (owner, 2026-11-07) |
 | Revised simplex | Confirmed as a course requirement (owner, 2026-11-07). Done in Layer 3 |
+| HiGHS and interior-point benchmarks | Confirmed as course requirements (owner, 2026-11-07). Done in Layer 3 (`revised_simplex.md`) |
+| Rulings A1-A3 | Reconfirmed by the owner, 2026-11-07. A1: missing the 95% target costs a penalty in the stochastic layers; its size is set when Layer 6 starts. A2: changeovers adjust within each scenario. A3: capacity tied to workers, handled in Task 6. The report explains all three as departures from the deck |
+| Cost-share preset (P4) | Added, owner's choice of 70% (2026-11-07): unit cost = 70% of each family's real price, plants keep their relative gap, everything else as in the base. LP result: 1,669,606.50 CU, and still 100% fill |
 
 ## Still open
 
-- Course requirements still to confirm: the HiGHS benchmark and the interior-point library benchmark. Revised simplex is confirmed as required (owner, 2026-11-07). TORA and MATLAB are settled: not required.
-- Whether the instructor needs to be told about A1, A2 and A3.
 - Whether slide 6's "Trigeiro-style" and the slide numbering should be corrected in the deck.
-- New parameters the rulings will need, to be defined in the specification: how workers convert to capacity (A3) and the fill-rate penalty (A1).
+- New parameters the rulings will need: how workers convert to capacity (A3, in Task 6) and the size of the fill-rate penalty (A1, when Layer 6 starts).

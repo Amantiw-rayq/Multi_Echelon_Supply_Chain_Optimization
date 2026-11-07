@@ -34,6 +34,7 @@ def build_variants(config):
         "tight_c150": {"label": "Base at C = 1.5", "tightness": 1.5},
         "loose_c200": {"label": "Base at C = 2.0", "tightness": 2.0},
         "realistic_costs": {"label": "Base with the realistic-cost preset", "preset": "realistic_costs"},
+        "cost_share_70": {"label": "Base with unit costs at 70% of price", "preset": "cost_share_70"},
         "task2_literal": {"label": "Earlier version: Task 2 as written, with an opening pipeline", "options": lp_data.LPOptions(), "pipeline": "day1_forecast_from_nearest_dc"},
     }
 

@@ -274,7 +274,10 @@ Every market reaches a 100% fill rate.
 | C = 1.5 | 537,624 | +0.6% |
 | C = 2.0 | 533,981 | −0.1% |
 | Realistic-cost preset | 488,711 | −8.6% |
+| Unit costs at 70% of price (preset P4) | 1,669,607 | +212.3% |
 | Earlier version (Task 2 as written, with an opening pipeline) | 289,562 | −45.8% |
+
+**Unit costs at 70% of price (preset P4, your choice).** Every market still gets 100% of its demand. Even with thin margins, the cheapest route to every market costs less than a lost sale (food 23.60 against a penalty of at least 30.70; household 34.43 against 42.66), so the plan still serves everyone. The 95% target stays inactive in this deterministic model.
 
 **1. Truck cost is what makes routes meaningful.** With a flat 0.25 per case, the earlier version's routes were arbitrary: at exactly the same cost, case-miles could fall from 120.2 to 97.8 million (`results/lp/route_ties.md`). With truck cost, cases mostly take nearby routes, and Phoenix to Milwaukee goes unused.
 

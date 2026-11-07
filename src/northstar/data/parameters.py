@@ -79,6 +79,21 @@ def family_prices(market_params, mean_demand):
     )
 
 
+def build_cost_share_preset(config, production, price):
+    """Sensitivity preset (P4): unit cost = a share of the family's real M5 price. Owner's choice: 70%.
+
+    The two plants keep their relative cost gap for each family, so P1 stays the cheaper plant by the
+    same proportion. Nothing else changes: setup costs keep their base values (theta becomes the implied
+    ratio), and changeover, holding and transport costs are the base ones.
+    """
+    share = config["sensitivity_presets"]["cost_share_70"]["unit_cost_share_of_price"]
+    new = production.copy()
+    mean = new.groupby("product_id")["unit_production_cost"].transform("mean")
+    new["unit_production_cost"] = (share * new["product_id"].map(price) * new["unit_production_cost"] / mean).round(4)
+    new["setup_theta"] = (new["setup_cost"] / new["unit_production_cost"]).round(6)
+    return new
+
+
 def build_realistic_cost_preset(config, production, inventory, market_params, mean_demand):
     """Sensitivity preset: holding and setup costs proportional to real M5 case prices."""
     preset = config["sensitivity_presets"]["realistic_costs"]

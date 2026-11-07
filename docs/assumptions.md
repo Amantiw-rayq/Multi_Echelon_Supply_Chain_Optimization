@@ -10,9 +10,9 @@ Every assumption in the project, why it was chosen, and how it was validated. Ge
 | B | Read in a published source | 5 |
 | C | Compared with an outside benchmark, often secondary coverage | 5 |
 | D | Internal consistency checks only: shows the value is applied correctly, not that it is realistic | 45 |
-| E | Judgement, not validated. No evidence supports the value | 22 |
+| E | Judgement, not validated. No evidence supports the value | 23 |
 
-**Total: 88 assumptions.** Values can be changed in `config/data_config.json`, then re-run the pipeline.
+**Total: 89 assumptions.** Values can be changed in `config/data_config.json`, then re-run the pipeline.
 
 ## Fixed by the project brief
 
@@ -148,6 +148,7 @@ Every assumption in the project, why it was chosen, and how it was validated. Ge
 | P1 | Realistic holding = 25% a year of case price | Assumed; **Approved** | A common planning value. | Secondary sources put carrying cost at about 20-30% a year, citing APQC. Some report wider ranges. Primary benchmarks weren't read. | C | Tested: base falls 8.6% to 488,711 CU. |
 | P2 | Realistic setup = 10 case prices | Assumed; **Approved** | Proportional to price, as you asked. | No outside evidence. Gives 5.2-8.5 days between setups. Layer 4b's plan switches every 3 to 8 days on each line. | E | Under this preset 4b makes 6 changeovers and costs 0.8% more than the LP. |
 | P3 | Empirical error growth preset: 1.087 and 1.091 | Derived; **Approved** | Tests D10 using the backtest's own fit. | Measured on training data, with common random numbers so comparisons aren't affected by different draws. | A | Used from Layer 6. |
+| P4 | Cost-share preset: unit production cost = 70% of the family's real M5 price, keeping the plants' relative gap; everything else as in the base data | Owner decision; **Approved** | You chose 70% on 2026-11-07. The published cost range makes products look very profitable (unit cost 4-20% of price), so the fill-rate target never binds. This tests realistic margins. | Automated check confirms each family's mean unit cost is 70% of its price. No outside source for 70%. | E | LP case in results/lp/cost_share_70. Most relevant from Layer 6, where the service target may bind. |
 
 ## Siloed baseline
 

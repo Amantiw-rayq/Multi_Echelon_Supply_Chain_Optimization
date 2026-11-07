@@ -20,7 +20,7 @@ class Result:
     detail: str = ""
 
 
-BASE, REALISTIC, EMPIRICAL = "base", "realistic_costs", "empirical_error_growth"
+BASE, REALISTIC, EMPIRICAL, COST_SHARE = "base", "realistic_costs", "empirical_error_growth", "cost_share_70"
 
 
 def load_tables(final_dir):
@@ -313,7 +313,14 @@ def check_recipe_and_sizing(c, t, config=None, profile=BASE):
     if config:
         recipe = config["gruson_recipe"]
         low, high = recipe["production_cost_range"]
-        c.check("Parameter rules", "unit production cost is inside the published range", prod["unit_production_cost"].between(low, high).all())
+        if profile == COST_SHARE:
+            share = config["sensitivity_presets"][COST_SHARE]["unit_cost_share_of_price"]
+            prices = t["market_params"].groupby("product_id")["avg_price_per_case"].agg(["min", "max"])
+            mean_cost = prod.groupby("product_id")["unit_production_cost"].mean()
+            ok = ((mean_cost >= prices["min"] * share - 1e-3) & (mean_cost <= prices["max"] * share + 1e-3)).all()
+            c.check("Parameter rules", "preset unit cost averages 70% of case price for each family", ok, "; ".join(f"{f}: {mean_cost[f]:.4f}" for f in mean_cost.index))
+        else:
+            c.check("Parameter rules", "unit production cost is inside the published range", prod["unit_production_cost"].between(low, high).all())
         c.check("Parameter rules", "capacity factors are the published values", sorted(prod["tightness_c"].unique().tolist()) == recipe["capacity_factors"])
         check_plant_cost_gap(c, t, config)
         if profile == REALISTIC:
@@ -330,9 +337,10 @@ def check_recipe_and_sizing(c, t, config=None, profile=BASE):
         else:
             low, high = recipe["holding_cost_range"]
             c.check("Parameter rules", "holding cost is inside the published range", inv["holding_cost_per_case_day"].between(low, high).all())
-            c.check("Parameter rules", "theta is a published value", prod["setup_theta"].isin(recipe["theta_values"]).all())
-            approved = config["approved_values"]["theta_base"]
-            c.check("Approved values", "base theta is 1000", (prod["setup_theta"] == approved).all())
+            if profile != COST_SHARE:  # the preset keeps base setup costs, so its theta is only the implied ratio
+                c.check("Parameter rules", "theta is a published value", prod["setup_theta"].isin(recipe["theta_values"]).all())
+                approved = config["approved_values"]["theta_base"]
+                c.check("Approved values", "base theta is 1000", (prod["setup_theta"] == approved).all())
     gap = (prod["setup_cost"] - prod["setup_theta"] * prod["unit_production_cost"]).abs().max()
     c.check("Parameter rules", "setup cost = theta x production cost", gap < 0.01, f"largest gap {gap:.4f}")
     gap = (prod["cases_per_hour"] * prod["hours_per_case"] - 1).abs().max()
@@ -404,7 +412,16 @@ def check_recipe_and_sizing(c, t, config=None, profile=BASE):
 
     per_case = lanes["cost_per_case"] + lanes["cost_per_trip"] / fleet["truck_capacity_cases"].iloc[0]
     landed = prod["unit_production_cost"].max() + per_case.groupby(lanes["lane_type"]).max().sum()
-    c.check("Capacity sizing", "shortage penalty exceeds worst landed cost", (market["shortage_penalty_per_case"] > landed).all(), f"worst landed {landed:.2f}, lowest penalty {market['shortage_penalty_per_case'].min():.2f}")
+    if profile == COST_SHARE:
+        # This preset exists to make margins thin, so some routes may cost more than a lost sale.
+        # It must still be possible to serve every family at a profit by its cheapest route.
+        cheapest_lanes = per_case.groupby(lanes["lane_type"]).min().sum()
+        cheapest = prod.groupby("product_id")["unit_production_cost"].min() + cheapest_lanes
+        lowest_penalty = market.groupby("product_id")["shortage_penalty_per_case"].min()
+        c.check("Capacity sizing", "each family can still be served at a profit by its cheapest route", (cheapest < lowest_penalty).all(),
+                f"cheapest landed {cheapest.round(2).to_dict()}, lowest penalty {lowest_penalty.round(2).to_dict()}; worst landed {landed:.2f}")
+    else:
+        c.check("Capacity sizing", "shortage penalty exceeds worst landed cost", (market["shortage_penalty_per_case"] > landed).all(), f"worst landed {landed:.2f}, lowest penalty {market['shortage_penalty_per_case'].min():.2f}")
 
 
 def run_all(tables, config=None, zip_path=None, profile=BASE):

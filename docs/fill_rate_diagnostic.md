@@ -188,6 +188,6 @@ These aren't hidden or left unexplained. Each was re-tested without the fill con
 
 These need your decision, and nothing has been changed:
 
-1. **Should unit costs stay in the published range?** This is the main finding. I recommend keeping them as the base case, since you approved them, and adding a third preset with unit costs as a share of price. It needs a share you can defend, and no source for one has been checked.
+1. **Answered (2026-11-07): keep the base, and add a preset at 70% of price (P4).** At 70% the LP still serves every customer, as section 7 predicted, so the target is still inactive in this deterministic model. It stays the obvious test case for Layer 6. Original question: **Should unit costs stay in the published range?** This is the main finding. I recommend keeping them as the base case, since you approved them, and adding a third preset with unit costs as a share of price. It needs a share you can defend, and no source for one has been checked.
 2. **How should the report describe the fill rate?** I recommend saying it doesn't bind in the deterministic LP because of the cost incentive, and that it acts as a backstop, to be retested under uncertainty.
 3. **Is the hard target still useful alongside the penalty?** Ruling A1 already softens it in the stochastic layers. I recommend revisiting this at Layer 6, once uncertainty is in the model.

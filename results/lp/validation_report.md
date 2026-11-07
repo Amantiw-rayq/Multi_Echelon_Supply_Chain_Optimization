@@ -32,6 +32,7 @@ Full instance with no market stock and an empty pipeline: **infeasible**, as the
 | tight_c150 | 26 | 26 | optimal |
 | loose_c200 | 26 | 26 | optimal |
 | realistic_costs | 26 | 26 | optimal |
+| cost_share_70 | 26 | 26 | optimal |
 | task2_literal | 21 | 21 | optimal |
 
 ## Base case checks

@@ -157,6 +157,9 @@
       "days_per_year": 365,
       "setup_cost_in_case_prices": 10
     },
-    "empirical_error_growth": {}
+    "empirical_error_growth": {},
+    "cost_share_70": {
+      "unit_cost_share_of_price": 0.7
+    }
   }
 }

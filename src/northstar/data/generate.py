@@ -85,6 +85,7 @@ def build_tables(config, zip_path):
                 "inventory_params": realistic_inventory,
             },
             "empirical_error_growth": {"demand_scenarios": empirical_scenarios},
+            "cost_share_70": {"production_params": parameters.build_cost_share_preset(config, production, family_prices)},
         },
         "family_prices": family_prices.round(4).to_dict(),
         "snap_uplifts": snap_uplifts,
