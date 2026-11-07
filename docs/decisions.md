@@ -103,6 +103,20 @@ Task 5 set the requirements. These defaults fill points that the task and deck l
 
 Details W1-W8 were proposed as defaults, and **the owner approved all eight on 2026-11-07**. They're listed in `baseline.md`, section 2, and in the assumption register.
 
+## Task 6: integrated workforce and transportation MILP (Layer 5)
+
+Decided by the owner on 2026-11-07, before any code was written:
+
+| ID | Question | Decision |
+|---|---|---|
+| T1 | How workers become capacity (ruling A3) | **Labor-hours rule.** The line runs only while a crew of 12 is present, so a shift with W workers can run the line for at most 8 x W / 12 hours. Workers are paid for the whole shift |
+| T2 | Where workers are assigned | **The plant, which is its one line.** Crews make whichever family the line is running, so each worker-hour is counted once. Changeovers also need the crew |
+| T3 | Premium trucks | **600 per truck per day on top of the normal trip cost**, as on slide 4. Up to 3 a day |
+| T4 | Lane-specific trip limits | **None beyond the docks.** Trips are limited by the fleet, premium trucks and receiving docks |
+| T5 | Shift choice under the labor-hours rule | **Tie-break of 0.01 CU per open shift-day.** Opening a shift costs nothing by itself, so a first probe opened all 3 shifts daily with 4-5 workers each, at the same cost as fewer, fuller shifts. The tie-break picks the most compact schedule among equally cheap plans. It is reported separately and is not a real cost |
+
+Defaults that follow from the deck and earlier rulings, with no new choice: overtime only on a day with an open shift (A4), capped at 4 hours, with a full crew; a truck is busy for 2L days on a lane with lead time L; whole trips replace the per-case share of trip cost (F6), so trucking isn't paid twice.
+
 ## Project conventions
 
 | Topic | Decision |

@@ -1,6 +1,6 @@
 # NorthStar: integrated production-distribution planning under uncertainty
 
-HS3102 project, Team 15. **Current stage: data layer, Layer 1 LP, Layer 2 duality analysis, Layer 3 revised simplex, Layer 4 lot-sizing MILP and the Week 5 siloed baseline (provisional). No workforce, truck or stochastic models exist yet.**
+HS3102 project, Team 15. **Current stage: data layer, Layer 1 LP, Layer 2 duality analysis, Layer 3 revised simplex, Layer 4 lot-sizing MILP, the Week 5 siloed baseline (provisional) and the Layer 5 integrated workforce and transport MILP. No stochastic models exist yet.**
 
 NorthStar Consumer Goods is fictional. Demand history comes from real M5 Walmart data; all operational parameters are synthetic or drawn from published ranges and are documented.
 
@@ -15,6 +15,7 @@ Use the project environment in `.venv`, which has every package, including Pyomo
 .venv\Scripts\python.exe run_simplex.py                   # revised simplex benchmark, uses MATLAB if found
 .venv\Scripts\python.exe run_milp.py                      # lot-sizing MILP, about 25 minutes; results in results/milp
 .venv\Scripts\python.exe run_baseline.py                  # siloed baseline, after run_milp.py; results in results/baseline
+.venv\Scripts\python.exe run_integrated.py --solve         # Layer 5, about an hour; without --solve it re-checks saved plans
 .venv\Scripts\python.exe run_excel.py                     # assumptions document and Excel model
 powershell -ExecutionPolicy Bypass -File tools\verify_excel.ps1   # tests the workbook in Excel
 .venv\Scripts\python.exe -m unittest discover -s tests    # run after the above

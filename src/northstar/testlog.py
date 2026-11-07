@@ -25,6 +25,7 @@ STAGES = {
     "T4": "Task 4: Layer 3 revised simplex",
     "T5": "Task 5: Layer 4 lot-sizing MILP",
     "W5": "Week 5: siloed baseline",
+    "T6": "Task 6: Layer 5 integrated MILP",
     "FR": "Diagnostic: fill-rate constraint",
     "EX": "Excel model",
     "UT": "Unit tests",
@@ -392,6 +393,18 @@ def collect(root, config, zip_path, log):
                 log.add("W5", "Optimized plans meet every day 21 target", f"{r['Case']}: {r['Plan']}", "Ending targets are a constraint in the LP and 4b.", "Service gap 0 cases", f"{r['Ending service gap (cases)']:.6f} cases", passfail(r["Ending service gap (cases)"] <= 1e-4), "The closing-value calculation reads the same targets the models enforce.", "results/baseline/closing_value.csv")
         for r in pd.read_csv(base_dir / "order_size_sensitivity.csv").to_dict("records"):
             log.add("W5", "Order size sensitivity", f"{r['Order size (days of mean demand)']:g} days", "Base data; markets and DCs both changed.", "Measurement", f"Per-case {r['Per-case cost']:,.2f}; holding {r['Holding']:,.2f}; changeovers {r['Changeovers']}; lowest fill {r['Lowest market fill'] * 100:.2f}%", "RECORDED", "Shows how much the result depends on default W3.", "results/baseline/order_size_sensitivity.csv")
+
+    # Task 6: Layer 5 integrated MILP. Plans are solved by run_integrated.py --solve and re-checked here.
+    integ = root / config["integrated"]["results_dir"]
+    if (integ / "comparison.csv").exists():
+        for r in pd.read_csv(integ / "hand_examples.csv").to_dict("records"):
+            log.add("T6", "Hand-calculated examples", r["Example"], r["Working"], f"{r['Hand answer']:,.2f}", f"{r['Solver answer']:,.2f}", passfail(r["Match"] == "Yes"), "The model matches a worked answer.", "results/integrated/hand_examples.csv")
+        for r in pd.read_csv(integ / "checks_all.csv").to_dict("records"):
+            log.add("T6", f"Plan checks: {r['group']}", f"{r['plan']}: {r['check']}", "Saved plan rebuilt and checked with separate arithmetic, no model equations.", "Check holds", r["detail"] if isinstance(r["detail"], str) else "Holds", passfail(r["passed"]), "The plan is physically possible and correctly costed.", "results/integrated/checks_all.csv")
+        for r in pd.read_csv(integ / "solver_performance.csv").to_dict("records"):
+            log.add("T6", "Solver performance", r["Plan"], "HiGHS, fixed threads, node limit; gap target 0.1%.", "Measurement", f"Status {r['Status']}; objective {r['Objective']:,.2f}; bound {r['Proven bound']:,.2f}; gap {r['Gap']:.2%}; {r['Nodes']} nodes; {r['Seconds']:,.1f} s", "RECORDED", "A stopped plan is reported with its proven gap, never as optimal.", "results/integrated/solver_performance.csv")
+        for r in pd.read_csv(integ / "comparison.csv").to_dict("records"):
+            log.add("T6", "Plan comparison", r["Plan"], f"Accounting: {r['Accounting']}.", "Measurement", f"Cost {r['objective']:,.2f}", "RECORDED", "See docs/integrated_formulation.md for the reading.", "results/integrated/comparison.csv")
 
     # Excel.
     excel_file = root / "excel" / "verification_results.csv"

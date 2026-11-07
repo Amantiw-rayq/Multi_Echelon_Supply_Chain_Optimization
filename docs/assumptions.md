@@ -61,19 +61,19 @@ Every assumption in the project, why it was chosen, and how it was validated. Ge
 
 | ID | Assumption | Source and status | Why | Validation | Level | Effect |
 |---|---|---|---|---|---|---|
-| L1 | 3 shifts of 8 hours, available all week | Assumed; **Provisional** | A common shift pattern, and enough for all line-hour cases. | Automated check confirms line hours fit. No source was checked for the shift pattern. Not used by this LP. | E | Used from Layer 5. |
-| L2 | Crew 12; maximum workers 16, 16, 14 | Assumed; **Provisional** | Illustrative staffing. | Automated check confirms maximum is at least crew size. The crew sets overtime cost in this LP. No outside evidence. | E | Used more from Layer 5. |
-| L3 | Wage 25 CU per worker-hour | Assumed; **Provisional** | Illustrative. | No wage source was checked. | E | Used from Layer 5. |
+| L1 | 3 shifts of 8 hours, available all week | Assumed; **Provisional** | A common shift pattern, and enough for all line-hour cases. | Automated check confirms line hours fit. No source was checked for the shift pattern. | E | Used by Layer 5: shifts of 8 hours, all available every day. |
+| L2 | Crew 12; maximum workers 16, 16, 14 | Assumed; **Provisional** | Illustrative staffing. | Automated check confirms maximum is at least crew size. The crew sets overtime cost in this LP. No outside evidence. | E | Used by Layer 5: crew of 12 per running hour, at most 16, 16, 14 workers per shift. |
+| L3 | Wage 25 CU per worker-hour | Assumed; **Provisional** | Illustrative. | No wage source was checked. | E | Used by Layer 5: regular labor 110,800 CU in the integrated plan. |
 | L4 | Overtime pays 1.5 x the regular rate | Assumed; **Provisional** | Matches the US federal overtime rule. | Secondary sources agree on the FLSA's one-and-a-half rule. The DOL's own text wasn't read. | C | Tested: overtime isn't used in the base case, so no effect. |
-| L5 | Overtime cap of 4 hours per plant per day | Assumed; **Approved in principle** | You approved paid overtime up to a cap. The 4 is my value. | Automated check in the LP validator confirms the cap holds. No outside evidence for 4. | E | Never binds in the base case. |
+| L5 | Overtime cap of 4 hours per plant per day | Assumed; **Approved in principle** | You approved paid overtime up to a cap. The 4 is my value. | Automated check in the LP validator confirms the cap holds. No outside evidence for 4. | E | Used by Layer 5: overtime only on days with an open shift (A4). |
 
 ## Fleet and transport
 
 | ID | Assumption | Source and status | Why | Validation | Level | Effect |
 |---|---|---|---|---|---|---|
 | F1 | Truck capacity of 1,000 cases | Assumed; **Provisional** | About 26 pallets at about 38 cases each. | The 26-pallet figure is general knowledge and wasn't found in a source. Weight limits weren't checked. | E | Tested indirectly: truck cost per case divides by this, and adds 216,266 CU. |
-| F2 | Fleet of 18 trucks | Derived; **Approved** | Mean need of 14.9 truck-days x 1.15, rounded up. | Automated check fails if the calculation stops giving 18. Not used by this LP. | D | Used from Layer 5. |
-| F3 | Premium trucks: up to 3 a day at 600 CU | Assumed; **Provisional** | Illustrative. | No outside evidence. Not used by this LP. | E | Used from Layer 5. |
+| F2 | Fleet of 18 trucks | Derived; **Approved** | Mean need of 14.9 truck-days x 1.15, rounded up. | Automated check fails if the calculation stops giving 18. | D | Used by Layer 5: binding in the integrated plan, which uses all 18 trucks on its busiest day. |
+| F3 | Premium trucks: up to 3 a day at 600 CU | Assumed; **Provisional** | Illustrative. | No outside evidence. | E | Used by Layer 5: the integrated plan hires none; the plan-then-truck plan hires 6 truck-days. |
 | F4 | Trip cost = 150 CU + 2.50 CU per road mile | Assumed; **Provisional** | Reflects real trucking costs, treating 1 CU as about 1 USD. | ATRI's 2026 update puts 2025 costs at $2.336 per mile, from secondary coverage. 2.50 is close to that. The 150 fixed part has no source. | C | Tested: transport is 42% of base cost. |
 | F5 | Handling cost of 0.25 CU per case | Assumed; **Provisional** | Illustrative. | No outside evidence. Small next to truck cost. | E | Small. |
 | F6 | Trucks are always full when costing a case: trip cost / 1,000 | Assumed; **Approved** | You chose truck cost per case, which lets the LP see distance without integer trucks. | Automated test matches a hand calculation for D1-M1 (1.47 per case). Understates cost when trucks aren't full; Layer 5 corrects this. | D | Tested: 534,614 CU with it, 318,348 without. |

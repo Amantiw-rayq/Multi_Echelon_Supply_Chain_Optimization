@@ -146,6 +146,18 @@
     "changeover_cost_multipliers": [0, 0.5, 1, 2, 4, 8, 12, 18],
     "results_dir": "results/milp"
   },
+  "integrated": {
+    "threads": 6,
+    "mip_gap": 0.001,
+    "heuristic_effort": 0.3,
+    "time_limit_seconds": 3600,
+    "stage_a_nodes": 20000,
+    "stage_b_nodes": 10000,
+    "stage_c_nodes": 25000,
+    "compare_nodes": 10000,
+    "shift_tiebreak": 0.01,
+    "results_dir": "results/integrated"
+  },
   "baseline": {
     "settings": {"order_days_market": 2.0, "order_days_dc": 2.0, "review_days": 1, "use_overtime": true, "truck_capacity": 1000.0},
     "order_days_sensitivity": [1, 2, 3, 5],

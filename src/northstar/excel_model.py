@@ -742,6 +742,20 @@ def build_baseline_sheet(wb, root):
     ws.freeze_panes = "A4"
 
 
+def build_integrated_sheet(wb, root):
+    """Task 6 results, as typed values from run_integrated.py. Excel's Solver can't handle this model."""
+    folder = Path(root) / "results" / "integrated"
+    ws = wb.create_sheet("Integrated")
+    title(ws, "Integrated workforce and transport MILP (Layer 5)", "Typed values from run_integrated.py. Formulation and reading in docs/integrated_formulation.md.")
+    row = 4
+    for heading, frame in (("Plans compared", pd.read_csv(folder / "comparison.csv")), ("Solver performance", pd.read_csv(folder / "solver_performance.csv")),
+                           ("Hand-calculated examples", pd.read_csv(folder / "hand_examples.csv").drop(columns=["Working"]))):
+        text(ws.cell(row, 1), heading, bold=True, fill=SUB_FILL)
+        row = _typed_table(ws, row + 1, frame, fmt="#,##0.00") + 1
+    widths(ws, {"A": 40, "B": 26, **{L(i): 14 for i in range(3, 60)}})
+    ws.freeze_panes = "A4"
+
+
 def build_test_log_sheet(wb, root):
     """Copies the most recent completed test log. The workbook's own tests run after this, so they appear in the next log."""
     latest = Path(root) / "results" / "test_logs" / "latest"
@@ -905,6 +919,7 @@ def build_guide(wb, inst, variable_count, overall):
         ("Simplex", "Layer 3: revised simplex benchmark against HiGHS and MATLAB, and an iteration log"),
         ("MILP", "Layer 4: LP, setups and changeovers compared, with schedules. Results only: Excel's Solver can't handle this model"),
         ("Baseline", "Week 5: siloed-rules baseline against the LP and 4b. Provisional until Week 9"),
+        ("Integrated", "Task 6: the integrated workforce and transport MILP against the LP and 4b. Results only"),
         ("Test_Log", "Every test from the last completed run_all_tests.py: conditions, values and interpretation"),
         ("Hand_Example", "Small version you can solve with Excel's Solver"),
         ("Data_...", "The 13 project CSV tables, unchanged"),
@@ -953,6 +968,7 @@ def build_workbook(root, inst, sol, register, comparison, path):
     build_simplex_sheet(wb, root)
     build_milp_sheet(wb, root)
     build_baseline_sheet(wb, root)
+    build_integrated_sheet(wb, root)
     build_test_log_sheet(wb, root)
     build_hand_example(wb)
     add_data_sheets(wb, tables)

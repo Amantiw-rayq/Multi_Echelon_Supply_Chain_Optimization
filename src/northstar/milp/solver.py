@@ -25,18 +25,21 @@ class MILPReport:
     seconds: float
 
 
-def solve(model, time_limit=600.0, gap=1e-4, threads=None, max_nodes=None):
+def solve(model, time_limit=600.0, gap=1e-4, threads=None, max_nodes=None, options=None, warmstart=False):
     """time_limit is a safety net. max_nodes is the repeatable stop: with fixed threads, a run doesn't depend on speed."""
     solver = Highs()
     solver.config.load_solution = False
     solver.config.stream_solver = False
     solver.config.time_limit = float(time_limit)
     solver.config.mip_gap = gap
+    solver.config.warmstart = warmstart  # start from the variables' current values, if they form a feasible plan
     solver.highs_options = {"output_flag": False, "random_seed": 1, "mip_abs_gap": 1e-6}
     if threads:
         solver.highs_options["threads"] = threads
     if max_nodes:
         solver.highs_options["mip_max_nodes"] = int(max_nodes)
+    if options:
+        solver.highs_options.update(options)  # extra HiGHS settings, such as mip_heuristic_effort
     start = time.perf_counter()
     result = solver.solve(model)
     seconds = time.perf_counter() - start
