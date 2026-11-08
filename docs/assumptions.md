@@ -9,10 +9,10 @@ Every assumption in the project, why it was chosen, and how it was validated. Ge
 | A | Checked against real M5 data | 11 |
 | B | Read in a published source | 5 |
 | C | Compared with an outside benchmark, often secondary coverage | 5 |
-| D | Internal consistency checks only: shows the value is applied correctly, not that it is realistic | 50 |
+| D | Internal consistency checks only: shows the value is applied correctly, not that it is realistic | 53 |
 | E | Judgement, not validated. No evidence supports the value | 27 |
 
-**Total: 98 assumptions.** Values can be changed in `config/data_config.json`, then re-run the pipeline.
+**Total: 101 assumptions.** Values can be changed in `config/data_config.json`, then re-run the pipeline.
 
 ## Fixed by the project brief
 
@@ -140,6 +140,9 @@ Every assumption in the project, why it was chosen, and how it was validated. Ge
 | M21 | Extra trips and premium trucks are continuous in stage 2 | Owner decision; **Approved** | Keeps each scenario's recourse tractable (S1). | Rounding check reports the cost of rounding up to whole trucks and whether the premium limit holds. | D | Understates truck recourse cost by the rounding amount, reported in truck_rounding.csv. |
 | M22 | The EV problem uses mean demand and expected plant hours (1 - outage probability per plant-day) | Standard definition; **Fixed** | The textbook expected-value problem replaces every random parameter with its mean. | Unit test checks P1's day-13 hours = 28/30. | D | Defines EEV and VSS. |
 | M23 | Task 7 is solved with CPLEX on another machine; HiGHS stays the solver for every earlier layer | Owner decision; **Approved** | HiGHS stalled at the root at 30 scenarios in every design probed. | Solver switch tested to match HiGHS on a test model; a self-check runs first on the CPLEX machine. | D | Earlier logged results unchanged. |
+| M24 | CVaR at 95% of the full scenario cost; 90% also reported | Owner decision; **Approved** | The brief's level; the full cost includes the lost sales and penalties where outages hurt (C3, C4). | Hand example and RU-versus-direct checks. With 30 scenarios the 95% tail is 1.5 scenarios, hence the 90% report. | D | Task 8. |
+| M25 | Risk-averse plans are chosen from a candidate pool (group plans per lambda, plus Task 7's plans) | Owner decision; **Approved** | The full 30-scenario model doesn't solve (C1). | Each lambda's choice has a proven lower bound over all plans, reported as a gap. | D | Task 8 results are good plans with proven gaps, not proven optima. |
+| M26 | Independent solves run in parallel on the Ubuntu server | Owner decision; **Approved** | Cuts run time on a 32-core server. | Unit test: parallel and one-at-a-time runs give identical results. | D | Run time only. |
 
 ## Revised simplex benchmark
 

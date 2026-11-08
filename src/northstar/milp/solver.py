@@ -125,7 +125,8 @@ def _solve_cplex(model, time_limit, gap, threads, max_nodes, options, warmstart)
 
     opt = pyo.SolverFactory("cplex")
     if not opt.available(exception_flag=False):
-        raise RuntimeError("The cplex executable wasn't found. Add CPLEX Studio's cplex\\bin\\x64_win64 folder to PATH.")
+        raise RuntimeError("The cplex executable wasn't found. Add CPLEX Studio's cplex/bin folder to PATH "
+                           "(Windows: ...\\cplex\\bin\\x64_win64; Linux: .../cplex/bin/x86-64_linux).")
     # Pyomo writes each option as a CPLEX command, with underscores as spaces: mip_limits_nodes -> set mip limits nodes.
     opt.options["timelimit"] = float(time_limit)
     opt.options["mip_tolerances_mipgap"] = gap

@@ -28,6 +28,7 @@ STAGES = {
     "T6": "Task 6: Layer 5 integrated MILP",
     "AT1": "Additional Task 1: late delivery and churn",
     "T7": "Task 7: Layer 6 two-stage stochastic",
+    "T8": "Task 8: Layer 7 CVaR risk-averse",
     "FR": "Diagnostic: fill-rate constraint",
     "EX": "Excel model",
     "UT": "Unit tests",
@@ -434,6 +435,15 @@ def collect(root, config, zip_path, log):
         if (stoch / "solver.csv").exists():
             for r in pd.read_csv(stoch / "solver.csv").to_dict("records"):
                 log.add("T7", "Solver performance", r["Problem"], "Solver and machine as recorded in the file.", "Measurement", f"Expected cost {r['Expected cost']:,.2f}; lower bound {r['Lower bound']:,.2f}; status {r['Status']}", "RECORDED", "Stopped solves are reported with proven ranges.", "results/stochastic/solver.csv")
+
+    # Task 8: CVaR.
+    cvar_dir = root / config["cvar"]["results_dir"]
+    if (cvar_dir / "checks_all.csv").exists():
+        for r in pd.read_csv(cvar_dir / "checks_all.csv").to_dict("records"):
+            log.add("T8", f"Checks: {r['group']}", r["check"], "Hand example, CVaR arithmetic by independent methods, and every saved candidate plan.", "Check holds", r["detail"] if isinstance(r["detail"], str) else "Holds", passfail(r["passed"]), "See docs/cvar_formulation.md, section 4.", "results/cvar/checks_all.csv")
+        if (cvar_dir / "cvar_results.csv").exists():
+            for r in pd.read_csv(cvar_dir / "cvar_results.csv").to_dict("records"):
+                log.add("T8", "Risk-averse plan", f"lambda {r['Lambda']:g}", "Best candidate for expected cost + lambda x CVaR95.", "Measurement", f"{r['Chosen plan']}; expected {r['Expected cost']:,.2f}; CVaR95 {r['CVaR 95%']:,.2f}; worst {r['Worst scenario cost']:,.2f}; gap {r['Gap']:.2%}", "RECORDED", "See docs/cvar_formulation.md.", "results/cvar/cvar_results.csv")
 
     # Excel.
     excel_file = root / "excel" / "verification_results.csv"

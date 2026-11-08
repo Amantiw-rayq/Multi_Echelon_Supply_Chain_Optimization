@@ -218,5 +218,10 @@
   "test_unknown_engine_rejected": ["Solver engine 'nonesuch'.", "ValueError.", "Only known solvers can be chosen."],
   "test_missing_cplex_explains_itself": ["CPLEX requested where it isn't installed.", "RuntimeError naming the cplex executable.", "A missing solver gives a clear message."],
   "test_whole_truck_reevaluation": ["No owned fleet; 8 cases; trips 5 and 7; premium 20.", "Continuous recourse 137.6; whole-truck re-evaluation 156.", "The whole-truck re-evaluation measures what continuous truck recourse (S1) leaves out."],
-  "test_group_plans_are_scored_on_every_scenario": ["Example S1 with one-scenario groups {low} and {high}.", "Group plans score 47 and 40 on both scenarios; 40 is the SP plan.", "Small-group plans are scored on every scenario, so the best is a valid stochastic plan."]
+  "test_group_plans_are_scored_on_every_scenario": ["Example S1 with one-scenario groups {low} and {high}.", "Group plans score 47 and 40 on both scenarios; 40 is the SP plan.", "Small-group plans are scored on every scenario, so the best is a valid stochastic plan."],
+  "test_parallel_matches_one_at_a_time": ["Both hand examples, EEV, WS and group plans with 2 worker processes and with 1.", "Identical expected costs and stage-1 plans.", "Parallel solving changes run time, not results."],
+  "test_cvar_by_hand": ["Costs 10/20/30/40 at 1/4 each.", "CVaR 40 at 95%, 35 at 50%, 40 at 75%, 36.25 at 60%; VaR95 40.", "The direct CVaR counts part of a scenario when the tail boundary falls inside it."],
+  "test_thirty_equal_scenarios_use_one_and_a_half": ["Costs 1..30, each 1/30.", "CVaR95 = (30 + 0.5 x 29) / 1.5.", "With 30 scenarios the 95% tail is 1.5 scenarios."],
+  "test_rockafellar_uryasev_minimum_is_cvar": ["Five costs with unequal probabilities; the RU function on a fine grid of eta.", "Its minimum equals the direct CVaR at 50/80/90/95%.", "The Rockafellar-Uryasev formulation is exact for discrete scenarios."],
+  "test_cvar_model_switches_plan": ["Demand 1 (0.8) or 7 (0.2); lambda 0 and 0.25.", "1 worker (27.2) at lambda 0; 2 workers (43.7) at 0.25; model CVaR 58 = direct CVaR.", "The CVaR model trades average cost for tail cost exactly as worked by hand."]
 }

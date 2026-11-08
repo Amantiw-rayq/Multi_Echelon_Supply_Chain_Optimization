@@ -47,6 +47,7 @@ STEPS = [
     ("06d_baseline", "Week 5 siloed baseline", [PY, "run_baseline.py"], "W5"),
     ("06f_late_delivery", "Additional Task 1: late delivery and churn (Layer 5 plan re-checked; solve with run_late_delivery.py --solve)", [PY, "run_late_delivery.py"], "AT1"),
     ("06g_stochastic", "Task 7 stochastic: scenarios, hand examples, feasibility; re-check saved plans (solve with run_stochastic.py --solve)", [PY, "run_stochastic.py"], "T7"),
+    ("06h_cvar", "Task 8 CVaR: hand example and CVaR checks; re-check saved plans (solve with run_cvar.py --solve)", [PY, "run_cvar.py"], "T8"),
     ("06e_integrated", "Task 6 integrated MILP: re-check saved plans (solve with run_integrated.py --solve)", [PY, "run_integrated.py"], "T6"),
     ("07_excel_build", "Build the assumptions document and workbook", [PY, "run_excel.py"], "EX"),
     ("08_excel_verify", "Test the workbook in real Excel", ["powershell", "-ExecutionPolicy", "Bypass", "-File", "tools/verify_excel.ps1"], "EX"),

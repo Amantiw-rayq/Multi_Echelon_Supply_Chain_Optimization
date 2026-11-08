@@ -133,6 +133,35 @@ def build_sp(blocks, probabilities):
     return sp
 
 
+def add_cvar(sp, blocks, probabilities, lam, alpha):
+    """Task 8: objective = expected cost + lam x CVaR_alpha, by the Rockafellar-Uryasev formulation.
+
+        eta (VaR threshold, free)      v_s >= C_s - eta,  v_s >= 0      (excess loss of scenario s)
+        CVaR = eta + 1/(1 - alpha) x sum_s p_s v_s
+    For discrete scenarios this is exact: at the optimum eta is the alpha-VaR and CVaR the mean cost of the
+    worst (1 - alpha) of probability, counting part of the boundary scenario when needed.
+    """
+    ids = sorted(blocks)
+    sp.var_threshold = pyo.Var(domain=pyo.Reals)
+    sp.excess = pyo.Var(ids, domain=pyo.NonNegativeReals)
+    sp.excess_def = pyo.Constraint(ids, rule=lambda sp, s: sp.excess[s] >= blocks[s].cost_total - sp.var_threshold)
+    sp.expected_cost = pyo.Expression(expr=sum(probabilities[s] * blocks[s].cost_total for s in ids))
+    sp.cvar = pyo.Expression(expr=sp.var_threshold + sum(probabilities[s] * sp.excess[s] for s in ids) / (1.0 - alpha))
+    sp.del_component(sp.total_cost)
+    sp.total_cost = pyo.Objective(expr=sp.expected_cost + lam * sp.cvar, sense=pyo.minimize)
+
+
+def set_cvar_start(sp, costs, probabilities, alpha):
+    """Starting values for eta and the excess variables, consistent with a starting plan's scenario costs."""
+    from . import risk
+
+    ids = sorted(costs)
+    eta = risk.var([costs[s] for s in ids], [probabilities[s] for s in ids], alpha)
+    sp.var_threshold.set_value(eta)
+    for s in ids:
+        sp.excess[s].set_value(max(costs[s] - eta, 0.0))
+
+
 def stage1_values(m):
     """The stage-1 decisions of a solved model (a scenario block or the stochastic program's root)."""
     return {name: {i: round(pyo.value(getattr(m, name)[i])) for i in getattr(m, name)} for name in STAGE1}

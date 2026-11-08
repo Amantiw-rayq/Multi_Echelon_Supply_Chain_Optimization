@@ -149,6 +149,23 @@ Reporting addition (2026-11-08, no model change): S1 said rounding of the contin
 
 Defaults that follow from earlier rulings, with no new choice: changeovers are stage 2 (A2); the model is two-stage, with all uncertainty revealed before day 1, and its cost reported as optimistic (A12); 30 scenarios with probability 1/30 (B6, D12), with 20 as the first fallback; outages from Task 1's data (O1-O5).
 
+## Task 8: CVaR-based risk-averse optimization (Layer 7)
+
+Decided by the owner on 2026-11-09, before the code was written (all recommended options):
+
+| # | Topic | Decision |
+|---|---|---|
+| C1 | Method | The group method, extended. For each λ > 0, Task 7's 3 groups are solved as small CVaR problems, and each new plan is scored on all 30 scenarios. The pool also holds Task 7's EEV, group and SP plans. The best for each λ is chosen, with a proven lower bound over all plans |
+| C2 | Time limits | Group solves 20 minutes; scoring 1 minute per scenario |
+| C3 | Cost in CVaR | The full scenario cost, including lost sales, the 95% shortfall penalty, late delivery and churn |
+| C4 | Confidence level | 95% for the optimization (as the brief); 90% CVaR also reported for the same plans |
+
+**Parallel solving and the server (owner, 2026-11-09).** Independent solves run side by side, and both runs go on an Ubuntu 20.04 server with 2 × Xeon Gold 5218 (32 cores) and 376 GB of RAM. Settings: 8 solves at a time with 4 threads each; groups 3 at a time (Task 7) or 6 at a time (Task 8). The server's 4 V100 GPUs aren't used, because CPLEX's MILP solver doesn't use GPUs. A unit test confirms parallel and one-at-a-time runs give identical results.
+
+## Planned: 14-day and 21-day cases (owner, 2026-11-09)
+
+Once the entire model is built (all layers), the whole chain is run as two cases: a **21-day** horizon, as now, and a **14-day** horizon. This is not a separate task now. Every layer is redone for the 14-day case at the end. Details to settle then: how the 14 days are taken from the data, and what changes at the end of the horizon (ending stock, late-delivery backlog, changeover state).
+
 ## Project conventions
 
 | Topic | Decision |

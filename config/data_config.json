@@ -170,7 +170,23 @@
     "_groups_note": "Owner's choice after the CPLEX probe (30-scenario SP stuck at the root): 3 groups of 5, each one outage scenario plus one normal scenario from each demand quarter (sorted by total demand), fixed before any run. Each group's plan is scored on all 30 scenarios.",
     "candidate_groups": [[25, 27, 18, 14, 22], [10, 17, 4, 12, 11], [15, 3, 24, 13, 16]],
     "whole_truck_check": true,
+    "_parallel_note": "Owner, 2026-11-09: tuned for the Ubuntu server (2 x Xeon Gold 5218 = 32 cores, 376 GB). Independent solves run 8 at a time with 4 threads each; the 3 group problems run side by side with 10 threads each; single big solves (EV, the 30-scenario search) use every core. GPUs are not used: CPLEX's MILP solver doesn't use them. Set parallel_workers to 1 to run one at a time.",
+    "parallel_workers": 8,
+    "threads_per_solve": 4,
+    "group_workers": 3,
+    "threads_per_group": 10,
     "results_dir": "results/stochastic"
+  },
+  "cvar": {
+    "_note": "Task 8 (Layer 7). Owner's choices C1-C4 (all recommended): group method extended to CVaR; group solves 20 min, scoring 1 min per scenario; CVaR of the full scenario cost; 95% for the optimization, 90% also reported.",
+    "lambdas": [0, 0.25, 0.5, 1, 2],
+    "alpha": 0.95,
+    "report_alpha": 0.90,
+    "group_seconds": 1200,
+    "recourse_seconds": 60,
+    "group_workers": 6,
+    "threads_per_group": 5,
+    "results_dir": "results/cvar"
   },
   "integrated": {
     "threads": 6,

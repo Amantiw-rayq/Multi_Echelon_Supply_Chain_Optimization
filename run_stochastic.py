@@ -203,6 +203,8 @@ def main():
     ap.add_argument("--engine", choices=["highs", "gurobi", "cplex"], default=None)
     ap.add_argument("--scenarios", type=int, default=None, help="use the first n scenarios (probabilities rescaled)")
     ap.add_argument("--out", default=None, help="folder under results/stochastic for this run's plans and tables")
+    ap.add_argument("--cores", type=int, default=None, help="use at most this many CPU cores in total (e.g. 20 on a shared server)")
+    ap.add_argument("--workers", type=int, default=None, help="solves run side by side (overrides the config, e.g. 1 on a small machine)")
     ap.add_argument("--seconds-scale", type=float, default=1.0, help="multiply every time limit, for a quick provisional run")
     ap.add_argument("--skip-sp", action="store_true", help="stop after EV, EEV and WS")
     args = ap.parse_args()
@@ -210,6 +212,17 @@ def main():
     config = generate.load_config(ROOT)
     s = dict(config["stochastic"])
     s["shift_tiebreak"] = config["integrated"]["shift_tiebreak"]
+    if args.workers is not None:
+        s["parallel_workers"] = s["group_workers"] = args.workers
+        s["threads_per_solve"] = s["threads_per_group"] = max(1, (os.cpu_count() or 2) // max(args.workers, 1))
+    if args.cores:
+        # Stay within this many cores: single big solves get all of them; side-by-side solves get 4 each;
+        # group problems share them (3 at a time in Task 7, up to 6 in Task 8).
+        s["threads"] = args.cores
+        s["parallel_workers"] = max(1, args.cores // 4)
+        s["threads_per_solve"] = max(1, args.cores // s["parallel_workers"])
+        s["group_workers"] = max(1, min(int(s.get("group_workers") or 1), args.cores // 2))
+        s["threads_per_group"] = max(1, args.cores // s["group_workers"])
     if args.engine:
         s["engine"] = args.engine
     for k in ("ev_seconds", "recourse_seconds", "ws_seconds", "sp_seconds", "group_seconds"):
@@ -256,8 +269,8 @@ def main():
         probs = {"EV": ev, "EEV": eev, "WS": ws}
         best_start = eev
         for g, ids, small, scored in ss.group_candidates(inst, setup, res, scenarios, s, s.get("candidate_groups", []), eev):
-            print(f"Group {g} {ids}: small problem {small.expected:,.2f} ({small.report.status}); scored on all {len(scenarios)} scenarios: {scored.expected:,.2f} {scored.note}", flush=True)
-            scored.extra["group"] = {"group": g, "scenarios": ids, "small_objective": small.expected, "small_bound": small.lower, "small_status": small.report.status}
+            print(f"Group {g} {ids}: small problem {small['small_objective']:,.2f} ({small['small_status']}); scored on all {len(scenarios)} scenarios: {scored.expected:,.2f} {scored.note}", flush=True)
+            scored.extra["group"] = {"group": g, "scenarios": ids, **small}
             probs[f"Group {g} plan"] = scored
             if scored.expected < best_start.expected:
                 best_start = scored

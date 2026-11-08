@@ -20,7 +20,7 @@ from northstar.data import generate  # noqa: E402
 from northstar.integrated import examples as int_examples, model as int_model  # noqa: E402
 from northstar.lp import data as lp_data  # noqa: E402
 from northstar.milp import solver  # noqa: E402
-from northstar.stochastic import examples as ex, model as sm, results as sr, scenarios as sc, solve as ss, validation as sv  # noqa: E402
+from northstar.stochastic import examples as ex, model as sm, results as sr, risk, scenarios as sc, solve as ss, validation as sv  # noqa: E402
 
 S = ex.SETTINGS
 
@@ -221,6 +221,62 @@ class GroupPlans(unittest.TestCase):
         for g, ids, small, scored in out:
             self.assertEqual(sorted(scored.runs), [1, 2])  # scored on all scenarios, not just the group
             self.assertEqual(failed(sv.validate_problem(e.instance, e.setup, e.resources, e.scenarios, scored, S, True)), [])
+
+
+class Parallel(unittest.TestCase):
+    def test_parallel_matches_one_at_a_time(self):
+        """Two worker processes give exactly the same EEV, WS and group results as one at a time."""
+        for e in EXAMPLES:
+            ev = SOLVED[e.name][0]
+            seq = {**S, "parallel_workers": 1, "group_seconds": 60}
+            par = {**S, "parallel_workers": 2, "threads_per_solve": 1, "group_workers": 2, "group_seconds": 60}
+            for setting in (seq, par):
+                eev = ss.evaluate(e.instance, e.setup, e.resources, e.scenarios, ev.stage1, setting)
+                ws = ss.wait_and_see(e.instance, e.setup, e.resources, e.scenarios, setting)
+                groups = ss.group_candidates(e.instance, e.setup, e.resources, e.scenarios, setting, [[1], [2]], eev)
+                setting["out"] = (round(eev.expected, 9), round(ws.expected, 9), [round(p.expected, 9) for *_, p in groups], [p.stage1 for *_, p in groups])
+                self.assertEqual(failed(sv.validate_problem(e.instance, e.setup, e.resources, e.scenarios, eev, S, True)), [])
+            self.assertEqual(seq["out"], par["out"], e.name)
+
+
+class CVaR(unittest.TestCase):
+    def test_cvar_by_hand(self):
+        """Costs 10, 20, 30, 40, each 1/4. 95%: the tail (5%) sits inside 40, so 40. 50%: the worst two, 35.
+        75%: exactly the worst one, 40. 60%: 40 for 25% and 30 for 15% of a 40% tail, so 36.25."""
+        c, p = [10, 20, 30, 40], [0.25] * 4
+        self.assertAlmostEqual(risk.cvar(c, p, 0.95), 40.0)
+        self.assertAlmostEqual(risk.cvar(c, p, 0.50), 35.0)
+        self.assertAlmostEqual(risk.cvar(c, p, 0.75), 40.0)
+        self.assertAlmostEqual(risk.cvar(c, p, 0.60), 36.25)
+        self.assertEqual(risk.var(c, p, 0.95), 40)
+
+    def test_thirty_equal_scenarios_use_one_and_a_half(self):
+        """30 scenarios of 1/30: 95% CVaR = (worst + half the second worst) / 1.5."""
+        c = list(range(1, 31))
+        self.assertAlmostEqual(risk.cvar(c, [1 / 30] * 30, 0.95), (30 + 0.5 * 29) / 1.5, places=9)
+
+    def test_rockafellar_uryasev_minimum_is_cvar(self):
+        """The RU function eta + E[(C - eta)+] / (1 - alpha), minimized over eta on a fine grid, equals CVaR."""
+        c, p = [5.0, 9.0, 12.0, 30.0, 31.0], [0.3, 0.3, 0.2, 0.15, 0.05]
+        for alpha in (0.5, 0.8, 0.9, 0.95):
+            grid = min(risk.ru_value(c, p, alpha, eta / 100) for eta in range(0, 4000))
+            self.assertAlmostEqual(grid, risk.cvar(c, p, alpha), places=6, msg=alpha)
+
+    def test_cvar_model_switches_plan(self):
+        """Demand 1 (prob 0.8) or 7 (0.2). 1 worker: 14 / 80, E 27.2, CVaR95 80. 2 workers: 22 / 58, E 29.2, CVaR95 58.
+        lambda 0 picks 1 worker (27.2); lambda 0.25 picks 2 workers: 29.2 + 0.25 x 58 = 43.7 < 27.2 + 20 = 47.2."""
+        e = EXAMPLES[0]
+        scen = [replace(e.scenarios[0], probability=0.8), replace(e.scenarios[1], probability=0.2)]
+        sp0 = ss.solve_sp(e.instance, e.setup, e.resources, scen, S)
+        self.assertAlmostEqual(sp0.expected, 27.2, places=6)
+        self.assertEqual(sum(sp0.stage1["workers"].values()), 1)
+        sp1 = ss.solve_sp(e.instance, e.setup, e.resources, scen, S, lam=0.25, alpha=0.95)
+        self.assertEqual(sum(sp1.stage1["workers"].values()), 2)
+        self.assertAlmostEqual(sp1.extra["objective"], 43.7, places=6)
+        model = sp1.extra["model"]
+        costs = [ss.scenario_cost(sp1.runs[x.id]) for x in scen]
+        self.assertAlmostEqual(pyo.value(model.cvar), risk.cvar(costs, [0.8, 0.2], 0.95), places=6)  # RU in the model = direct CVaR
+        self.assertAlmostEqual(pyo.value(model.cvar), 58.0, places=6)
 
 
 class SaveLoad(unittest.TestCase):
