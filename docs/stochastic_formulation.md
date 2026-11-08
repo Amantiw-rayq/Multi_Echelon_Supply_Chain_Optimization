@@ -130,6 +130,28 @@ The size grows 30-fold: one scenario has about 3,600 variables, and the 30-scena
 
 At 30 scenarios HiGHS never finished its first step in any design. Gaps that size would swamp VSS and EVPI, so the owner chose to run the approved design on **CPLEX** (free academic licence) on another machine. HiGHS stays the solver for every earlier layer, so their logged results are unchanged. The solver is a setting (`config/data_config.json`, `stochastic.engine`); the model is the same.
 
+**CPLEX probe** (other machine, 12 cores, 16 GB, 30 minutes per solve; `results/stochastic/probe.csv`):
+
+| Problem | Best plan | Proven floor | Gap | Nodes |
+|---|---:|---:|---:|---:|
+| EV problem | 712,404.61 | 705,846.96 | 0.9% | 996,030 |
+| 5 scenarios | 717,319.60 | 695,669.13 | 3.0% | 15,106 |
+| 30 scenarios | 1,075,548.11 | 694,388.70 | 35.4% | 0 (still at the root) |
+
+CPLEX is far stronger than HiGHS on one or five scenarios, but the 30-scenario extensive form still never left its root. So the full run uses **group plans** (owner's decision S5), a form of sample-average approximation:
+
+1. Solve 3 small stochastic programs of 5 scenarios each. They are fixed in the config before any run, by a rule: each group has one outage scenario and one normal scenario from each quarter of total demand. Each group's scenarios get equal weight, so its outage scenario has 20% weight, as in the full set. A check confirms the rule on every run.
+2. **Score each group's commitments on all 30 scenarios,** with stage 1 fixed and each scenario's recourse solved on its own. That is the easy kind of solve, and it gives the plan's true expected cost.
+3. Start the 30-scenario search (4 hours) from the best-scoring plan. The best plan found is the SP plan.
+
+**Why this gives a valid answer.** A scored group plan is a plan anyone could follow, and its cost is measured on all 30 scenarios, not just its 5. The true SP optimum can only be cheaper. So **EEV's lower bound minus the SP plan's cost is a proven minimum VSS**, whatever the remaining gaps. The 30-scenario problem's proven floor still bounds how much more could be gained. `group_plans.csv` lists each group, its small-problem result, and its score on all 30.
+
+| Group | Outage scenario | Normal scenarios (quietest → busiest quarter) |
+|---|---|---|
+| 1 | 25: P1 down days 11–13, busiest month | 27, 18, 14, 22 |
+| 2 | 10: P2 down days 1–3 | 17, 4, 12, 11 |
+| 3 | 15: P1 down days 5–8 | 3, 24, 13, 16 |
+
 Whole booked trucks also turned out to matter for cost, not only for speed: relaxing them lowered the EV cost from at least 696k (proven bound) to 671k, so continuous booking would understate trucking by at least 3.7%. That's why booked trips stay whole (S2), and only short-notice extra trips are continuous (S1).
 
 ## 8. How it is checked
@@ -159,3 +181,4 @@ S2 shows the classic trap: the EV problem sees half a day of lost capacity, stil
 3. **Error growth is imposed** (1.25, D10), and outage probability and lengths are assumed (O1–O5), with no outage history.
 4. **Extra trips are continuous** (S1), which can understate short-notice trucking. The whole-truck re-evaluation measures how much for the SP and EEV plans. WS and EVPI are on the continuous model only, because a whole-truck WS would mean 30 full Layer 5 solves.
 5. **Solver limits:** values are reported with proven ranges, not as proven optima.
+6. **SP is a good plan, not a proven optimum:** it's the best of the group plans and the 30-scenario search. VSS is therefore reported as a proven minimum, plus the most that could possibly be gained beyond it.

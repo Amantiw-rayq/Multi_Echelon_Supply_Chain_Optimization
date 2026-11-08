@@ -208,6 +208,21 @@ class WholeTrucks(unittest.TestCase):
         self.assertEqual(failed(sv.validate_problem(inst, setup, res, one, whole, S, True)), [])
 
 
+class GroupPlans(unittest.TestCase):
+    def test_group_plans_are_scored_on_every_scenario(self):
+        """Example S1 with one-scenario groups. Group {low} picks 1 worker, which scores 47 on both scenarios (the EEV
+        plan). Group {high} picks 2 workers, which scores 40 on both: the SP plan, found without solving the full SP."""
+        e = EXAMPLES[0]
+        ev, eev = SOLVED[e.name][0], SOLVED[e.name][1]
+        out = ss.group_candidates(e.instance, e.setup, e.resources, e.scenarios, {**S, "group_seconds": 60}, [[1], [2]], eev)
+        scores = {g: scored.expected for g, ids, small, scored in out}
+        self.assertAlmostEqual(scores[1], 47.0, places=6)
+        self.assertAlmostEqual(scores[2], 40.0, places=6)
+        for g, ids, small, scored in out:
+            self.assertEqual(sorted(scored.runs), [1, 2])  # scored on all scenarios, not just the group
+            self.assertEqual(failed(sv.validate_problem(e.instance, e.setup, e.resources, e.scenarios, scored, S, True)), [])
+
+
 class SaveLoad(unittest.TestCase):
     def test_round_trip_keeps_plan_and_checks(self):
         e = EXAMPLES[1]

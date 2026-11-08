@@ -165,7 +165,10 @@
     "ev_seconds": 1800,
     "recourse_seconds": 120,
     "ws_seconds": 600,
-    "sp_seconds": 7200,
+    "sp_seconds": 14400,
+    "group_seconds": 1800,
+    "_groups_note": "Owner's choice after the CPLEX probe (30-scenario SP stuck at the root): 3 groups of 5, each one outage scenario plus one normal scenario from each demand quarter (sorted by total demand), fixed before any run. Each group's plan is scored on all 30 scenarios.",
+    "candidate_groups": [[25, 27, 18, 14, 22], [10, 17, 4, 12, 11], [15, 3, 24, 13, 16]],
     "whole_truck_check": true,
     "results_dir": "results/stochastic"
   },

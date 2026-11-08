@@ -217,5 +217,6 @@
   "test_tree_has_root_and_thirty_leaves": ["Scenario tree table.", "1 root and 30 leaves.", "The two-stage tree is as described."],
   "test_unknown_engine_rejected": ["Solver engine 'nonesuch'.", "ValueError.", "Only known solvers can be chosen."],
   "test_missing_cplex_explains_itself": ["CPLEX requested where it isn't installed.", "RuntimeError naming the cplex executable.", "A missing solver gives a clear message."],
-  "test_whole_truck_reevaluation": ["No owned fleet; 8 cases; trips 5 and 7; premium 20.", "Continuous recourse 137.6; whole-truck re-evaluation 156.", "The whole-truck re-evaluation measures what continuous truck recourse (S1) leaves out."]
+  "test_whole_truck_reevaluation": ["No owned fleet; 8 cases; trips 5 and 7; premium 20.", "Continuous recourse 137.6; whole-truck re-evaluation 156.", "The whole-truck re-evaluation measures what continuous truck recourse (S1) leaves out."],
+  "test_group_plans_are_scored_on_every_scenario": ["Example S1 with one-scenario groups {low} and {high}.", "Group plans score 47 and 40 on both scenarios; 40 is the SP plan.", "Small-group plans are scored on every scenario, so the best is a valid stochastic plan."]
 }

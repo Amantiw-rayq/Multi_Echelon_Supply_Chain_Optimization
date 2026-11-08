@@ -141,7 +141,30 @@ def solve_sp(inst, setup, res, scenarios, s, start=None):
         raise RuntimeError(f"The stochastic program found no plan: {r.status}")
     runs = {sid: Run(b, r) for sid, b in blocks.items()}
     return Problem("SP", runs, r.objective, r.bound if r.bound is not None else float("-inf"), sm.stage1_values(sp), r,
-                   note="EEV plan kept: the search found nothing cheaper" if kept_start else "", extra={"model": sp})
+                   note=f"{start.name} kept: the search found nothing cheaper" if kept_start else "", extra={"model": sp})
+
+
+def group_candidates(inst, setup, res, scenarios, s, groups, eev):
+    """Candidate stage-1 plans from small groups of scenarios (sample-average approximation).
+
+    Each group is solved as its own small stochastic program (equal weights within the group, started from
+    the EV plan), and the commitments it picks are then scored exactly on ALL scenarios with evaluate().
+    A candidate's score is the true expected cost of a plan anyone could follow, so the best score is a
+    valid SP plan, and EEV minus it is a proven minimum VSS. Groups are fixed in the config before any run.
+    Returns [(group number, group ids, small-SP Problem, scored Problem)].
+    """
+    by_id = {x.id: x for x in scenarios}
+    out = []
+    for g, ids in enumerate(groups, start=1):
+        members = [by_id[i] for i in ids if i in by_id]
+        if not members:
+            continue
+        sub = [replace(m, probability=1.0 / len(members)) for m in members]
+        start = Problem("EEV on group", {m.id: eev.runs[m.id] for m in members}, sum(x.probability * scenario_cost(eev.runs[x.id]) for x in sub), 0.0, eev.stage1)
+        small = solve_sp(inst, setup, res, sub, {**s, "sp_seconds": s["group_seconds"]}, start=start)
+        scored = evaluate(inst, setup, res, scenarios, small.stage1, s, name=f"Group {g} plan")
+        out.append((g, [m.id for m in members], small, scored))
+    return out
 
 
 def scenario_cost(run):

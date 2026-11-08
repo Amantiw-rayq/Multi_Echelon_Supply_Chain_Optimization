@@ -75,6 +75,19 @@ def scenario_checks(config, scenarios, tables, inst):
     horizon_days = set(tables["calendar"].query("period == 'horizon'")["day"].astype(int))
     add("scenarios cover only the 21 planning days, never history", set(ds["day"].astype(int)) == horizon_days)
     add("scenario demand is never negative", (ds["demand_cases"] >= 0).all())
+
+    # Candidate groups: fixed before any run by a mechanical rule (owner's choice of 3 groups).
+    groups = config["stochastic"].get("candidate_groups", [])
+    if groups:
+        by_id = {s.id: s for s in scenarios}
+        normal = sorted((s for s in scenarios if not s.outage), key=lambda s: sum(s.demand.values()))
+        q = len(normal) // 4
+        quarter = {s.id: min(i // q, 3) for i, s in enumerate(normal)}
+        flat = [i for g in groups for i in g]
+        add("candidate groups use known scenarios, none twice", set(flat) <= set(by_id) and len(flat) == len(set(flat)), f"{len(groups)} groups")
+        ok = all(sum(1 for i in g if by_id[i].outage) == 1 and sorted(quarter[i] for i in g if not by_id[i].outage) == [0, 1, 2, 3] for g in groups)
+        add("each candidate group has one outage scenario and one normal scenario from each demand quarter", ok,
+            "; ".join(" ".join(str(i) for i in g) for g in groups))
     return out
 
 
@@ -134,6 +147,24 @@ def report_problems(inst, setup, res, scenarios, s, probs, out_dir):
             rounding.append({"Problem": name, "Scenario": scen.id, "Probability": scen.probability, **sv.rounding(inst, res, probs[name].runs[scen.id].model)})
     rounding = pd.DataFrame(rounding)
     csv(rounding, out_dir / "truck_rounding.csv")
+    # Group plans (sample-average approximation): each scored on every scenario.
+    groups = []
+    for name in sorted(n for n in probs if n.startswith("Group ")):
+        p = probs[name]
+        for sid, c in sv.validate_problem(inst, setup, res, scenarios, p, s, shared_stage1=True):
+            checks.append(Check(f"{name}: {c.group}", c.name + ("" if sid == "all" else f" (scenario {sid})"), c.passed, c.detail))
+        meta = p.extra.get("meta", {})
+        groups.append({"Plan": name, "Group scenarios": " ".join(str(i) for i in meta.get("scenarios", [])), "Small problem objective": meta.get("small_objective"),
+                       "Small problem bound": meta.get("small_bound"), "Small problem status": meta.get("small_status"),
+                       "Expected cost on all scenarios": p.expected, "Saving vs EEV": probs["EEV"].expected - p.expected,
+                       "Proven minimum saving vs EEV (EEV lower bound - plan cost)": probs["EEV"].lower - p.expected})
+        checks.append(Check("Group plans", f"{name} costs no more than SP's plan (SP starts from the best plan)", probs["SP"].expected <= p.expected + 1e-6, f"group plan {p.expected:,.2f}, SP {probs['SP'].expected:,.2f}"))
+    if groups:
+        csv(pd.DataFrame(groups), out_dir / "group_plans.csv")
+        vals["Best group plan"] = min(g["Expected cost on all scenarios"] for g in groups)
+        vals["VSS proven minimum"] = vals["VSS low"]  # EEV's lower bound minus the SP plan's cost: holds whatever the gaps
+        csv(pd.DataFrame([{"Measure": k, "Value": v} for k, v in vals.items()]), out_dir / "values.csv")
+
     measures = []
     for name in ("EEV", "SP", "WS"):
         part = rounding[rounding["Problem"] == name]
@@ -181,7 +212,7 @@ def main():
     s["shift_tiebreak"] = config["integrated"]["shift_tiebreak"]
     if args.engine:
         s["engine"] = args.engine
-    for k in ("ev_seconds", "recourse_seconds", "ws_seconds", "sp_seconds"):
+    for k in ("ev_seconds", "recourse_seconds", "ws_seconds", "sp_seconds", "group_seconds"):
         s[k] = s[k] * args.seconds_scale
     results = ROOT / s["results_dir"]
     out_dir = results / args.out if args.out else results
@@ -223,8 +254,16 @@ def main():
         ws = ss.wait_and_see(inst, setup, res, scenarios, s)
         print(f"WS {ws.expected:,.2f}, bound {ws.lower:,.2f}", flush=True)
         probs = {"EV": ev, "EEV": eev, "WS": ws}
+        best_start = eev
+        for g, ids, small, scored in ss.group_candidates(inst, setup, res, scenarios, s, s.get("candidate_groups", []), eev):
+            print(f"Group {g} {ids}: small problem {small.expected:,.2f} ({small.report.status}); scored on all {len(scenarios)} scenarios: {scored.expected:,.2f} {scored.note}", flush=True)
+            scored.extra["group"] = {"group": g, "scenarios": ids, "small_objective": small.expected, "small_bound": small.lower, "small_status": small.report.status}
+            probs[f"Group {g} plan"] = scored
+            if scored.expected < best_start.expected:
+                best_start = scored
         if not args.skip_sp:
-            sp = ss.solve_sp(inst, setup, res, scenarios, s, start=eev)
+            print(f"SP search starts from: {best_start.name} ({best_start.expected:,.2f})", flush=True)
+            sp = ss.solve_sp(inst, setup, res, scenarios, s, start=best_start)
             print(f"SP {sp.expected:,.2f}, bound {sp.lower:,.2f} ({sp.report.status}) {sp.note}", flush=True)
             probs["SP"] = sp
             if s.get("whole_truck_check", True):
@@ -232,11 +271,12 @@ def main():
                     probs[f"{name} whole trucks"] = ss.evaluate(inst, setup, res, scenarios, plan, s, name=f"{name} whole trucks", whole=True)
                     print(f"{name} plan with whole trucks: {probs[f'{name} whole trucks'].expected:,.2f} {probs[f'{name} whole trucks'].note}", flush=True)
         for name, p in probs.items():
-            p.extra["meta"] = meta
-            sr.save_problem(p, plans / f"{name.lower().replace(' ', '_')}.json.gz", meta)
+            p.extra["meta"] = {**meta, **p.extra.get("group", {})}
+            sr.save_problem(p, plans / f"{name.lower().replace(' ', '_')}.json.gz", p.extra["meta"])
     elif (plans / "sp.json.gz").exists():
         probs = {n: sr.load_problem(plans / f"{n.lower()}.json.gz", inst, setup, res, scenarios, s) for n in PROBLEMS}
-        for n in ("EEV whole trucks", "SP whole trucks"):
+        extras = ["EEV whole trucks", "SP whole trucks"] + [f"Group {g} plan" for g in range(1, len(s.get("candidate_groups", [])) + 1)]
+        for n in extras:
             path = plans / f"{n.lower().replace(' ', '_')}.json.gz"
             if path.exists():
                 probs[n] = sr.load_problem(path, inst, setup, res, scenarios, s)

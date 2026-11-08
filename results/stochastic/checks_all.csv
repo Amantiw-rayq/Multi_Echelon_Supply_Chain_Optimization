@@ -13,6 +13,8 @@ Scenarios,scenario forecasts equal the demand every earlier layer used,True,larg
 Scenarios,forecast is the same in every scenario,True,
 Scenarios,"scenarios cover only the 21 planning days, never history",True,
 Scenarios,scenario demand is never negative,True,
+Scenarios,"candidate groups use known scenarios, none twice",True,3 groups
+Scenarios,each candidate group has one outage scenario and one normal scenario from each demand quarter,True,25 27 18 14 22; 10 17 4 12 11; 15 3 24 13 16
 Hand examples,S1 uncertain demand: staff for the high case: EV = 32,True,obtained 32.000000
 Hand examples,S1 uncertain demand: staff for the high case: EEV = 47,True,obtained 47.000000
 Hand examples,S1 uncertain demand: staff for the high case: WS = 36,True,obtained 36.000000
