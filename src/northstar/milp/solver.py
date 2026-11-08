@@ -103,15 +103,22 @@ def _solve_gurobi(model, time_limit, gap, threads, max_nodes, options, warmstart
     return MILPReport(status, g.Status == 2, has_solution, objective, bound, relative, nodes, seconds)
 
 
+_LOG_COUNTER = [0]  # numbers the CPLEX logs written by this process
+
+
 def _solve_cplex(model, time_limit, gap, threads, max_nodes, options, warmstart):
     """The same report from CPLEX, by running the cplex executable (CPLEX Optimization Studio) through Pyomo.
 
     The executable is used rather than CPLEX's Python package, whose builds are tied to particular Python
     versions. The best bound and node count are read from CPLEX's own log, since the solution file
     doesn't always carry them.
+
+    Every solve's CPLEX log is kept, never deleted, in results/solver_logs/ (or the folder named by the
+    NORTHSTAR_SOLVER_LOGS environment variable), named by date, time and a counter.
     """
+    import os
     import re
-    import tempfile
+    from datetime import datetime
     from pathlib import Path
 
     from pyomo.opt import TerminationCondition as TC
@@ -131,12 +138,14 @@ def _solve_cplex(model, time_limit, gap, threads, max_nodes, options, warmstart)
     for k, v in (options or {}).items():
         if not k.startswith("mip_heuristic"):  # HiGHS-only settings are skipped
             opt.options[k] = v
-    log = Path(tempfile.mkstemp(suffix="_cplex.log")[1])
+    log_dir = Path(os.environ.get("NORTHSTAR_SOLVER_LOGS") or Path(__file__).resolve().parents[3] / "results" / "solver_logs")
+    log_dir.mkdir(parents=True, exist_ok=True)
+    _LOG_COUNTER[0] += 1
+    log = log_dir / f"cplex_{datetime.now():%Y-%m-%d_%H%M%S}_{os.getpid()}_{_LOG_COUNTER[0]:03d}.log"
     start = time.perf_counter()
     results = opt.solve(model, load_solutions=False, warmstart=warmstart, tee=False, logfile=str(log))
     seconds = time.perf_counter() - start
-    text = log.read_text(errors="replace") if log.exists() else ""
-    log.unlink(missing_ok=True)
+    text = log.read_text(errors="replace") if log.exists() else ""  # kept on disk for the record
 
     tc = results.solver.termination_condition
     status = {TC.optimal: "optimal", TC.maxTimeLimit: "maxTimeLimit", TC.infeasible: "infeasible", TC.unbounded: "unbounded"}.get(tc, str(tc))
