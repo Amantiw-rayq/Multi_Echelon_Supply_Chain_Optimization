@@ -117,6 +117,20 @@ Decided by the owner on 2026-11-07, before any code was written:
 
 Defaults that follow from the deck and earlier rulings, with no new choice: overtime only on a day with an open shift (A4), capped at 4 hours, with a full crew; a truck is busy for 2L days on a lane with lead time L; whole trips replace the per-case share of trip cost (F6), so trucking isn't paid twice.
 
+## Additional Task 1: late delivery and customer churn
+
+Decided by the owner on 2026-11-08, before the code was written:
+
+| Topic | Decision |
+|---|---|
+| Name | "Additional Task 1", not Task 7 |
+| Grace period and costs | Up to 3 days late. Penalties 0/2/4/7 CU per case; churn probabilities 0/2/5/12%. Illustrative assumptions from the brief, configurable |
+| CLV | Synthetic: 4 x contribution margin per case (market price minus mean unit cost), about 104 CU for Food and 188-196 CU for Household. 12 x margin as the sensitivity |
+| End of horizon | DC-to-market shipments sent within the horizon may arrive up to 3 days after it, only to serve outstanding demand due in the last days. Replaced an earlier rule (late deliveries backed by day-21 market stock) that turned out never to be used |
+| Scope | All layers through the shared model core, switched off by default; sensitivity on 4b |
+| Siloed baseline | Unchanged |
+| Fill rate | The 95% constraint applies to the eventual fill rate (delivered within the grace period), per market, unchanged in form. On-time fill rate reported separately |
+
 ## Project conventions
 
 | Topic | Decision |

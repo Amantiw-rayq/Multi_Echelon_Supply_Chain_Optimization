@@ -19,6 +19,17 @@ class LPOptions:
     dock: bool = False  # deck slide 4: limit on daily inbound receipts
     trip_cost_share: bool = False  # add cost_per_trip / truck capacity to the per-case cost
     ending_stock: bool = False  # stock on the last day must reach each node's target
+    late_delivery: bool = False  # Additional Task 1: demand may be met up to the grace period late
+
+
+@dataclass(frozen=True)
+class LateDelivery:
+    """Parameters for late delivery (Additional Task 1). Index k = days late, 0 = on time."""
+
+    grace: int  # most days late a unit may be delivered
+    penalty: tuple  # CU per case delivered k days late
+    churn: tuple  # probability a case delivered k days late costs its customer
+    clv: dict  # (market, family) -> customer lifetime value, CU per affected case (synthetic)
 
 
 @dataclass(frozen=True)
@@ -52,6 +63,7 @@ class LPInstance:
     overtime_cost: dict = field(default_factory=dict)  # plant -> CU per line hour
     ending_stock: dict = field(default_factory=dict)  # (node, family) -> minimum cases on the last day
     options: LPOptions = LPOptions()
+    late: LateDelivery = None  # set when options.late_delivery is on
 
     @property
     def horizon(self):
@@ -70,8 +82,16 @@ class LPInstance:
         return [a for a, lane in self.lanes.items() if lane.origin == node]
 
     def can_ship(self, lane_id, day):
-        """A shipment is allowed only if it arrives within the horizon."""
-        return day + self.lanes[lane_id].lead_time <= self.horizon
+        """A shipment is allowed only if it arrives within the horizon.
+
+        With late delivery (Additional Task 1, owner's choice), a shipment into a market may arrive up to
+        `grace` days after the horizon, but only to serve demand due in the last days that is still
+        outstanding (enforced in the model). Plant-to-DC shipments keep the horizon cut-off.
+        """
+        limit = self.horizon
+        if self.options.late_delivery and self.late is not None and self.lanes[lane_id].dest in self.markets:
+            limit += self.late.grace
+        return day + self.lanes[lane_id].lead_time <= limit
 
 
 def _nearest_dc_pipeline(config, tables, demand):
@@ -157,3 +177,29 @@ def load_instance(root, config, options=None, tightness=None, initial_pipeline=N
         ending_stock={(r.node_id, r.product_id): float(r.safety_stock_cases) for r in inventory.itertuples()},
         options=options,
     )
+
+
+def with_late_delivery(inst, config, penalty_multiplier=1.0, churn_multiplier=1.0, clv_margin_multiple=None):
+    """The same instance with late delivery switched on (Additional Task 1).
+
+    CLV is synthetic (owner's choice): a multiple of the contribution margin per case, where margin =
+    the market's real M5 price (the shortage penalty) minus the family's mean unit production cost.
+    It is an aggregate expected-churn proxy, not customer-level data.
+    """
+    from dataclasses import replace
+
+    cfg = config["late_delivery"]
+    if not inst.options.market_stock:
+        raise ValueError("Late delivery needs market stock (ruling A7): late cases are served from stock held at the market.")
+    multiple = cfg["clv_margin_multiple"] if clv_margin_multiple is None else clv_margin_multiple
+    mean_cost = {f: sum(inst.unit_cost[p, f] for p in inst.plants) / len(inst.plants) for f in inst.families}
+    clv = {(m, f): multiple * (inst.shortage_penalty[m, f] - mean_cost[f]) for m in inst.markets for f in inst.families}
+    late = LateDelivery(
+        grace=int(cfg["grace_days"]),
+        penalty=tuple(penalty_multiplier * float(v) for v in cfg["penalty_per_case"]),
+        churn=tuple(min(1.0, churn_multiplier * float(v)) for v in cfg["churn_probability"]),
+        clv=clv,
+    )
+    if len(late.penalty) != late.grace + 1 or len(late.churn) != late.grace + 1:
+        raise ValueError("penalty_per_case and churn_probability need one value per delay, 0 to grace_days")
+    return replace(inst, options=replace(inst.options, late_delivery=True), late=late)

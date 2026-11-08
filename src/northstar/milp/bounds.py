@@ -29,10 +29,12 @@ def earliest_arrival(inst, plant):
 def need_limit(inst, plant, family, day, reach=None):
     """Most cases of a batch made on this day that can ever serve a purpose."""
     reach = earliest_arrival(inst, plant) if reach is None else reach
+    # With late delivery, a case arriving on day a can still serve demand due up to `grace` days before a.
+    grace = inst.late.grace if (inst.options.late_delivery and inst.late is not None) else 0
     total = 0.0
     for k in inst.markets:
         if k in reach:
-            total += sum(inst.demand[k, family, t] for t in inst.periods if t >= day + reach[k])
+            total += sum(inst.demand[k, family, t] for t in inst.periods if t >= day + reach[k] - grace)
     if inst.options.ending_stock:
         total += sum(inst.ending_stock.get((n, family), 0.0) for n in inst.stock_nodes if n in reach and day + reach[n] <= inst.horizon)
     return total

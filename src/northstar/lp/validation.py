@@ -82,16 +82,19 @@ def validate_solution(inst, sol, tolerance=TOL, cross_check_objective=None):
     add("Inventory conservation", "all cases are accounted for over the horizon", abs(gap) <= tolerance * 100, f"cases in {total_in:,.2f}, sold {delivered_out:,.2f}, ending stock {end_stock:,.2f}, gap {gap:.2e}")
 
     # Demand satisfaction at each market and day.
-    worst, worst_cap = 0.0, 0.0
-    for k in inst.markets:
-        for f in F:
-            for t in T:
-                got = received.get((k, f, t), 0.0)
-                change = stock.get((k, f, t), 0.0) - stock_before(k, f, t) if inst.options.market_stock else 0.0
-                worst = max(worst, abs(got + short[k, f, t] - change - inst.demand[k, f, t]))
-                worst_cap = max(worst_cap, short[k, f, t] - inst.demand[k, f, t])
-    add("Demand satisfaction", "served + lost sales = demand, every market and day", worst <= tolerance, f"largest gap {worst:.2e} cases")
-    add("Demand satisfaction", "lost sales never exceed demand", worst_cap <= tolerance, f"largest excess {worst_cap:.2e}")
+    if inst.options.late_delivery:
+        checks.extend(_late_delivery_checks(inst, sol, received, stock, stock_before, short, tolerance))
+    else:
+        worst, worst_cap = 0.0, 0.0
+        for k in inst.markets:
+            for f in F:
+                for t in T:
+                    got = received.get((k, f, t), 0.0)
+                    change = stock.get((k, f, t), 0.0) - stock_before(k, f, t) if inst.options.market_stock else 0.0
+                    worst = max(worst, abs(got + short[k, f, t] - change - inst.demand[k, f, t]))
+                    worst_cap = max(worst_cap, short[k, f, t] - inst.demand[k, f, t])
+        add("Demand satisfaction", "served + lost sales = demand, every market and day", worst <= tolerance, f"largest gap {worst:.2e} cases")
+        add("Demand satisfaction", "lost sales never exceed demand", worst_cap <= tolerance, f"largest excess {worst_cap:.2e}")
 
     # Capacity.
     overtime = {(r.node_id, r.day): r.hours for r in sol.overtime.itertuples()}
@@ -119,8 +122,32 @@ def validate_solution(inst, sol, tolerance=TOL, cross_check_objective=None):
     # Transportation timing.
     table_gap = (sol.shipments["arrival_day"] - sol.shipments["ship_day"] - sol.shipments["lane_id"].map(lambda a: inst.lanes[a].lead_time)).abs().max()
     add("Transportation timing", "every arrival is exactly L days after dispatch", table_gap == 0, f"largest gap {table_gap} days")
-    late = sol.shipments[sol.shipments["arrival_day"] > inst.horizon]["cases"].sum()
-    add("Transportation timing", "no cases are sent that would arrive after the horizon", late <= tolerance, f"{late:.4f} cases")
+    after = sol.shipments[sol.shipments["arrival_day"] > inst.horizon]
+    if inst.options.late_delivery:
+        # Only into markets, within the grace period, and exactly what is handed to late customers.
+        wrong = after[(~after["dest"].isin(inst.markets)) | (after["arrival_day"] > inst.horizon + inst.late.grace)]["cases"].sum()
+        add("Transportation timing", "shipments arriving after the horizon go only to markets, within the grace period", wrong <= tolerance, f"{wrong:.4f} cases")
+        dl = sol.deliveries
+        post_deliv = dl[dl["delivery_day"] > inst.horizon].groupby(["node_id", "product_id", "delivery_day"])["cases"].sum() if dl is not None else {}
+        post_arr = after.groupby(["dest", "product_id", "arrival_day"])["cases"].sum()
+        worst_gap, worst_cum = 0.0, 0.0
+        for k in inst.markets:
+            for f in inst.families:
+                arrived = delivered = 0.0
+                for day in range(inst.horizon + 1, inst.horizon + inst.late.grace + 1):
+                    arrived += post_arr.get((k, f, day), 0.0)
+                    delivered += post_deliv.get((k, f, day), 0.0) if len(post_deliv) else 0.0
+                    worst_cum = max(worst_cum, delivered - arrived)
+                worst_gap = max(worst_gap, abs(arrived - delivered))
+        add("Transportation timing", "after the horizon, deliveries never exceed arrivals so far", worst_cum <= tolerance, f"largest excess {worst_cum:.2e} cases")
+        add("Transportation timing", "after the horizon, everything that arrives goes to late customers (no dumping)", worst_gap <= tolerance, f"largest gap {worst_gap:.2e} cases")
+        if inst.options.dock:
+            per_day = after.groupby(["dest", "arrival_day"])["cases"].sum()
+            over = max([v - inst.dock[k] for (k, day), v in per_day.items()], default=0.0)
+            add("Capacity", "dock receipts after the horizon are within capacity", over <= tolerance, f"largest excess {over:.2f} cases")
+    else:
+        late = after["cases"].sum()
+        add("Transportation timing", "no cases are sent that would arrive after the horizon", late <= tolerance, f"{late:.4f} cases")
     add("Transportation timing", "no shipment is dated outside the horizon", sol.shipments["ship_day"].between(T[0], T[-1]).all())
 
     in_transit_low, end_in_transit = 0.0, 0.0
@@ -132,7 +159,11 @@ def validate_solution(inst, sol, tolerance=TOL, cross_check_objective=None):
             in_transit_low = min(in_transit_low, min(cumulative.values()))
             end_in_transit += cumulative[T[-1]]
     add("Transportation timing", "cases in transit are never negative", in_transit_low >= -tolerance, f"lowest {in_transit_low:.2e}")
-    add("Transportation timing", "nothing is left in transit at the end of the horizon", end_in_transit <= tolerance, f"{end_in_transit:.4f} cases")
+    if inst.options.late_delivery:
+        backlog_in_transit = after["cases"].sum()
+        add("Transportation timing", "the only cases in transit at the end are backlog shipments", abs(end_in_transit - backlog_in_transit) <= tolerance * 10, f"in transit {end_in_transit:.4f}, backlog shipments {backlog_in_transit:.4f}")
+    else:
+        add("Transportation timing", "nothing is left in transit at the end of the horizon", end_in_transit <= tolerance, f"{end_in_transit:.4f} cases")
 
     # Earliest possible service, derived from stock and lead times without using the solver's numbers.
     reach = _earliest_supply_limit(inst)
@@ -158,6 +189,7 @@ def validate_solution(inst, sol, tolerance=TOL, cross_check_objective=None):
         + sum(inst.lanes[r.lane_id].unit_cost * r.cases for r in sol.shipments.itertuples())
         + sum(inst.shortage_penalty[k, f] * short[k, f, t] for k in inst.markets for f in F for t in T)
         + sum(inst.overtime_cost[r.node_id] * r.hours for r in sol.overtime.itertuples())
+        + _late_costs(inst, sol)
     )
     gap = abs(recomputed - sol.objective)
     add("Objective", "objective matches a recalculation from the tables", gap <= max(1e-3, 1e-7 * abs(sol.objective)), f"solver {sol.objective:,.4f}, recalculated {recomputed:,.4f}")
@@ -181,6 +213,46 @@ def _earliest_supply_limit(inst):
             pipeline = sum(c for (a, g, d), c in inst.initial_pipeline.items() if g == f and inst.lanes[a].dest == k and d in days)
             limits[(k, f)] = {"days": days, "cases": pipeline}
     return limits
+
+
+def _late_costs(inst, sol):
+    """Late-delivery penalty plus expected churn, from the deliveries table. Zero without late delivery."""
+    if not inst.options.late_delivery or sol.deliveries is None:
+        return 0.0
+    total = 0.0
+    for r in sol.deliveries.itertuples():
+        if not 0 <= r.delay <= inst.late.grace:
+            return float("nan")  # an impossible delay can't be costed; the cost check then fails, as it should
+        total += (inst.late.penalty[r.delay] + inst.late.churn[r.delay] * inst.late.clv[r.node_id, r.product_id]) * r.cases
+    return total
+
+
+def _late_delivery_checks(inst, sol, received, stock, stock_before, short, tolerance):
+    """Demand accounting with late delivery (Additional Task 1), from the tables alone."""
+    out = []
+    add = lambda name, passed, detail="": out.append(Check("Demand satisfaction", name, bool(passed), str(detail)))
+    dl = sol.deliveries
+    T, F, H, G = inst.periods, inst.families, inst.horizon, inst.late.grace
+    add("deliveries table is present", dl is not None)
+    if dl is None:
+        return out
+    add("no unit is delivered before its due date", dl["delay"].min() >= 0 and (dl["delivery_day"] >= dl["due_day"]).all(), f"smallest delay {dl['delay'].min()}")
+    late_beyond = dl[dl["delay"] > G]["cases"].sum()
+    add("no unit is delivered beyond the grace period", late_beyond <= tolerance and dl["delay"].max() <= G, f"{late_beyond:.4f} cases beyond {G} days")
+    add("no delivery is negative", dl["cases"].min() >= -tolerance, f"smallest {dl['cases'].min():.2e}")
+    by_due = dl.groupby(["node_id", "product_id", "due_day"])["cases"].sum()
+    split_gap = max(abs(by_due.get((k, f, d), 0.0) + short[k, f, d] - inst.demand[k, f, d]) for k in inst.markets for f in F for d in T)
+    add("every unit of demand is delivered once or lost, never both and never twice", split_gap <= tolerance, f"largest gap {split_gap:.2e} cases")
+    add("lost sales never exceed demand", max(short[k, f, d] - inst.demand[k, f, d] for k in inst.markets for f in F for d in T) <= tolerance)
+    handed = dl[dl["delivery_day"] <= H].groupby(["node_id", "product_id", "delivery_day"])["cases"].sum()
+    worst = 0.0
+    for k in inst.markets:
+        for f in F:
+            for t in T:
+                change = stock.get((k, f, t), 0.0) - stock_before(k, f, t)
+                worst = max(worst, abs(change - received.get((k, f, t), 0.0) + handed.get((k, f, t), 0.0)))
+    add("market stock changes by arrivals minus deliveries, every market and day", worst <= tolerance, f"largest gap {worst:.2e} cases")
+    return out
 
 
 def summarize(checks):

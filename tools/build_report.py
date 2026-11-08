@@ -232,6 +232,19 @@ def build():
 {fig("results/integrated/figures/truck_loads.png", "Integrated plan: trips per lane and day, and how full they ran.")}
 {fig("results/integrated/figures/workforce.png", "Integrated plan: workers per shift.")}</section>""")
 
+    late_dir = R / "late_delivery"
+    if (late_dir / "base_case.csv").exists():
+        lb = pd.read_csv(late_dir / "base_case.csv")
+        ls = pd.read_csv(late_dir / "sensitivity_4b.csv")
+        lb_rows = [[html.escape(r["Plan"]), money(r["Total objective"]), pct(r["On-time fill rate"], 2), pct(r["Eventual fill rate"], 2), money(r["Late cases"], 1), money(r["Lost"], 1),
+                    money(r["Total late-delivery penalty"]), money(r["Total expected churn cost"]), money(r["Total lost-sales penalty"])] for r in lb.to_dict("records")]
+        ls_rows = [[html.escape(r["Case"]), money(r["Total objective"]), pct(r["On-time fill rate"], 2), money(r["Late cases"], 1), money(r["Lost cases"], 1), money(r["Late-delivery cost"]), money(r["Expected churn cost"])] for r in ls.to_dict("records")]
+        S.append(f"""<section class="chapter"><h2>10b. Additional Task 1: late delivery and customer churn</h2>
+<p>Demand may now be met up to <b>3 days late</b> instead of being lost, at an immediate penalty (0/2/4/7 CU per case) plus an <b>expected churn cost</b> (churn probability 0/2/5/12% × a synthetic customer lifetime value of 4 × the contribution margin per case). Demand not met within 3 days is still lost, with the unchanged lost-sales penalty, and the 95% target now measures eventual fulfilment. Penalties, probabilities and CLV are illustrative assumptions, not market data. With the option off, every earlier result is reproduced exactly.</p>
+{table(lb_rows, ["Plan", "Objective", "On-time fill", "Eventual fill", "Late cases", "Lost", "Late penalty", "Expected churn", "Lost-sales cost"], (1, 2, 3, 4, 5, 6, 7, 8))}
+<h3>Sensitivity on 4b (one change at a time)</h3>{table(ls_rows, ["Case", "Objective", "On-time fill", "Late cases", "Lost cases", "Late penalty", "Expected churn"], (1, 2, 3, 4, 5, 6))}
+<p class="small">Details, formulation and limits: <code>docs/late_delivery.md</code>.</p></section>""")
+
     S.append(f"""<section class="chapter"><h2>11. Your decisions, in one place</h2>
 {table([
     ["D1–D7", "Layer 4 defaults (4a setups take no line time; no carry-over in 4a; 4b pays only changeovers; free final state; same-day round trips allowed; overtime can cover changeovers; one line per plant)", "Approved"],
@@ -244,6 +257,7 @@ def build():
     ["P4", "Preset with unit cost at 70% of price", "Set by you"],
     ["T1–T5", "Layer 5: labor-hours rule; workers at the plant; premium 600 on top; no lane limits; shift tie-break", "Set by you"],
     ["Solve effort", "About an hour for Layer 5, base case only", "Set by you"],
+    ["Additional Task 1", "Late delivery up to 3 days; penalties 0/2/4/7; churn 0/2/5/12%; CLV 4 x margin; backlog shipments after day 21; all layers, sensitivity on 4b; baseline unchanged", "Set by you"],
     ["Course requirements", "Revised simplex, HiGHS and interior-point benchmarks", "Confirmed"],
     ["Dates", "Schedule stays in relative weeks", "Confirmed"],
 ], ["Item", "Decision", "Status"])}</section>""")

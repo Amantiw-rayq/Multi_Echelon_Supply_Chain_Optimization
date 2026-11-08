@@ -1,6 +1,6 @@
 COMMAND: C:\Users\Jayaram\Downloads\matheconproject\.venv\Scripts\python.exe run_simplex.py
 EXIT CODE: 0
-SECONDS: 92.7
+SECONDS: 95.0
 
                                  Example Hand answer Revised simplex Match
           E1 lead times force a shortage      1120.0          1120.0   Yes
@@ -18,23 +18,23 @@ small: 95 rows, 62 variables
 medium: 355 rows, 392 variables
 full: 1027 rows, 1260 variables
 MATLAB:   case                 method  status     objective  iterations  seconds
- small MATLAB revised simplex optimal  65005.615527          42 0.087112
-medium MATLAB revised simplex optimal 172009.394112         739 2.593127
+ small MATLAB revised simplex optimal  65005.615527          42 0.098129
+medium MATLAB revised simplex optimal 172009.394112         739 2.634242
 Solving small with revised simplex...
 Solving medium with revised simplex...
 Solving full with revised simplex...
   Case                                 Solver  Status     Objective  Iterations  Median seconds
- small Revised simplex (Python, from scratch) optimal  65005.615527        43.0        0.014344
- small                          HiGHS simplex optimal  65005.615527         NaN        0.012187
- small                   HiGHS interior point optimal  65005.615527         NaN        0.014013
- small                 MATLAB revised simplex optimal  65005.615527        42.0        0.087112
-medium Revised simplex (Python, from scratch) optimal 172009.394112       269.0        1.264615
-medium                          HiGHS simplex optimal 172009.394112         NaN        0.042240
-medium                   HiGHS interior point optimal 172009.394112         NaN        0.046578
-medium                 MATLAB revised simplex optimal 172009.394112       739.0        2.593127
-  full Revised simplex (Python, from scratch) optimal 534614.331395       779.0       65.164749
-  full                          HiGHS simplex optimal 534614.331395         NaN        0.118161
-  full                   HiGHS interior point optimal 534614.331395         NaN        0.127787
+ small Revised simplex (Python, from scratch) optimal  65005.615527        43.0        0.012836
+ small                          HiGHS simplex optimal  65005.615527         NaN        0.011523
+ small                   HiGHS interior point optimal  65005.615527         NaN        0.013788
+ small                 MATLAB revised simplex optimal  65005.615527        42.0        0.098129
+medium Revised simplex (Python, from scratch) optimal 172009.394112       269.0        1.231843
+medium                          HiGHS simplex optimal 172009.394112         NaN        0.041533
+medium                   HiGHS interior point optimal 172009.394112         NaN        0.047188
+medium                 MATLAB revised simplex optimal 172009.394112       739.0        2.634242
+  full Revised simplex (Python, from scratch) optimal 534614.331395       779.0       63.690480
+  full                          HiGHS simplex optimal 534614.331395         NaN        0.108836
+  full                   HiGHS interior point optimal 534614.331395         NaN        0.134778
   Case              Reference  Objective difference  Largest variable difference  Variables that differ  Reference is feasible and same cost
  small          HiGHS simplex          0.000000e+00                 2.273737e-12                      0                                 True
  small MATLAB revised simplex          5.093170e-11                 2.160050e-12                      0                                 True

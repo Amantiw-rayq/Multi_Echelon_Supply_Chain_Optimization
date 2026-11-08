@@ -100,7 +100,7 @@ def build_integrated(inst, setup, res, workforce=True, trucks=True, m_kind="tigh
     m.cost_premium = m.cost_premium if trucks else pyo.Expression(expr=0.0)
     m.del_component(m.total_cost)
     m.total_cost = pyo.Objective(
-        expr=m.cost_production + m.cost_holding + m.cost_transport + m.cost_shortage + m.cost_overtime + m.cost_setup + m.cost_labor + m.cost_trips + m.cost_premium + m.cost_shift_tiebreak,
+        expr=m.cost_production + m.cost_holding + m.cost_transport + m.cost_shortage + m.cost_overtime + m.cost_late + m.cost_churn + m.cost_setup + m.cost_labor + m.cost_trips + m.cost_premium + m.cost_shift_tiebreak,
         sense=pyo.minimize,
     )
     return m

@@ -18,6 +18,7 @@ class Solution:
     costs: dict
     objective: float
     status: str
+    deliveries: pd.DataFrame = None  # late delivery only: node_id, product_id, due_day, delay, delivery_day, cases
 
 
 def extract(model, inst, report):
@@ -28,8 +29,10 @@ def extract(model, inst, report):
         "transport": pyo.value(model.cost_transport),
         "shortage": pyo.value(model.cost_shortage),
         "overtime": pyo.value(model.cost_overtime),
+        "late delivery": pyo.value(model.cost_late),
+        "expected churn": pyo.value(model.cost_churn),
     }
-    return Solution(tables.production, tables.shipments, tables.inventory, tables.shortages, tables.overtime, costs, report.objective, report.status)
+    return Solution(tables.production, tables.shipments, tables.inventory, tables.shortages, tables.overtime, costs, report.objective, report.status, deliveries_table(model, inst))
 
 
 @dataclass
@@ -68,6 +71,14 @@ def extract_tables(model, inst):
     return _Tables(production, shipments, inventory, shortages, overtime)
 
 
+def deliveries_table(model, inst):
+    """Late delivery only: how each market's demand was handed over, by due day and days late."""
+    if not inst.options.late_delivery:
+        return None
+    rows = [(k, f, d, j, d + j, max(pyo.value(model.deliver[k, f, d, j]), 0.0)) for k, f, d, j in model.deliver.index_set()]
+    return pd.DataFrame(rows, columns=["node_id", "product_id", "due_day", "delay", "delivery_day", "cases"])
+
+
 def fill_rates(solution):
     """Fill rate by market and family, and by market across both families."""
     frame = solution.shortages
@@ -97,3 +108,5 @@ def write_tables(solution, folder):
     by_market.round(6).to_csv(folder / "fill_rate_by_market.csv", index=False, lineterminator="\n")
     if not solution.overtime.empty:
         clean(solution.overtime, "hours").round(4).to_csv(folder / "overtime_schedule.csv", index=False, lineterminator="\n")
+    if solution.deliveries is not None:
+        clean(solution.deliveries).round(4).to_csv(folder / "deliveries.csv", index=False, lineterminator="\n")

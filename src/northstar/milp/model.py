@@ -36,7 +36,7 @@ def _set_objective(m, setup_cost_expr):
     m.del_component(m.total_cost)
     m.cost_setup = pyo.Expression(expr=setup_cost_expr)
     m.total_cost = pyo.Objective(
-        expr=m.cost_production + m.cost_holding + m.cost_transport + m.cost_shortage + m.cost_overtime + m.cost_setup,
+        expr=m.cost_production + m.cost_holding + m.cost_transport + m.cost_shortage + m.cost_overtime + m.cost_late + m.cost_churn + m.cost_setup,
         sense=pyo.minimize,
     )
 

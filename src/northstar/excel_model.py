@@ -756,6 +756,20 @@ def build_integrated_sheet(wb, root):
     ws.freeze_panes = "A4"
 
 
+def build_late_delivery_sheet(wb, root):
+    """Additional Task 1 results, as typed values from run_late_delivery.py."""
+    folder = Path(root) / "results" / "late_delivery"
+    ws = wb.create_sheet("Late_Delivery")
+    title(ws, "Late delivery and customer churn (Additional Task 1)", "Typed values from run_late_delivery.py. Penalties, churn probabilities and CLV are illustrative assumptions. See docs/late_delivery.md.")
+    row = 4
+    for heading, frame in (("Base case", pd.read_csv(folder / "base_case.csv")), ("Sensitivity on 4b", pd.read_csv(folder / "sensitivity_4b.csv")),
+                           ("Regression", pd.read_csv(folder / "regression.csv")), ("Cost reconciliation", pd.read_csv(folder / "cost_reconciliation.csv"))):
+        text(ws.cell(row, 1), heading, bold=True, fill=SUB_FILL)
+        row = _typed_table(ws, row + 1, frame, fmt="#,##0.00") + 1
+    widths(ws, {"A": 36, "B": 18, **{L(i): 14 for i in range(3, 50)}})
+    ws.freeze_panes = "A4"
+
+
 def build_test_log_sheet(wb, root):
     """Copies the most recent completed test log. The workbook's own tests run after this, so they appear in the next log."""
     latest = Path(root) / "results" / "test_logs" / "latest"
@@ -920,6 +934,7 @@ def build_guide(wb, inst, variable_count, overall):
         ("MILP", "Layer 4: LP, setups and changeovers compared, with schedules. Results only: Excel's Solver can't handle this model"),
         ("Baseline", "Week 5: siloed-rules baseline against the LP and 4b. Provisional until Week 9"),
         ("Integrated", "Task 6: the integrated workforce and transport MILP against the LP and 4b. Results only"),
+        ("Late_Delivery", "Additional Task 1: late delivery and expected churn, base case and sensitivity"),
         ("Test_Log", "Every test from the last completed run_all_tests.py: conditions, values and interpretation"),
         ("Hand_Example", "Small version you can solve with Excel's Solver"),
         ("Data_...", "The 13 project CSV tables, unchanged"),
@@ -969,6 +984,7 @@ def build_workbook(root, inst, sol, register, comparison, path):
     build_milp_sheet(wb, root)
     build_baseline_sheet(wb, root)
     build_integrated_sheet(wb, root)
+    build_late_delivery_sheet(wb, root)
     build_test_log_sheet(wb, root)
     build_hand_example(wb)
     add_data_sheets(wb, tables)

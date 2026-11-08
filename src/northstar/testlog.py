@@ -26,6 +26,7 @@ STAGES = {
     "T5": "Task 5: Layer 4 lot-sizing MILP",
     "W5": "Week 5: siloed baseline",
     "T6": "Task 6: Layer 5 integrated MILP",
+    "AT1": "Additional Task 1: late delivery and churn",
     "FR": "Diagnostic: fill-rate constraint",
     "EX": "Excel model",
     "UT": "Unit tests",
@@ -405,6 +406,21 @@ def collect(root, config, zip_path, log):
             log.add("T6", "Solver performance", r["Plan"], "HiGHS, fixed threads, node limit; gap target 0.1%.", "Measurement", f"Status {r['Status']}; objective {r['Objective']:,.2f}; bound {r['Proven bound']:,.2f}; gap {r['Gap']:.2%}; {r['Nodes']} nodes; {r['Seconds']:,.1f} s", "RECORDED", "A stopped plan is reported with its proven gap, never as optimal.", "results/integrated/solver_performance.csv")
         for r in pd.read_csv(integ / "comparison.csv").to_dict("records"):
             log.add("T6", "Plan comparison", r["Plan"], f"Accounting: {r['Accounting']}.", "Measurement", f"Cost {r['objective']:,.2f}", "RECORDED", "See docs/integrated_formulation.md for the reading.", "results/integrated/comparison.csv")
+
+    # Additional Task 1: late delivery and customer churn.
+    late_dir = root / config["late_delivery"]["results_dir"]
+    if (late_dir / "base_case.csv").exists():
+        for r in pd.read_csv(late_dir / "regression.csv").to_dict("records"):
+            if r["Same"] in ("Yes", "NO"):
+                log.add("AT1", "Regression", f"{r['Model']} with late delivery switched off", "Same data and settings as before Additional Task 1.", f"{r['Existing objective']:,.4f}", f"{r['Late delivery switched off']:,.4f}", passfail(r["Same"] == "Yes"), "Adding the option changed nothing when it is off.", "results/late_delivery/regression.csv")
+        for r in pd.read_csv(late_dir / "checks_all.csv").to_dict("records"):
+            log.add("AT1", f"Plan checks: {r['group']}", f"{r['plan']}: {r['check']}", "Separate arithmetic from the plan's tables, including demand split, no early delivery, grace period, market stock and backlog shipments.", "Check holds", r["detail"] if isinstance(r["detail"], str) else "Holds", passfail(r["passed"]), "The plan accounts for every unit of demand once, physically.", "results/late_delivery/checks_all.csv")
+        for r in pd.read_csv(late_dir / "cost_reconciliation.csv").to_dict("records"):
+            log.add("AT1", "Cost reconciliation", r["Plan"], "Cost groups, including late delivery, churn and lost sales, summed.", f"Objective {r['Objective']:,.4f}", f"Parts sum {r['Cost parts sum']:,.4f}", passfail(bool(r["Reconciles"])), "No cost part is left out of the total.", "results/late_delivery/cost_reconciliation.csv")
+        for r in pd.read_csv(late_dir / "base_case.csv").to_dict("records"):
+            log.add("AT1", "Base case with late delivery", r["Plan"], "Penalties 0/2/4/7; churn 0/2/5/12%; CLV 4 x margin (synthetic).", "Measurement", f"Objective {r['Total objective']:,.2f}; on-time fill {r['On-time fill rate'] * 100:.2f}%; eventual fill {r['Eventual fill rate'] * 100:.2f}%; late {r['Late cases']:,.1f}; lost {r['Lost']:,.1f}; late cost {r['Total late-delivery penalty']:,.2f}; churn {r['Total expected churn cost']:,.2f}", "RECORDED", "See docs/late_delivery.md.", "results/late_delivery/base_case.csv")
+        for r in pd.read_csv(late_dir / "sensitivity_4b.csv").to_dict("records"):
+            log.add("AT1", "Sensitivity on 4b", r["Case"], "One change from the base settings.", "Measurement", f"Objective {r['Total objective']:,.2f}; late {r['Late cases']:,.1f}; lost {r['Lost cases']:,.1f}; late cost {r['Late-delivery cost']:,.2f}; churn {r['Expected churn cost']:,.2f}", "RECORDED", "Shows when late delivery is worth it.", "results/late_delivery/sensitivity_4b.csv")
 
     # Excel.
     excel_file = root / "excel" / "verification_results.csv"

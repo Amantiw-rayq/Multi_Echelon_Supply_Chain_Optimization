@@ -1,5 +1,5 @@
 Stage,Records,PASS,FAIL,RECORDED,NOT RUN
-This run,16,16,0,0,0
+This run,17,17,0,0,0
 Task 1: data,1611,1605,0,6,0
 Task 2: Layer 1 LP,277,264,0,13,0
 Task 3: Layer 2 duality and sensitivity,174,71,0,103,0
@@ -8,5 +8,6 @@ Diagnostic: fill-rate constraint,78,46,0,32,0
 Task 5: Layer 4 lot-sizing MILP,1339,1301,0,38,0
 Week 5: siloed baseline,165,137,0,28,0
 Task 6: Layer 5 integrated MILP,240,228,0,12,0
+Additional Task 1: late delivery and churn,405,395,0,10,0
 Excel model,8,8,0,0,0
-Unit tests,174,174,0,0,0
+Unit tests,196,196,0,0,0

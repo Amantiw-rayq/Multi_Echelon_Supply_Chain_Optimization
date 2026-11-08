@@ -82,6 +82,9 @@ def solve_stage_c(inst, setup, res, settings, start_values, start_objective, m_k
     opts = {"mip_heuristic_effort": settings["heuristic_effort"]}
     c = integrated_model.build_integrated(inst, setup, res, workforce=True, trucks=True, m_kind=m_kind, shift_tiebreak=settings["shift_tiebreak"])
     _restore(c, start_values)
+    for var in c.component_data_objects(pyo.Var):
+        if var.value is None:  # decisions the starting plan didn't have (such as backlog shipments) start at zero
+            var.set_value(max(0.0, var.lb) if var.lb is not None else 0.0)
     report = solver.solve(c, settings["time_limit_seconds"], settings["mip_gap"], threads=settings["threads"], max_nodes=settings["stage_c_nodes"], options=opts, warmstart=True)
     if report.has_solution and report.objective <= start_objective + 1e-6:
         return c, report, False

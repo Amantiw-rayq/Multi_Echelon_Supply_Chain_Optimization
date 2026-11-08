@@ -45,6 +45,7 @@ STEPS = [
     ("06b_fill_rate_diagnostic", "Fill-rate diagnostic", [PY, "experiments/fill_rate_diagnostic.py"], "FR"),
     ("06c_milp", "Layer 4 lot-sizing MILP", [PY, "run_milp.py"], "T5"),
     ("06d_baseline", "Week 5 siloed baseline", [PY, "run_baseline.py"], "W5"),
+    ("06f_late_delivery", "Additional Task 1: late delivery and churn (Layer 5 plan re-checked; solve with run_late_delivery.py --solve)", [PY, "run_late_delivery.py"], "AT1"),
     ("06e_integrated", "Task 6 integrated MILP: re-check saved plans (solve with run_integrated.py --solve)", [PY, "run_integrated.py"], "T6"),
     ("07_excel_build", "Build the assumptions document and workbook", [PY, "run_excel.py"], "EX"),
     ("08_excel_verify", "Test the workbook in real Excel", ["powershell", "-ExecutionPolicy", "Bypass", "-File", "tools/verify_excel.ps1"], "EX"),

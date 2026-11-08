@@ -9,10 +9,10 @@ Every assumption in the project, why it was chosen, and how it was validated. Ge
 | A | Checked against real M5 data | 11 |
 | B | Read in a published source | 5 |
 | C | Compared with an outside benchmark, often secondary coverage | 5 |
-| D | Internal consistency checks only: shows the value is applied correctly, not that it is realistic | 45 |
-| E | Judgement, not validated. No evidence supports the value | 23 |
+| D | Internal consistency checks only: shows the value is applied correctly, not that it is realistic | 46 |
+| E | Judgement, not validated. No evidence supports the value | 26 |
 
-**Total: 89 assumptions.** Values can be changed in `config/data_config.json`, then re-run the pipeline.
+**Total: 93 assumptions.** Values can be changed in `config/data_config.json`, then re-run the pipeline.
 
 ## Fixed by the project brief
 
@@ -131,6 +131,10 @@ Every assumption in the project, why it was chosen, and how it was validated. Ge
 | M12 | Demand experiments scale daily demand only; opening market stock and ending targets stay at base values | Assumed; **Provisional** | Tests a demand surprise after stock is already in place. | Automated test confirms all extra lost sales fall on day 1, where nothing else can arrive. Scaling these with demand would give a different result, which wasn't tested. | D | Raises the cost of higher demand. A 10% rise loses 322 cases on day 1. |
 | M13 | Shadow prices are read from one HiGHS simplex solution | Method; **Provisional** | Solver duals are exact for the LP, but not always unique. | Limit prices are identical in a separately solved dual, and 24 of 24 match re-solves. 9 of 378 case values aren't unique; measured slopes confirm these are kinks. | A | Don't quote a single day 1 market case value. |
 | M14 | Stock left on day 21 is valued at the cheapest cost to make each case and move it to where it sits; every plan reports it as a separate line and a net cost, next to its operating cost | Owner decision; **Approved** | You chose this on 2026-11-07, so the baseline isn't charged for goods it still owns, by one rule for every plan. Location matters: stock stranded at plants is worth less than at markets. | Unit tests check the values by hand. The optimized plans meet every day 21 target, which a logged check confirms. Never part of an objective: the Layer 4 bounds assume leftover stock earns nothing. | D | Reporting only. See docs/baseline.md. |
+| M15 | Late delivery up to 3 days; penalties 0/2/4/7 CU per case | Owner's brief; **Approved** | Illustrative values from the Additional Task 1 brief, not market data. | Hand examples and unit tests confirm each delay is charged correctly. No outside evidence. | E | Additional Task 1; sensitivity at 0.5x and 2x in results/late_delivery. |
+| M16 | Expected churn probability 0/2/5/12% for 0-3 days late | Owner's brief; **Approved** | Illustrative values from the brief. An aggregate expected-cost proxy; the model has no customer-level data. | Unit tests confirm the probabilities. No outside evidence. | E | Sensitivity at 0.5x and 2x. |
+| M17 | CLV = 4 x contribution margin per case (market price minus mean unit cost) | Owner decision; **Approved** | Synthetic: roughly a month of repeat purchases lost if a customer leaves. No customer data exists. | Unit test confirms the formula. No outside evidence; 12 x margin tested as an alternative. | E | Sets the churn cost: 2-12% of about 104 CU (Food) or 188-196 CU (Household) per late case. |
+| M18 | After the horizon, DC-to-market shipments sent within it may arrive up to 3 days late, only for outstanding demand | Owner decision; **Approved** | So demand due in the last days isn't counted lost only because the model can't see days 22-24. | Validator confirms arrivals after the horizon equal late deliveries after it, never exceed them day by day, and fit the docks. Fleet use after the horizon isn't checked. | D | In the base case, the only late deliveries are Dallas demand due on day 21. |
 
 ## Revised simplex benchmark
 

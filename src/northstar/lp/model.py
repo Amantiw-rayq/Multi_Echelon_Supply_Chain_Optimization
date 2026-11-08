@@ -26,6 +26,53 @@ def departures(model, inst, node, family, day):
     return sum(model.ship[a, family, day] for a in inst.outbound(node) if inst.can_ship(a, day))
 
 
+def add_late_delivery(m, inst, previous_stock):
+    """Additional Task 1: demand due on day d may be delivered on days d .. d + grace, or lost.
+
+    deliver[k, f, d, j] = cases of market k's demand for family f due on day d, handed over j days late.
+    Every unit of demand is split exactly once: on time, 1-3 days late, or lost (short).
+    Customers are served only from stock at the market, so stock can't go negative and nothing is
+    served before it arrives. After the horizon, a market may receive shipments sent within it, but
+    only to hand straight to customers whose demand is still outstanding (owner's choice): arrivals
+    after the horizon equal deliveries after it, and by each day no more is delivered than has arrived.
+    """
+    T, F, H, G = inst.periods, inst.families, inst.horizon, inst.late.grace
+    delays = range(G + 1)
+    m.deliver = pyo.Var(inst.markets, F, T, delays, domain=pyo.NonNegativeReals)
+
+    # Demand split: on time + late by 1, 2 or 3 days + lost = demand. Each unit counted once.
+    m.demand_split = pyo.Constraint(inst.markets, F, T, rule=lambda m, k, f, d: sum(m.deliver[k, f, d, j] for j in delays) + m.short[k, f, d] == inst.demand[k, f, d])
+
+    # Market stock: what arrives, minus everything handed to customers that day, whatever its due date.
+    def market_balance(m, k, f, t):
+        handed_over = sum(m.deliver[k, f, t - j, j] for j in delays if t - j >= 1)
+        return m.stock[k, f, t] == previous_stock(k, f, t) + arrivals(m, inst, k, f, t) - handed_over
+
+    m.market_balance = pyo.Constraint(inst.markets, F, T, rule=market_balance)
+
+    # After the horizon: shipments arriving on days H+1 .. H+G serve only the outstanding backlog.
+    after_days = list(range(H + 1, H + G + 1))
+
+    def arrived_after(m, k, f, day):
+        return sum(m.ship[a, f, day - inst.lanes[a].lead_time] for a in inst.inbound(k) if (a, f, day - inst.lanes[a].lead_time) in m.ship)
+
+    def delivered_after(m, k, f, day):
+        return sum(m.deliver[k, f, d, j] for d in T for j in delays if H < d + j <= day)
+
+    m.backlog_supply = pyo.Constraint(inst.markets, F, after_days, rule=lambda m, k, f, day: delivered_after(m, k, f, day) <= sum(arrived_after(m, k, f, a) for a in after_days if a <= day))
+    m.backlog_only = pyo.Constraint(inst.markets, F, rule=lambda m, k, f: sum(arrived_after(m, k, f, a) for a in after_days) == delivered_after(m, k, f, H + G))
+    if inst.options.dock:
+        # A market's dock limit still applies to what it receives after the horizon.
+        def dock_after(m, k, day):
+            received = sum(arrived_after(m, k, f, day) for f in F)
+            return pyo.Constraint.Feasible if isinstance(received, (int, float)) else received <= inst.dock[k]
+
+        m.dock_after = pyo.Constraint(inst.markets, after_days, rule=dock_after)
+
+    m.cost_late = pyo.Expression(expr=sum(inst.late.penalty[j] * m.deliver[k, f, d, j] for k in inst.markets for f in F for d in T for j in delays))
+    m.cost_churn = pyo.Expression(expr=sum(inst.late.churn[j] * inst.late.clv[k, f] * m.deliver[k, f, d, j] for k in inst.markets for f in F for d in T for j in delays))
+
+
 def build_model(inst):
     m = pyo.ConcreteModel(name="NorthStar_Layer1_LP")
     T, F = inst.periods, inst.families
@@ -56,13 +103,16 @@ def build_model(inst):
     m.dc_balance = pyo.Constraint(inst.dcs, F, T, rule=dc_balance)
 
     # (3) Market demand balance.
-    def market_balance(m, k, f, t):
-        served_or_lost = arrivals(m, inst, k, f, t) + m.short[k, f, t]
-        if not opts.market_stock:
-            return served_or_lost == inst.demand[k, f, t]
-        return m.stock[k, f, t] == previous_stock(k, f, t) + served_or_lost - inst.demand[k, f, t]
+    if opts.late_delivery:
+        add_late_delivery(m, inst, previous_stock)
+    else:
+        def market_balance(m, k, f, t):
+            served_or_lost = arrivals(m, inst, k, f, t) + m.short[k, f, t]
+            if not opts.market_stock:
+                return served_or_lost == inst.demand[k, f, t]
+            return m.stock[k, f, t] == previous_stock(k, f, t) + served_or_lost - inst.demand[k, f, t]
 
-    m.market_balance = pyo.Constraint(inst.markets, F, T, rule=market_balance)
+        m.market_balance = pyo.Constraint(inst.markets, F, T, rule=market_balance)
 
     # Lost sales can't exceed demand. Implied without market stock; ruling A6 requires it with.
     def short_limit(m, k, f, t):
@@ -114,8 +164,11 @@ def build_model(inst):
     m.cost_transport = pyo.Expression(expr=sum(inst.lanes[a].unit_cost * m.ship[a, f, t] for a, f, t in ship_index))
     m.cost_shortage = pyo.Expression(expr=sum(inst.shortage_penalty[k, f] * m.short[k, f, t] for k in inst.markets for f in F for t in T))
     m.cost_overtime = pyo.Expression(expr=sum(inst.overtime_cost[p] * m.overtime[p, t] for p in inst.plants for t in T) if opts.overtime else 0.0)
+    if not opts.late_delivery:
+        m.cost_late = pyo.Expression(expr=0.0)
+        m.cost_churn = pyo.Expression(expr=0.0)
     m.total_cost = pyo.Objective(
-        expr=m.cost_production + m.cost_holding + m.cost_transport + m.cost_shortage + m.cost_overtime,
+        expr=m.cost_production + m.cost_holding + m.cost_transport + m.cost_shortage + m.cost_overtime + m.cost_late + m.cost_churn,
         sense=pyo.minimize,
     )
     return m

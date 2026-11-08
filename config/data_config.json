@@ -146,6 +146,15 @@
     "changeover_cost_multipliers": [0, 0.5, 1, 2, 4, 8, 12, 18],
     "results_dir": "results/milp"
   },
+  "late_delivery": {
+    "_note": "Additional Task 1. Illustrative assumptions, not market data: penalties and churn probabilities from the owner's brief; CLV synthetic (owner's choice: 4 x contribution margin per case).",
+    "grace_days": 3,
+    "penalty_per_case": [0, 2, 4, 7],
+    "churn_probability": [0, 0.02, 0.05, 0.12],
+    "clv_margin_multiple": 4,
+    "sensitivity": {"penalty_multipliers": [0.5, 1, 2], "churn_multipliers": [0.5, 1, 2], "clv_margin_multiples": [4, 12]},
+    "results_dir": "results/late_delivery"
+  },
   "integrated": {
     "threads": 6,
     "mip_gap": 0.001,

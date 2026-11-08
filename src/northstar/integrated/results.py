@@ -84,6 +84,7 @@ def save_plan(sol, path, report=None):
         "status": b.status, "state": enc(sol.milp.state), "moves": enc(sol.milp.moves), "shifts": enc(sol.shifts), "workers": enc(sol.workers),
         "trips": enc(sol.trips), "extra": enc(sol.extra),
         "tables": {name: getattr(b, name).to_dict("split") for name in ("production", "shipments", "inventory", "shortages", "overtime")},
+        "deliveries": None if b.deliveries is None else b.deliveries.to_dict("split"),
         "solver": None if report is None else {"status": report.status, "objective": report.objective, "bound": report.bound, "gap": report.gap, "nodes": report.nodes, "seconds": report.seconds},
     }
     path.write_text(json.dumps(data), encoding="utf-8")
@@ -98,7 +99,8 @@ def load_plan(path):
     data = json.loads(path.read_text(encoding="utf-8"))
     dec = lambda rows: {tuple(k) if isinstance(k, list) else k: v for k, v in rows}
     tables = {name: pd.DataFrame(**split) for name, split in data["tables"].items()}
-    base = Solution(tables["production"], tables["shipments"], tables["inventory"], tables["shortages"], tables["overtime"], data["base_costs"], data["base_objective"], data["status"])
+    deliveries = pd.DataFrame(**data["deliveries"]) if data.get("deliveries") else None
+    base = Solution(tables["production"], tables["shipments"], tables["inventory"], tables["shortages"], tables["overtime"], data["base_costs"], data["base_objective"], data["status"], deliveries)
     milp = MILPSolution("changeover", base, data["base_objective"] + data["block_cost"], data["block_cost"], {}, dec(data["state"]), dec(data["moves"]))
     sol = IntegratedSolution(milp, dec(data["shifts"]), dec(data["workers"]), dec(data["trips"]), dec(data["extra"]), data["costs"], data["objective"])
     return sol, data["solver"]
