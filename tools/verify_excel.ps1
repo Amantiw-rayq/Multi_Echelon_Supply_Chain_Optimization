@@ -33,7 +33,7 @@ try {
 
     # Count formula errors across the model sheets.
     $errors = 0
-    foreach ($name in 'Guide','Assumptions','Inputs','Arrivals','Constraints','Cost','Checks','Results','Duality','Sensitivity','Envelope','Simplex','MILP','Baseline','Integrated','Late_Delivery','Hand_Example') {
+    foreach ($name in 'Guide','Assumptions','Inputs','Arrivals','Constraints','Cost','Checks','Results','Duality','Sensitivity','Envelope','Simplex','MILP','Baseline','Integrated','Late_Delivery','Stochastic','Hand_Example') {
         $sheet = $wb.Worksheets.Item($name)
         try {
             $found = $sheet.UsedRange.SpecialCells(-4123, 16)  # formulas that give errors

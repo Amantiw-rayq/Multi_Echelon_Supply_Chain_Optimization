@@ -770,6 +770,26 @@ def build_late_delivery_sheet(wb, root):
     ws.freeze_panes = "A4"
 
 
+def build_stochastic_sheet(wb, root):
+    """Task 7 results, as typed values from run_stochastic.py. The full solves come from the CPLEX machine."""
+    folder = Path(root) / "results" / "stochastic"
+    ws = wb.create_sheet("Stochastic")
+    title(ws, "Two-stage stochastic model (Layer 6, Task 7)", "Typed values from run_stochastic.py. See docs/stochastic_formulation.md. VSS = EEV - SP; EVPI = SP - WS.")
+    parts = [("VSS and EVPI", folder / "values.csv"), ("Hand-calculated examples", folder / "hand_examples.csv"),
+             ("Scenarios", folder / "scenario_summary.csv"), ("Feasibility of every scenario (whole numbers relaxed)", folder / "feasibility.csv")]
+    row = 4
+    for heading, path in parts:
+        text(ws.cell(row, 1), heading, bold=True, fill=SUB_FILL)
+        if path.exists():
+            frame = pd.read_csv(path)
+            row = _typed_table(ws, row + 1, frame.drop(columns=["Working"], errors="ignore"), fmt="#,##0.00") + 1
+        else:
+            text(ws.cell(row + 1, 1), "Not solved yet: the full solve runs with CPLEX on another machine.")
+            row += 3
+    widths(ws, {"A": 36, "B": 18, **{L(i): 14 for i in range(3, 50)}})
+    ws.freeze_panes = "A4"
+
+
 def build_test_log_sheet(wb, root):
     """Copies the most recent completed test log. The workbook's own tests run after this, so they appear in the next log."""
     latest = Path(root) / "results" / "test_logs" / "latest"
@@ -985,6 +1005,7 @@ def build_workbook(root, inst, sol, register, comparison, path):
     build_baseline_sheet(wb, root)
     build_integrated_sheet(wb, root)
     build_late_delivery_sheet(wb, root)
+    build_stochastic_sheet(wb, root)
     build_test_log_sheet(wb, root)
     build_hand_example(wb)
     add_data_sheets(wb, tables)

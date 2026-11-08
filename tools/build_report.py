@@ -122,7 +122,9 @@ def build():
     ["Week 5: siloed baseline", "5", "Separate-teams simulation; closing-stock value for every plan", "Done, provisional until Week 9"],
     ["Task 5: Layer 4 MILP", "6", f"4a setups and 4b changeovers. 4b {money(fourb)} CU", "Done"],
     ["Task 6: Layer 5 integrated MILP", "7–8", f"Workers and whole trucks. Integrated {money(ig_cost)} CU, gap {ig_perf['Gap'] * 100:.1f}%", "Done; gap left to Week 9 tuning"],
-    ["Layers 6–9", "9–13", "Stochastic, CVaR, rolling horizon, dynamic program", "Not started"],
+    ["Additional Task 1: late delivery", "extra", "Up to 3 days late with penalties and expected churn, in every layer", "Done"],
+    ["Task 7: Layer 6 stochastic", "10", "Two-stage model on 30 scenarios: model, scenarios, hand examples, checks and pipeline built", "In progress; full solve runs with CPLEX on another machine"],
+    ["Layers 7–9", "11–13", "CVaR, rolling horizon, dynamic program", "Not started"],
 ], ["Stage", "Week", "What was built", "Status"])}
 <h3>The things most worth knowing</h3><ol>
 <li><b>Integration saves money.</b> With workers and whole trucks, the integrated plan costs {money(ig_cost)} CU: {money(b_cost - ig_cost)} less than planning production first and arranging trucks afterwards, and {money(w_cost - ig_cost)} less than taking the lot-sizing plan and fitting workers and trucks around it.</li>
@@ -136,7 +138,7 @@ def build():
     S.append("""<section class="chapter"><h2>2. Project set-up and rulings</h2>
 <p>NorthStar (fictional) runs 2 plants (Salt Lake City, St. Louis), 2 DCs (Phoenix, Kansas City) and 5 markets (Los Angeles, San Francisco, Dallas, Houston, Milwaukee), with 2 product families, F1 Food and F2 Household, planned over 21 days with 1–2 day lead times. The deck builds one model in layers: LP (1), duality and simplex (2–3), setups and changeovers (4), workers and trucks (5), then stochastic (6), CVaR (7), rolling horizon (8) and a dynamic program (9).</p>
 <h3>Rulings on the deck's equations (accepted 2026-11-06)</h3>""" + table([
-        ["A1", "A hard 95% target can make a scenario infeasible", "Missing the target costs a penalty in the stochastic layers; reconfirmed 2026-11-07, size set when Layer 6 starts"],
+        ["A1", "A hard 95% target can make a scenario infeasible", "Missing the target costs a penalty in the stochastic layers; reconfirmed 2026-11-07. Size set in Task 7 (S3): 1 x price per case short"],
         ["A2", "Changeovers fixed in stage 1 clash with outages", "Changeovers adjust within each scenario; reconfirmed"],
         ["A3", "Capacity never uses workers", "Capacity tied to workers: done in Task 6 with the labor-hours rule (T1)"],
         ["A4", "Overtime without an open shift", "Overtime only on days with an open shift: done in Task 6"],
@@ -297,10 +299,10 @@ def build():
     ["Layer 5 optimality gap", f"{ig_perf['Gap'] * 100:.1f}% after about an hour", "Week 9: tuning part 2"],
     ["Baseline re-costing", "Baseline and integrated model on one cost basis", "Week 9"],
     ["Labor and truck sensitivity", "Wage, fleet size, premium truck cost", "Week 9"],
-    ["A1 penalty size", "Penalty for missing the 95% target in the stochastic layers", "When Layer 6 starts"],
+    ["Task 7 full solve", "SP, EV, EEV, WS, VSS and EVPI on 30 scenarios. HiGHS stalled at the root, so the run uses CPLEX on another machine", "After the CPLEX probe"],
     ["Other datasets through Layer 5", "C = 1.5 and the realistic preset", "Optional, about an hour each"],
 ], ["Item", "Detail", "When"])}
-<p>Next by the schedule: Week 9 (tuning, re-costing, labor and truck sensitivity), then Layer 6 (two-stage stochastic model, VSS and EVPI). Each stage starts only with your approval.</p></section>""")
+<p>Next: the CPLEX probe and full Task 7 solve on the other machine (<code>docs/stochastic_formulation.md</code>), then Week 9's tuning and sensitivity, which also benefit from the stronger solver. Each stage starts only with your approval.</p></section>""")
     return "\n".join(S)
 
 

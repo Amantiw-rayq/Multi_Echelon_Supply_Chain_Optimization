@@ -27,6 +27,7 @@ STAGES = {
     "W5": "Week 5: siloed baseline",
     "T6": "Task 6: Layer 5 integrated MILP",
     "AT1": "Additional Task 1: late delivery and churn",
+    "T7": "Task 7: Layer 6 two-stage stochastic",
     "FR": "Diagnostic: fill-rate constraint",
     "EX": "Excel model",
     "UT": "Unit tests",
@@ -421,6 +422,18 @@ def collect(root, config, zip_path, log):
             log.add("AT1", "Base case with late delivery", r["Plan"], "Penalties 0/2/4/7; churn 0/2/5/12%; CLV 4 x margin (synthetic).", "Measurement", f"Objective {r['Total objective']:,.2f}; on-time fill {r['On-time fill rate'] * 100:.2f}%; eventual fill {r['Eventual fill rate'] * 100:.2f}%; late {r['Late cases']:,.1f}; lost {r['Lost']:,.1f}; late cost {r['Total late-delivery penalty']:,.2f}; churn {r['Total expected churn cost']:,.2f}", "RECORDED", "See docs/late_delivery.md.", "results/late_delivery/base_case.csv")
         for r in pd.read_csv(late_dir / "sensitivity_4b.csv").to_dict("records"):
             log.add("AT1", "Sensitivity on 4b", r["Case"], "One change from the base settings.", "Measurement", f"Objective {r['Total objective']:,.2f}; late {r['Late cases']:,.1f}; lost {r['Lost cases']:,.1f}; late cost {r['Late-delivery cost']:,.2f}; churn {r['Expected churn cost']:,.2f}", "RECORDED", "Shows when late delivery is worth it.", "results/late_delivery/sensitivity_4b.csv")
+
+    # Task 7: two-stage stochastic optimization.
+    stoch = root / config["stochastic"]["results_dir"]
+    if (stoch / "checks_all.csv").exists():
+        for r in pd.read_csv(stoch / "checks_all.csv").to_dict("records"):
+            log.add("T7", f"Checks: {r['group']}", r["check"], "Separate arithmetic: scenarios, hand examples, feasibility, and every saved scenario plan.", "Check holds", r["detail"] if isinstance(r["detail"], str) else "Holds", passfail(r["passed"]), "See docs/stochastic_formulation.md, section 8.", "results/stochastic/checks_all.csv")
+        if (stoch / "values.csv").exists():
+            for r in pd.read_csv(stoch / "values.csv").to_dict("records"):
+                log.add("T7", "Stochastic values", r["Measure"], "SP, EV, EEV, WS, VSS and EVPI with proven ranges.", "Measurement", f"{r['Value']:,.4f}", "RECORDED", "VSS = EEV - SP; EVPI = SP - WS.", "results/stochastic/values.csv")
+        if (stoch / "solver.csv").exists():
+            for r in pd.read_csv(stoch / "solver.csv").to_dict("records"):
+                log.add("T7", "Solver performance", r["Problem"], "Solver and machine as recorded in the file.", "Measurement", f"Expected cost {r['Expected cost']:,.2f}; lower bound {r['Lower bound']:,.2f}; status {r['Status']}", "RECORDED", "Stopped solves are reported with proven ranges.", "results/stochastic/solver.csv")
 
     # Excel.
     excel_file = root / "excel" / "verification_results.csv"

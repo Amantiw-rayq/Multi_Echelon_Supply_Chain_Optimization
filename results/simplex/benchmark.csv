@@ -1,12 +1,12 @@
 Case,Description,Rows,Variables,Solver,Status,Objective,Iterations,Phase I,Degenerate pivots,Median seconds
-small,"1 plant, 1 DC, 2 markets, 1 family, 6 days",95,62,"Revised simplex (Python, from scratch)",optimal,65005.61552746695,43.0,29.0,12.0,0.012836099951528013
-small,"1 plant, 1 DC, 2 markets, 1 family, 6 days",95,62,HiGHS simplex,optimal,65005.61552746695,,,,0.011522999964654446
-small,"1 plant, 1 DC, 2 markets, 1 family, 6 days",95,62,HiGHS interior point,optimal,65005.61552746695,,,,0.013788299984298646
-small,"1 plant, 1 DC, 2 markets, 1 family, 6 days",95,62,MATLAB revised simplex,optimal,65005.615527467,42.0,,,0.0981288
-medium,"Full network, 2 families, first 7 days",355,392,"Revised simplex (Python, from scratch)",optimal,172009.39411152643,269.0,172.0,80.0,1.2318431000458077
-medium,"Full network, 2 families, first 7 days",355,392,HiGHS simplex,optimal,172009.39411152643,,,,0.04153300006873906
-medium,"Full network, 2 families, first 7 days",355,392,HiGHS interior point,optimal,172009.39411152643,,,,0.04718760005198419
-medium,"Full network, 2 families, first 7 days",355,392,MATLAB revised simplex,optimal,172009.394111526,739.0,,,2.6342421
-full,"Complete 21-day LP (stress test, Python only)",1027,1260,"Revised simplex (Python, from scratch)",optimal,534614.3313949647,779.0,470.0,240.0,63.690480199991725
-full,"Complete 21-day LP (stress test, Python only)",1027,1260,HiGHS simplex,optimal,534614.3313949647,,,,0.10883639997337013
-full,"Complete 21-day LP (stress test, Python only)",1027,1260,HiGHS interior point,optimal,534614.3313949647,,,,0.1347779999487102
+small,"1 plant, 1 DC, 2 markets, 1 family, 6 days",95,62,"Revised simplex (Python, from scratch)",optimal,65005.61552746695,43.0,29.0,12.0,0.01944609999191016
+small,"1 plant, 1 DC, 2 markets, 1 family, 6 days",95,62,HiGHS simplex,optimal,65005.61552746695,,,,0.01461439998820424
+small,"1 plant, 1 DC, 2 markets, 1 family, 6 days",95,62,HiGHS interior point,optimal,65005.61552746695,,,,0.015287999995052814
+small,"1 plant, 1 DC, 2 markets, 1 family, 6 days",95,62,MATLAB revised simplex,optimal,65005.615527467,42.0,,,0.0780683
+medium,"Full network, 2 families, first 7 days",355,392,"Revised simplex (Python, from scratch)",optimal,172009.39411152643,269.0,172.0,80.0,1.2695948999607936
+medium,"Full network, 2 families, first 7 days",355,392,HiGHS simplex,optimal,172009.39411152643,,,,0.04067859996575862
+medium,"Full network, 2 families, first 7 days",355,392,HiGHS interior point,optimal,172009.39411152643,,,,0.04726370004937053
+medium,"Full network, 2 families, first 7 days",355,392,MATLAB revised simplex,optimal,172009.394111526,739.0,,,2.6517731
+full,"Complete 21-day LP (stress test, Python only)",1027,1260,"Revised simplex (Python, from scratch)",optimal,534614.3313949647,779.0,470.0,240.0,62.77411610004492
+full,"Complete 21-day LP (stress test, Python only)",1027,1260,HiGHS simplex,optimal,534614.3313949647,,,,0.10740440001245588
+full,"Complete 21-day LP (stress test, Python only)",1027,1260,HiGHS interior point,optimal,534614.3313949647,,,,0.12849949998781085

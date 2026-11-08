@@ -25,8 +25,17 @@ class MILPReport:
     seconds: float
 
 
-def solve(model, time_limit=600.0, gap=1e-4, threads=None, max_nodes=None, options=None, warmstart=False):
-    """time_limit is a safety net. max_nodes is the repeatable stop: with fixed threads, a run doesn't depend on speed."""
+def solve(model, time_limit=600.0, gap=1e-4, threads=None, max_nodes=None, options=None, warmstart=False, engine="highs"):
+    """time_limit is a safety net. max_nodes is the repeatable stop: with fixed threads, a run doesn't depend on speed.
+
+    engine: "highs" (every layer up to Layer 5, and the default) or "gurobi" (Task 7, owner's choice; needs a licence).
+    """
+    if engine == "gurobi":
+        return _solve_gurobi(model, time_limit, gap, threads, max_nodes, options, warmstart)
+    if engine == "cplex":
+        return _solve_cplex(model, time_limit, gap, threads, max_nodes, options, warmstart)
+    if engine != "highs":
+        raise ValueError(f"Unknown solver engine: {engine}")
     solver = Highs()
     solver.config.load_solution = False
     solver.config.stream_solver = False
@@ -57,6 +66,100 @@ def solve(model, time_limit=600.0, gap=1e-4, threads=None, max_nodes=None, optio
     if objective is not None and bound is not None:
         relative = abs(objective - bound) / max(abs(objective), 1e-9)
     return MILPReport(result.termination_condition.name, optimal, has_solution, objective, bound, relative, nodes, seconds)
+
+
+def _solve_gurobi(model, time_limit, gap, threads, max_nodes, options, warmstart):
+    """The same report from Gurobi, through Pyomo's persistent interface. Seed fixed, like HiGHS's random_seed."""
+    solver = pyo.SolverFactory("gurobi_persistent")
+    solver.set_instance(model)
+    params = {"OutputFlag": 0, "TimeLimit": float(time_limit), "MIPGap": gap, "MIPGapAbs": 1e-6, "Seed": 1}
+    if threads:
+        params["Threads"] = threads
+    if max_nodes:
+        params["NodeLimit"] = float(max_nodes)
+    for k, v in (options or {}).items():
+        if not k.startswith("mip_"):  # HiGHS-only settings such as mip_heuristic_effort are skipped
+            params[k] = v
+    for k, v in params.items():
+        solver.set_gurobi_param(k, v)
+    start = time.perf_counter()
+    solver.solve(load_solutions=False, warmstart=warmstart)
+    seconds = time.perf_counter() - start
+    g = solver._solver_model
+    status = {2: "optimal", 3: "infeasible", 4: "infeasibleOrUnbounded", 5: "unbounded", 8: "maxIterations", 9: "maxTimeLimit"}.get(g.Status, f"status_{g.Status}")
+    has_solution = g.SolCount > 0
+    objective = bound = relative = None
+    if has_solution:
+        solver.load_vars()
+        objective = float(pyo.value(model.total_cost))
+    is_mip = g.IsMIP == 1
+    if is_mip and math.isfinite(g.ObjBound):
+        bound = float(g.ObjBound)
+    elif not is_mip and g.Status == 2:
+        bound = objective
+    if objective is not None and bound is not None:
+        relative = abs(objective - bound) / max(abs(objective), 1e-9)
+    nodes = int(g.NodeCount) if is_mip else None
+    return MILPReport(status, g.Status == 2, has_solution, objective, bound, relative, nodes, seconds)
+
+
+def _solve_cplex(model, time_limit, gap, threads, max_nodes, options, warmstart):
+    """The same report from CPLEX, by running the cplex executable (CPLEX Optimization Studio) through Pyomo.
+
+    The executable is used rather than CPLEX's Python package, whose builds are tied to particular Python
+    versions. The best bound and node count are read from CPLEX's own log, since the solution file
+    doesn't always carry them.
+    """
+    import re
+    import tempfile
+    from pathlib import Path
+
+    from pyomo.opt import TerminationCondition as TC
+
+    opt = pyo.SolverFactory("cplex")
+    if not opt.available(exception_flag=False):
+        raise RuntimeError("The cplex executable wasn't found. Add CPLEX Studio's cplex\\bin\\x64_win64 folder to PATH.")
+    # Pyomo writes each option as a CPLEX command, with underscores as spaces: mip_limits_nodes -> set mip limits nodes.
+    opt.options["timelimit"] = float(time_limit)
+    opt.options["mip_tolerances_mipgap"] = gap
+    opt.options["mip_tolerances_absmipgap"] = 1e-6
+    opt.options["randomseed"] = 1
+    if threads:
+        opt.options["threads"] = int(threads)
+    if max_nodes:
+        opt.options["mip_limits_nodes"] = int(max_nodes)
+    for k, v in (options or {}).items():
+        if not k.startswith("mip_heuristic"):  # HiGHS-only settings are skipped
+            opt.options[k] = v
+    log = Path(tempfile.mkstemp(suffix="_cplex.log")[1])
+    start = time.perf_counter()
+    results = opt.solve(model, load_solutions=False, warmstart=warmstart, tee=False, logfile=str(log))
+    seconds = time.perf_counter() - start
+    text = log.read_text(errors="replace") if log.exists() else ""
+    log.unlink(missing_ok=True)
+
+    tc = results.solver.termination_condition
+    status = {TC.optimal: "optimal", TC.maxTimeLimit: "maxTimeLimit", TC.infeasible: "infeasible", TC.unbounded: "unbounded"}.get(tc, str(tc))
+    if re.search(r"node limit", text, re.IGNORECASE):
+        status = "maxIterations"  # node limit, named as HiGHS names it
+    has_solution = len(results.solution) > 0
+    objective = bound = relative = nodes = None
+    if has_solution:
+        model.solutions.load_from(results)
+        objective = float(pyo.value(model.total_cost))
+    bounds = re.findall(r"best bound\s*=\s*([-+0-9.eE]+)", text)
+    lb = results.problem.lower_bound
+    if bounds:
+        bound = float(bounds[-1])
+    elif lb is not None and math.isfinite(float(lb)):
+        bound = float(lb)
+    if status == "optimal" and bound is None:
+        bound = objective
+    counts = re.findall(r"Nodes\s*=\s*(\d+)", text)
+    nodes = int(counts[-1]) if counts else None
+    if objective is not None and bound is not None:
+        relative = abs(objective - bound) / max(abs(objective), 1e-9)
+    return MILPReport(status, status == "optimal", has_solution, objective, bound, relative, nodes, seconds)
 
 
 def relaxation_bound(model):

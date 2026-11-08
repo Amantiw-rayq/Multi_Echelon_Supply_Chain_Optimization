@@ -17,6 +17,8 @@ Use the project environment in `.venv`, which has every package, including Pyomo
 .venv\Scripts\python.exe run_baseline.py                  # siloed baseline, after run_milp.py; results in results/baseline
 .venv\Scripts\python.exe run_integrated.py --solve         # Layer 5, about an hour; without --solve it re-checks saved plans
 .venv\Scripts\python.exe run_late_delivery.py --solve       # Additional Task 1; without --solve it re-runs LP, 4b, sensitivity and re-checks Layer 5
+.venv\Scripts\python.exe run_stochastic.py --solve          # Task 7 (needs CPLEX: see docs/stochastic_formulation.md); without --solve: scenarios, hand examples, feasibility, re-check saved plans
+.venv\Scripts\python.exe tools\probe_stochastic.py --engine cplex   # Task 7 timing probe for a solver
 .venv\Scripts\python.exe run_excel.py                     # assumptions document and Excel model
 powershell -ExecutionPolicy Bypass -File tools\verify_excel.ps1   # tests the workbook in Excel
 .venv\Scripts\python.exe -m unittest discover -s tests    # run after the above

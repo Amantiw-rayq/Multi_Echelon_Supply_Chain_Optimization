@@ -9,10 +9,10 @@ Every assumption in the project, why it was chosen, and how it was validated. Ge
 | A | Checked against real M5 data | 11 |
 | B | Read in a published source | 5 |
 | C | Compared with an outside benchmark, often secondary coverage | 5 |
-| D | Internal consistency checks only: shows the value is applied correctly, not that it is realistic | 46 |
-| E | Judgement, not validated. No evidence supports the value | 26 |
+| D | Internal consistency checks only: shows the value is applied correctly, not that it is realistic | 50 |
+| E | Judgement, not validated. No evidence supports the value | 27 |
 
-**Total: 93 assumptions.** Values can be changed in `config/data_config.json`, then re-run the pipeline.
+**Total: 98 assumptions.** Values can be changed in `config/data_config.json`, then re-run the pipeline.
 
 ## Fixed by the project brief
 
@@ -135,6 +135,11 @@ Every assumption in the project, why it was chosen, and how it was validated. Ge
 | M16 | Expected churn probability 0/2/5/12% for 0-3 days late | Owner's brief; **Approved** | Illustrative values from the brief. An aggregate expected-cost proxy; the model has no customer-level data. | Unit tests confirm the probabilities. No outside evidence. | E | Sensitivity at 0.5x and 2x. |
 | M17 | CLV = 4 x contribution margin per case (market price minus mean unit cost) | Owner decision; **Approved** | Synthetic: roughly a month of repeat purchases lost if a customer leaves. No customer data exists. | Unit test confirms the formula. No outside evidence; 12 x margin tested as an alternative. | E | Sets the churn cost: 2-12% of about 104 CU (Food) or 188-196 CU (Household) per late case. |
 | M18 | After the horizon, DC-to-market shipments sent within it may arrive up to 3 days late, only for outstanding demand | Owner decision; **Approved** | So demand due in the last days isn't counted lost only because the model can't see days 22-24. | Validator confirms arrivals after the horizon equal late deliveries after it, never exceed them day by day, and fit the docks. Fleet use after the horizon isn't checked. | D | In the base case, the only late deliveries are Dallas demand due on day 21. |
+| M19 | Shortfall below a market's 95% target costs 1 x its demand-weighted price per case, on top of lost sales | Owner decision; **Approved** | Ruling A1 made the target soft in the stochastic layers; the owner set its size (S3). | Unit test and the validator recompute it from lost sales. No outside evidence. | E | Task 7 onward. |
+| M20 | Regular truck trips are booked in stage 1 and paid whether used; extra trips need premium trucks | Owner decision; **Approved** | Regular fleet capacity is scheduled ahead; short-notice capacity is premium (S2). | Validator checks booked trucks fit the fleet and extra trips fit premium trucks. | D | Task 7. Gives truck recourse a real lead time. |
+| M21 | Extra trips and premium trucks are continuous in stage 2 | Owner decision; **Approved** | Keeps each scenario's recourse tractable (S1). | Rounding check reports the cost of rounding up to whole trucks and whether the premium limit holds. | D | Understates truck recourse cost by the rounding amount, reported in truck_rounding.csv. |
+| M22 | The EV problem uses mean demand and expected plant hours (1 - outage probability per plant-day) | Standard definition; **Fixed** | The textbook expected-value problem replaces every random parameter with its mean. | Unit test checks P1's day-13 hours = 28/30. | D | Defines EEV and VSS. |
+| M23 | Task 7 is solved with CPLEX on another machine; HiGHS stays the solver for every earlier layer | Owner decision; **Approved** | HiGHS stalled at the root at 30 scenarios in every design probed. | Solver switch tested to match HiGHS on a test model; a self-check runs first on the CPLEX machine. | D | Earlier logged results unchanged. |
 
 ## Revised simplex benchmark
 

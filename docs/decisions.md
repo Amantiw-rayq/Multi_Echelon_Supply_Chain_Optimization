@@ -2,7 +2,7 @@
 
 Decisions made by the project owner. Parameter values and data assumptions are in `assumptions.md`. The deck's original equations are in `deck_formulation.md`.
 
-**Status:** the rulings below are accepted in principle. Their exact equations will be written in the frozen specification (`specification.md`, not yet written), which the owner reviews before any model is built.
+**Status:** the rulings below are accepted. Their exact equations, as built, are in `specification.md` (written 2026-11-08 for the owner's review; once approved it is frozen, and changes are logged here first).
 
 ## Formulation rulings
 
@@ -130,6 +130,22 @@ Decided by the owner on 2026-11-08, before the code was written:
 | Scope | All layers through the shared model core, switched off by default; sensitivity on 4b |
 | Siloed baseline | Unchanged |
 | Fill rate | The 95% constraint applies to the eventual fill rate (delivered within the grace period), per market, unchanged in form. On-time fill rate reported separately |
+| On-time service floor | None (owner, 2026-11-08, after seeing Layer 5's 94.8% on-time fill and Houston's 80%) |
+
+## Task 7: two-stage stochastic optimization (Layer 6)
+
+Decided by the owner on 2026-11-08, before the code was written (all four recommended options):
+
+| # | Topic | Decision |
+|---|---|---|
+| S1 | Base model | Layer 5's structure. Stage 1: shift openings, workers, regular truck trips. Stage 2: everything else. Stage-2 truck counts (extra trips, premium trucks) are continuous, still costed per trip; rounding is checked afterwards |
+| S2 | Regular trucks | Regular trips per lane and day are booked in stage 1 and paid whether used or not. In stage 2, extra trips can only go on premium trucks (600 per truck-day on top of the trip cost) |
+| S3 | A1 penalty size | Each case of shortfall below a market's 95% target costs 1 x the market's price, on top of the lost-sales penalty |
+| S4 | Late delivery | On, as in Additional Task 1. The 95% target counts eventual fill |
+
+Reporting addition (2026-11-08, no model change): S1 said rounding of the continuous truck recourse would be checked afterwards. A pipeline test showed simple rounding can be crude (extra trips spread thinly over many lane-days), so the final SP and EEV plans are also re-evaluated with whole extra trips and premium trucks, and VSS is reported on that basis as well (`whole_truck_check` in the config).
+
+Defaults that follow from earlier rulings, with no new choice: changeovers are stage 2 (A2); the model is two-stage, with all uncertainty revealed before day 1, and its cost reported as optimistic (A12); 30 scenarios with probability 1/30 (B6, D12), with 20 as the first fallback; outages from Task 1's data (O1-O5).
 
 ## Project conventions
 
@@ -144,4 +160,4 @@ Decided by the owner on 2026-11-08, before the code was written:
 ## Still open
 
 - Whether slide 6's "Trigeiro-style" and the slide numbering should be corrected in the deck.
-- New parameters the rulings will need: how workers convert to capacity (A3, in Task 6) and the size of the fill-rate penalty (A1, when Layer 6 starts).
+- None of the rulings' parameters: A3's worker conversion was set in Task 6 and A1's penalty size in Task 7 (S3).
