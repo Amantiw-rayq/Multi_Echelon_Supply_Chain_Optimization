@@ -106,6 +106,34 @@ def _solve_gurobi(model, time_limit, gap, threads, max_nodes, options, warmstart
 _LOG_COUNTER = [0]  # numbers the CPLEX logs written by this process
 
 
+def _space_free_dir():
+    """A writable folder whose path has no spaces.
+
+    Pyomo's CPLEX interface puts quotes around any file path with a space (CPLEX needs them), then opens
+    the log and solution files using the quoted name, which fails on Windows ("Invalid argument"). So
+    CPLEX's files must live under a path without spaces, such as the system temp folder.
+    """
+    import os
+    import tempfile
+    from pathlib import Path
+
+    drive = os.environ.get("SystemDrive", "C:")
+    for base in (tempfile.gettempdir(), os.environ.get("PUBLIC"), f"{drive}\\Temp", "/tmp", "/var/tmp"):
+        if not base or " " in str(base):
+            continue
+        folder = Path(base) / "northstar_cplex"
+        try:
+            folder.mkdir(parents=True, exist_ok=True)
+            probe = folder / f"probe_{os.getpid()}.tmp"
+            probe.write_text("ok")
+            probe.unlink()
+            return folder
+        except OSError:
+            continue
+    raise RuntimeError("No folder without spaces could be found for CPLEX's working files. Move the project to a path "
+                       "without spaces (e.g. D:\\northstar_task8_cvar) and run again.")
+
+
 def _solve_cplex(model, time_limit, gap, threads, max_nodes, options, warmstart):
     """The same report from CPLEX, by running the cplex executable (CPLEX Optimization Studio) through Pyomo.
 
@@ -139,14 +167,26 @@ def _solve_cplex(model, time_limit, gap, threads, max_nodes, options, warmstart)
     for k, v in (options or {}).items():
         if not k.startswith("mip_heuristic"):  # HiGHS-only settings are skipped
             opt.options[k] = v
+    import shutil
+    import tempfile
+
+    from pyomo.common.tempfiles import TempfileManager
+
     log_dir = Path(os.environ.get("NORTHSTAR_SOLVER_LOGS") or Path(__file__).resolve().parents[3] / "results" / "solver_logs")
     log_dir.mkdir(parents=True, exist_ok=True)
     _LOG_COUNTER[0] += 1
     log = log_dir / f"cplex_{datetime.now():%Y-%m-%d_%H%M%S}_{os.getpid()}_{_LOG_COUNTER[0]:03d}.log"
+    # CPLEX's files must sit under a path without spaces (see _space_free_dir). The log is written there,
+    # then moved, never deleted, into log_dir, which may have spaces (e.g. "SEMESTER 5").
+    work_log = log if " " not in str(log) else _space_free_dir() / log.name
+    if " " in tempfile.gettempdir() and TempfileManager.tempdir is None:
+        TempfileManager.tempdir = str(_space_free_dir())  # Pyomo's LP and solution files
     start = time.perf_counter()
-    results = opt.solve(model, load_solutions=False, warmstart=warmstart, tee=False, logfile=str(log))
+    results = opt.solve(model, load_solutions=False, warmstart=warmstart, tee=False, logfile=str(work_log))
     seconds = time.perf_counter() - start
-    text = log.read_text(errors="replace") if log.exists() else ""  # kept on disk for the record
+    text = work_log.read_text(errors="replace") if work_log.exists() else ""
+    if work_log != log and work_log.exists():
+        shutil.move(str(work_log), str(log))  # kept in results/solver_logs for the record
 
     tc = results.solver.termination_condition
     status = {TC.optimal: "optimal", TC.maxTimeLimit: "maxTimeLimit", TC.infeasible: "infeasible", TC.unbounded: "unbounded"}.get(tc, str(tc))

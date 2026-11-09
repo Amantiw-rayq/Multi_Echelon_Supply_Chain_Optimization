@@ -6,8 +6,53 @@
 - **Results:** `results/cvar/`
 - **Decisions:** `decisions.md`, "Task 8" (C1–C4)
 - **Depends on:** Task 7's saved plans (`results/stochastic/plans`), because Task 7's plans are part of the candidate pool and λ = 0 is Task 7's SP.
+- **Status:** solved. Run 1 used CPLEX on the 12-core machine on 2026-11-09 (3 solves at a time, 1.43 hours), on top of Task 7's run 1 (`results/cvar/run1/`). All 81 checks passed there, and again when re-checked on the main machine.
 
-<!-- RESULTS -->
+## Results (run 1)
+
+| λ | Chosen plan | Average cost | CVaR 95% | CVaR 90% | Worst month | Expected lost cases (worst month) | Proven floor | Gap |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 0 | λ 0.5, group 2 | 722,962.78 | 792,706.64 | 777,808.45 | 799,497.97 (sc. 25) | 17.9 (536) | 707,028.24 | 2.20% |
+| 0.25 | same | 722,962.78 | 792,706.64 | 777,808.45 | 799,497.97 (sc. 25) | 17.9 (536) | 891,525.11 | 3.21% |
+| 0.5 | same | 722,962.78 | 792,706.64 | 777,808.45 | 799,497.97 (sc. 25) | 17.9 (536) | 1,076,021.97 | 3.87% |
+| 1 | λ 2, group 2 | 723,684.33 | 791,951.99 | 777,617.14 | 797,179.45 (sc. 25) | 19.4 (581) | 1,445,015.71 | 4.66% |
+| **2** | λ 1, group 1 | **739,085.68** | **778,841.72** | **773,222.57** | **780,564.99 (sc. 30)** | **0 (0)** | 2,183,003.18 | 4.95% |
+
+The floor and gap are for the objective, average + λ × CVaR₉₅. Fill rates: eventual fill 99.97% expected and 99.2% in the worst month at λ ≤ 0.5; 100% everywhere at λ = 2. On-time fill is 97.4–97.8%.
+
+**The frontier.** 14 candidates: Task 7's EEV and SP plans, and 12 new ones. **Four are non-dominated:**
+
+| Plan | Average | CVaR 95% |
+|---|---:|---:|
+| λ 0.5, group 2 | 722,963 | 792,707 |
+| λ 2, group 2 | 723,684 | 791,952 |
+| λ 0.5, group 1 | 730,118 | 789,463 |
+| λ 1, group 1 | 739,086 | 778,842 |
+
+The other 10 are dominated: another plan is no worse on both average and CVaR, and better on one. That includes **Task 7's EEV/SP plan** (723,536 / 795,837). It's beaten on both by the λ 0.5 group 2 plan, which is therefore also Task 7's best stochastic plan.
+
+## Managerial interpretation
+
+1. **Risk is moderate.** Bad months (the worst 5%) cost about 10% more than an average month: 792,707 against 722,963. Recourse absorbs most shocks, so no scenario becomes a disaster.
+2. **Plant outages cause the tail, not demand.** Every tail month is an outage month: scenario 25 (P1 down days 11–13, the busiest month) and scenario 30 (P2 down days 2–5). Without the outage scenarios, CVaR₉₅ would be 741,667, only 2.6% above average. So **outages add about 7% to the bad-month cost**. Money spent on preventing or shortening breakdowns would cut risk more than better forecasting.
+3. **How decisions change as λ rises.** The cautious plan (λ = 2) hedges rather than stockpiles:
+   - **shifts:** more open (P1 28 → 33 shift-days, P2 38 → 47) but staffed more thinly (P2 worker-shifts 356 → 338);
+   - **trucks:** 5 more booked regular trips (116 → 121);
+   - **production:** about 1,500 cases of F1 move from P2 to P1 (P1 F1 17,206 → 18,706; P2 F1 24,668 → 23,186), spreading capacity so a breakdown at either plant hurts less.
+   
+   The worst month moves from a P1 outage (scenario 25) to a P2 outage (scenario 30), and costs 18,933 less.
+4. **Is risk protection worth it?** From λ = 0 to λ = 2:
+   - **cost:** +16,123 on average (+2.2%);
+   - **CVaR:** −13,865 (−1.7%);
+   - **worst month:** −18,933 (−2.4%);
+   - **lost sales:** zero in every scenario.
+   
+   That's about 1.16 of average cost per 1 of tail cost removed, roughly break-even on cost alone. It's worth it if NorthStar values avoiding bad months and never failing customers in a crisis (reputation, contracts) beyond the model's penalties. Mild caution (λ = 1) is nearly free (+722) but barely protects (−755). There's no cheap middle ground.
+5. **Limits of protection.** At 90% (the worst 3 months), the cautious plan cuts CVaR by only 0.6% (777,808 → 773,223). The protection targets the very worst outage cases. A breakdown removes real capacity, and planning can only spread its effect, not prevent it.
+
+**About the gap (2.2%–5.0%).** For each λ, no plan, including any never found, can score below the proven floor. The gap rises with λ because the floor's CVaR part assumes each scenario gets its perfect-information cost. A plan that knew the outage in advance would prepare for it perfectly, so that part of the floor is very optimistic in exactly the tail. Most of the gap is therefore a weak floor rather than a weak plan.
+
+Figures: `results/cvar/run1/figures/frontier.png`, `scenario_costs_by_lambda.png`.
 
 ## 1. The formulation
 

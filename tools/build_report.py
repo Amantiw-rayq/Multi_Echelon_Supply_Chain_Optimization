@@ -123,8 +123,9 @@ def build():
     ["Task 5: Layer 4 MILP", "6", f"4a setups and 4b changeovers. 4b {money(fourb)} CU", "Done"],
     ["Task 6: Layer 5 integrated MILP", "7–8", f"Workers and whole trucks. Integrated {money(ig_cost)} CU, gap {ig_perf['Gap'] * 100:.1f}%", "Done; gap left to Week 9 tuning"],
     ["Additional Task 1: late delivery", "extra", "Up to 3 days late with penalties and expected churn, in every layer", "Done"],
-    ["Task 7: Layer 6 stochastic", "10", "Two-stage model on 30 scenarios: model, scenarios, hand examples, checks and pipeline built", "In progress; full solve runs with CPLEX on another machine"],
-    ["Layers 7–9", "11–13", "CVaR, rolling horizon, dynamic program", "Not started"],
+    ["Task 7: Layer 6 stochastic", "10", "Two-stage model on 30 scenarios, CPLEX. VSS 0–2.3% (≈573 with the improved plan), EVPI ≈ 9,100–9,700", "Done (run 1)"],
+    ["Task 8: Layer 7 CVaR", "11", "λ = 0–2: caution costs +2.2% for −1.7% CVaR and no lost sales; outages drive the tail", "Done (run 1)"],
+    ["Layers 8–9", "11–12", "Rolling horizon, dynamic program", "Not started"],
 ], ["Stage", "Week", "What was built", "Status"])}
 <h3>The things most worth knowing</h3><ol>
 <li><b>Integration saves money.</b> With workers and whole trucks, the integrated plan costs {money(ig_cost)} CU: {money(b_cost - ig_cost)} less than planning production first and arranging trucks afterwards, and {money(w_cost - ig_cost)} less than taking the lot-sizing plan and fitting workers and trucks around it.</li>
@@ -247,6 +248,38 @@ def build():
 <h3>Sensitivity on 4b (one change at a time)</h3>{table(ls_rows, ["Case", "Objective", "On-time fill", "Late cases", "Lost cases", "Late penalty", "Expected churn"], (1, 2, 3, 4, 5, 6))}
 <p class="small">Details, formulation and limits: <code>docs/late_delivery.md</code>.</p></section>""")
 
+    st_dir = R / "stochastic" / "run1_no_groups"
+    if (st_dir / "values.csv").exists():
+        v = dict(pd.read_csv(st_dir / "values.csv").itertuples(index=False, name=None))
+        ec = pd.read_csv(st_dir / "expected_costs.csv").set_index("Measure")
+        v_rows = [[n, money(v[n], 2), money(v[f"{n} lower bound"], 2)] for n in ("EV", "EEV", "SP", "WS")]
+        S.append(f"""<section class="chapter"><h2>10c. Task 7: two-stage stochastic model (Layer 6)</h2>
+<p>The plan now commits shifts, workers and regular truck bookings <b>before</b> knowing which of 30 possible months happens (demand swings, forecast error growing over the horizon, 2–4 day plant outages in 6 of 30 months), and adapts everything else afterwards. Solved with CPLEX on 30 scenarios (run 1, 9,599 checks passed on two machines).</p>
+{table(v_rows, ["Plan", "Expected cost (CU)", "Proven floor"], (1, 2))}
+<ul>
+<li><b>VSS (value of planning for uncertainty): between 0 and {money(v['VSS high'])} CU, at most {pct(v['VSS high % of EEV'])} of EEV.</b> Task 8's group method then found a stochastic plan at 722,962.78, so VSS ≈ 573 (0.08%). The average-month plan already holds up well, because recourse (premium trucks, overtime, late delivery) absorbs the shocks.</li>
+<li><b>EVPI (value of a perfect forecast): about {money(v['EVPI'])} CU ({pct(v['EVPI % of SP'])})</b>, at most {money(v['EVPI high'])}.</li>
+<li><b>Whole trucks matter:</b> re-solved with whole short-notice trucks, the plan costs {money(v['EEV whole trucks'])} instead of {money(v['EEV'])} (+{pct(v['EEV whole trucks'] / v['EEV'] - 1)}).</li>
+<li>The 30-scenario model is too large to solve to a small gap even for CPLEX, so values carry proven ranges, and the group method (5-scenario problems scored on all 30) supplies candidate plans.</li>
+</ul>
+{fig("results/stochastic/run1_no_groups/figures/values.png", "EV, EEV, SP and WS with their proven ranges.")}
+<p class="small">Details: <code>docs/stochastic_formulation.md</code>.</p></section>""")
+
+    cv_dir = R / "cvar" / "run1"
+    if (cv_dir / "cvar_results.csv").exists():
+        cv = pd.read_csv(cv_dir / "cvar_results.csv")
+        cv_rows = [[f"{r['Lambda']:g}", money(r["Expected cost"]), money(r["CVaR 95%"]), money(r["Worst scenario cost"]), f"{int(r['Worst scenario'])}", money(r["Expected lost cases"], 1), pct(r["Gap"])] for r in cv.to_dict("records")]
+        S.append(f"""<section class="chapter"><h2>10d. Task 8: CVaR risk-averse planning (Layer 7)</h2>
+<p>Minimizes <b>average cost + λ × CVaR<sub>95</sub></b>, where CVaR is the average cost of the worst 5% of months (Rockafellar–Uryasev). Candidate plans from small CVaR problems are scored on all 30 months; each λ's plan has a proven gap. 81 checks passed on two machines.</p>
+{table(cv_rows, ["λ", "Average cost", "CVaR 95%", "Worst month", "Scenario", "Expected lost cases", "Gap"], (1, 2, 3, 5, 6))}
+<ul>
+<li><b>Risk is moderate and caused by plant outages:</b> bad months cost about 10% more than average, and every one is an outage month. Without outages, CVaR would be only 2.6% above average.</li>
+<li><b>Caution costs about 2%:</b> at λ = 2 the plan pays 2.2% more on average, cuts CVaR by 1.7% and the worst month by 2.4%, and loses <b>no sales in any month</b>. It hedges by opening more shifts, booking more trucks and moving production from Plant 2 to Plant 1.</li>
+<li>Mild caution (λ = 1) is nearly free but barely protects. Task 7's EEV/SP plan is dominated.</li>
+</ul>
+{fig("results/cvar/run1/figures/frontier.png", "Average cost against CVaR 95%: the non-dominated frontier and each λ's choice.")}
+<p class="small">Details: <code>docs/cvar_formulation.md</code>.</p></section>""")
+
     S.append(f"""<section class="chapter"><h2>11. Your decisions, in one place</h2>
 {table([
     ["D1–D7", "Layer 4 defaults (4a setups take no line time; no carry-over in 4a; 4b pays only changeovers; free final state; same-day round trips allowed; overtime can cover changeovers; one line per plant)", "Approved"],
@@ -259,7 +292,9 @@ def build():
     ["P4", "Preset with unit cost at 70% of price", "Set by you"],
     ["T1–T5", "Layer 5: labor-hours rule; workers at the plant; premium 600 on top; no lane limits; shift tie-break", "Set by you"],
     ["Solve effort", "About an hour for Layer 5, base case only", "Set by you"],
-    ["Additional Task 1", "Late delivery up to 3 days; penalties 0/2/4/7; churn 0/2/5/12%; CLV 4 x margin; backlog shipments after day 21; all layers, sensitivity on 4b; baseline unchanged", "Set by you"],
+    ["Additional Task 1", "Late delivery up to 3 days; penalties 0/2/4/7; churn 0/2/5/12%; CLV 4 x margin; backlog shipments after day 21; all layers, sensitivity on 4b; baseline unchanged; no on-time floor", "Set by you"],
+    ["S1–S5 (Task 7)", "Layer 5 structure; shifts, workers and booked trucks in stage 1; continuous short-notice trucks; 95% shortfall at 1 × price; late delivery on; CPLEX; 3 group plans", "Set by you"],
+    ["C1–C4 (Task 8)", "Group method per λ; 20-min groups, 1-min scoring; CVaR of the full cost; 95% optimized, 90% reported; parallel solving", "Set by you"],
     ["Course requirements", "Revised simplex, HiGHS and interior-point benchmarks", "Confirmed"],
     ["Dates", "Schedule stays in relative weeks", "Confirmed"],
 ], ["Item", "Decision", "Status"])}</section>""")
@@ -299,10 +334,11 @@ def build():
     ["Layer 5 optimality gap", f"{ig_perf['Gap'] * 100:.1f}% after about an hour", "Week 9: tuning part 2"],
     ["Baseline re-costing", "Baseline and integrated model on one cost basis", "Week 9"],
     ["Labor and truck sensitivity", "Wage, fleet size, premium truck cost", "Week 9"],
-    ["Task 7 full solve", "SP, EV, EEV, WS, VSS and EVPI on 30 scenarios. HiGHS stalled at the root, so the run uses CPLEX on another machine", "After the CPLEX probe"],
+    ["Task 7 with group plans", "Optional: the full run with the 3 group plans would give a proven minimum VSS; run 1 already bounds VSS at 2.3%", "Optional"],
+    ["14-day and 21-day cases", "Every layer rerun on both horizons once the whole model is built", "At the end"],
     ["Other datasets through Layer 5", "C = 1.5 and the realistic preset", "Optional, about an hour each"],
 ], ["Item", "Detail", "When"])}
-<p>Next: the CPLEX probe and full Task 7 solve on the other machine (<code>docs/stochastic_formulation.md</code>), then Week 9's tuning and sensitivity, which also benefit from the stronger solver. Each stage starts only with your approval.</p></section>""")
+<p>Next: Task 9, then the 14-day and 21-day comparison once the whole model is built. Each stage starts only with your approval.</p></section>""")
     return "\n".join(S)
 
 

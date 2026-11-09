@@ -154,10 +154,11 @@ def main():
             print(f"  {name}: expected {p.expected:,.2f} {p.note}", flush=True)
             pool[name] = p
     elif plans.exists():
-        for f in sorted(plans.glob("lambda_*.json.gz")):
+        files = sorted(plans.glob("lambda_*.json.gz"))
+        for f in files:
             p = sr.load_problem(f, inst, setup, res, scenarios, s)
             pool[p.name] = p
-        print(f"Saved CVaR plans reloaded: {len(pool) - len(TASK7)}", flush=True)
+        print(f"Saved CVaR plans reloaded: {len(files)}", flush=True)
 
     # Re-check every candidate's plan with separate arithmetic.
     for name, p in pool.items():

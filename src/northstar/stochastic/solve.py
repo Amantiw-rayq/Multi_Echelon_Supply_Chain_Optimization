@@ -273,13 +273,20 @@ def group_candidates(inst, setup, res, scenarios, s, groups, start_problem, lam=
 
 
 def values(ev, eev, ws, sp):
-    """VSS and EVPI with their proven ranges."""
+    """VSS and EVPI with their proven ranges.
+
+    Two facts sharpen the ranges. WS <= SP always (perfect information can't cost more), so WS's proven
+    lower bound is also a lower bound on SP: the best SP floor is the larger of the two. And the true
+    VSS and EVPI can never be negative (WS <= SP <= EEV), so their ranges start at 0 at the lowest.
+    """
+    sp_floor = max(sp.lower, ws.lower)
     return {
         "EV": ev.expected, "EV lower bound": ev.lower,
         "EEV": eev.expected, "EEV lower bound": eev.lower,
         "WS": ws.expected, "WS lower bound": ws.lower,
-        "SP": sp.expected, "SP lower bound": sp.lower,
-        "VSS": eev.expected - sp.expected, "VSS low": eev.lower - sp.expected, "VSS high": eev.expected - sp.lower,
-        "EVPI": sp.expected - ws.expected, "EVPI low": sp.lower - ws.expected, "EVPI high": sp.expected - ws.lower,
+        "SP": sp.expected, "SP lower bound": sp.lower, "SP best floor (max of SP and WS bounds)": sp_floor,
+        "VSS": eev.expected - sp.expected, "VSS low": max(0.0, eev.lower - sp.expected), "VSS high": eev.expected - sp_floor,
+        "EVPI": sp.expected - ws.expected, "EVPI low": max(0.0, sp_floor - ws.expected), "EVPI high": sp.expected - ws.lower,
         "VSS % of EEV": (eev.expected - sp.expected) / eev.expected, "EVPI % of SP": (sp.expected - ws.expected) / sp.expected,
+        "VSS high % of EEV": (eev.expected - sp_floor) / eev.expected,
     }

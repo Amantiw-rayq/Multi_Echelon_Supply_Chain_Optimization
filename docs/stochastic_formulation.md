@@ -5,9 +5,55 @@
 - **Code:** `src/northstar/stochastic/` (`scenarios.py`, `model.py`, `solve.py`, `validation.py`, `results.py`, `reporting.py`, `examples.py`), `run_stochastic.py`, `tools/probe_stochastic.py`
 - **Results:** `results/stochastic/`
 - **Decisions:** `decisions.md`, "Task 7" (S1–S4), and the earlier rulings A1, A2 and A12
-- **Status:** model, scenario outputs, hand examples, checks and pipeline are built and tested. The full-size solves need a stronger solver than HiGHS (section 7) and run on another machine with CPLEX.
+- **Status:** solved. Run 1 used CPLEX on the 12-core machine on 2026-11-09, without the group plans (`results/stochastic/run1_no_groups/`). All 9,597 checks passed there, and 9,599 when re-checked on the main machine. Task 8's group plans then found a slightly better stochastic plan (below).
 
-<!-- RESULTS -->
+## Results (run 1, CPLEX, 30 scenarios)
+
+| Value | Result | Proven range | Solve |
+|---|---:|---|---|
+| **EV** (average month) | 712,404.61 | floor 705,794.37 | 30 min, gap 0.93% |
+| **EEV** (EV plan on the 30 scenarios) | 723,536.20 | floor 722,857.29 | 30 recourse solves, near-exact |
+| **SP** (stochastic plan, 30-scenario search) | 723,536.20 | floor 700,876.92 (best floor 707,028.24, from WS) | 2 h, started from the EEV plan, found nothing cheaper |
+| **WS** (perfect information) | 713,841.01 | floor 707,028.24 | 30 solves of 10 min |
+| **VSS** = EEV − SP | 0 at run 1's plans | **0 to 16,508 (0–2.3% of EEV)** | |
+| **EVPI** = SP − WS | **9,695 (1.3% of SP)** | 0 to 16,508 | |
+
+**The improved SP plan (from Task 8).** Task 8's group method produced a stage-1 plan costing **722,962.78** on average over the same 30 scenarios: 573.41 less than run 1's SP plan. That's a valid stochastic plan (scored on all 30), so the best SP plan found is now 722,962.78. With it:
+- **VSS ≈ 573 (0.08%).** Not proven positive: EEV's floor (722,857) is 106 below the new plan.
+- **EVPI ≈ 9,122 (1.3%).**
+- **The upper limit doesn't move:** VSS ≤ 16,508, so 2.3% at most.
+
+**How the ranges are proven.** WS can never exceed SP, so WS's floor (707,028) is also a floor for SP, and it's higher than SP's own (700,877). And VSS and EVPI can never be negative (WS ≤ SP ≤ EEV). So VSS ∈ [0, EEV − 707,028] and EVPI ∈ [0, SP − 707,028].
+
+**What it means.**
+1. **Planning for uncertainty is worth little here: at most 2.3%, and probably close to 0.** The average-month plan already holds up well, because recourse absorbs the shocks cheaply. Late delivery handles demand peaks, and premium trucks and overtime handle outages. The stage-1 commitments (65 shift-days, 595 worker-shifts, 116 booked trips) work about as well for every scenario as anything else found.
+2. **A perfect forecast would be worth about 9,100–9,700 (1.3%) on average, and at most 16,508.** Any forecasting or monitoring project costing more than that can't pay for itself on cost grounds.
+3. **The real cost of uncertainty sits in the recourse:**
+   - premium trucks: 21,293 on average (35.5 premium truck-days);
+   - late delivery and churn: 7,240 (1,548 late cases);
+   - overtime: 6,069;
+   - lost sales: only 877 (28 cases).
+   
+   Against perfect information, the plan spends more on premium trucks, overtime, holding and late delivery, and less on regular trips.
+4. **Whole trucks matter a lot.** Re-solving each scenario's recourse with whole extra trips and premium trucks raises the plan's cost from 723,536 to **775,962 (+52,426, +7.2%)**, with a proven floor of 768,294. Continuous short-notice trucking (S1) understates recourse cost considerably. Simple rounding is far worse (+208,899, breaking the premium limit in every scenario), so the re-solve is the figure to use. On whole trucks, VSS is 12, effectively zero, the same conclusion.
+
+**Cost of the stochastic plan, averaged over the 30 scenarios** (CU):
+
+| Part | EEV/SP plan | Perfect information |
+|---|---:|---:|
+| Production | 272,757 | 272,875 |
+| Changeovers | 8,242 | 7,415 |
+| Regular labor | 119,000 | 116,487 |
+| Overtime | 6,069 | 4,200 |
+| Handling | 31,731 | 31,745 |
+| Truck trips | 197,338 | 201,189 |
+| Premium trucks | 21,293 | 19,080 |
+| Holding | 58,989 | 56,872 |
+| Late delivery + churn | 7,240 | 3,977 |
+| Lost sales | 877 | 0 |
+| **Total** | **723,536** | **713,841** |
+
+Figures: `results/stochastic/run1_no_groups/figures/` (values with ranges, cost per scenario, cost by part).
 
 ## 1. Uncertainty: the scenarios
 
