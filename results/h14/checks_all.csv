@@ -1,0 +1,20 @@
+group,check,passed,detail
+Task 1 (14-day data),the 14-day demand is exactly the first 14 days of the 21-day demand,True,
+Task 1 (14-day data),"physical network unchanged (line hours, docks, storage, opening stock, ending-stock targets) (H2)",True,
+Task 1 (14-day data),opening pipeline keeps only arrivals within 14 days,True,
+Task 1 (14-day data),"all 6 outages lie inside the first 14 days, so every outage scenario is kept",True,"[('P1', 13, 14), ('P2', 1, 3), ('P1', 5, 8), ('P2', 12, 13), ('P1', 11, 13), ('P2', 2, 5)]"
+Task 1 (14-day data),scenario probabilities still sum to 1,True,
+Task 1 (14-day data),forecast error spread still grows every day over the 14 days,True,1.1686
+"Task 2 (LP, 21 days)","base, 21 days: every independent LP check passes (26 checks)",True,0 failed
+"Task 2 (LP, 14 days)","base, 14 days: every independent LP check passes (26 checks)",True,0 failed
+"Task 2 (LP, 21 days)","no_ending_stock, 21 days: every independent LP check passes (25 checks)",True,0 failed
+"Task 2 (LP, 14 days)","no_ending_stock, 14 days: every independent LP check passes (25 checks)",True,0 failed
+"Task 2 (LP, 21 days)","no_truck_cost, 21 days: every independent LP check passes (26 checks)",True,0 failed
+"Task 2 (LP, 14 days)","no_truck_cost, 14 days: every independent LP check passes (26 checks)",True,0 failed
+"Task 2 (LP, 21 days)","tight_c150, 21 days: every independent LP check passes (26 checks)",True,0 failed
+"Task 2 (LP, 14 days)","tight_c150, 14 days: every independent LP check passes (26 checks)",True,0 failed
+"Task 2 (LP, 21 days)","loose_c200, 21 days: every independent LP check passes (26 checks)",True,0 failed
+"Task 2 (LP, 14 days)","loose_c200, 14 days: every independent LP check passes (26 checks)",True,0 failed
+"Task 2 (LP, 21 days)","realistic_costs, 21 days: every independent LP check passes (26 checks)",True,0 failed
+"Task 2 (LP, 14 days)","realistic_costs, 14 days: every independent LP check passes (26 checks)",True,0 failed
+"Task 2 (LP, 21 days)","the 21-day base reproduces the logged baseline 534,614.33",True,"534,614.3314"

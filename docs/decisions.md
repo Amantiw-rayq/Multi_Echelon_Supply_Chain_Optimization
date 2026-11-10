@@ -184,7 +184,7 @@ The physical simulation is unaffected: real overflow is simply held, at holding 
 
 ## Task 10: dynamic programming, scalability and final report
 
-The owner asked for the task to go ahead directly (2026-11-10). These defaults follow earlier rulings and the deck. **Provisional, for the owner's review:**
+The owner asked for the task to go ahead directly (2026-11-10). These defaults follow earlier rulings and the deck. **Approved by the owner on 2026-11-10:**
 
 | # | Topic | Default |
 |---|---|---|
@@ -194,6 +194,17 @@ The owner asked for the task to go ahead directly (2026-11-10). These defaults f
 | P4 | Scalability models | Deterministic dimensions: the 4a lot-sizing MILP (the MILP layer that handles any number of products). Scenarios: the Task 7 two-stage model. HiGHS, 2-minute limit, one solve each |
 | P5 | Scalability instances | Horizon 7/14/21/28/42 days (beyond 21, the forecast repeats: synthetic); markets 1–5; products 1–2; plants 1–2; DCs 1–2; scenarios 1/2/3/5/10. The 95% target is off in these instances (computation only) |
 | P6 | Final report | Built from result files by `tools/build_final_report.py` (HTML and PDF). References limited to those in `references.md`, plus standard textbook sources added there with their full citations |
+
+## The 14-day case (started 2026-11-10, owner's request: the whole project for a 14-day horizon, Tasks 1 and 2 first)
+
+Defaults, **provisional for the owner's review:**
+
+| # | Topic | Default |
+|---|---|---|
+| H1 | Data | The first 14 days of the same data and scenarios, not newly generated data. The two cases differ only in horizon, and all 6 outages lie in days 1-14 |
+| H2 | Network | The same physical network: line hours, docks, storage, opening stock and ending-stock targets. A plant doesn't shrink because the plan is shorter |
+| H3 | End of horizon | Ending-stock targets apply at the end of day 14 |
+| H4 | Results | Kept separate in `results/h14/` (`run_h14.py`), so nothing from the 21-day case is overwritten |
 
 ## Planned: 14-day and 21-day cases (owner, 2026-11-09)
 

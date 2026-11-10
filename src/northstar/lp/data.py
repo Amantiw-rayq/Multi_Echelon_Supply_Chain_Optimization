@@ -179,6 +179,23 @@ def load_instance(root, config, options=None, tightness=None, initial_pipeline=N
     )
 
 
+def truncate(inst, days):
+    """The same network with a shorter planning horizon (the 14-day case, H1-H3 in decisions.md).
+
+    Keeps every physical parameter (line hours, docks, storage, opening stock, ending-stock targets) and the
+    first `days` days of demand; the opening pipeline keeps only arrivals within the horizon. Ending-stock
+    targets then apply at the new last day.
+    """
+    from dataclasses import replace
+
+    if days >= inst.horizon:
+        return inst
+    periods = [t for t in inst.periods if t <= days]
+    return replace(inst, periods=periods,
+                   demand={k: v for k, v in inst.demand.items() if k[2] <= days},
+                   initial_pipeline={k: v for k, v in inst.initial_pipeline.items() if k[2] <= days})
+
+
 def with_late_delivery(inst, config, penalty_multiplier=1.0, churn_multiplier=1.0, clv_margin_multiple=None):
     """The same instance with late delivery switched on (Additional Task 1).
 
