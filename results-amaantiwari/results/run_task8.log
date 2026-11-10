@@ -1,0 +1,176 @@
+
+=== Quick check (Task 7 plans re-checked): started 2026-11-09 14:47 ===
+CVaR hand example and arithmetic: all pass
+Task 7 plans loaded: EEV, SP
+lambda 0: EEV; E 723,536.20; CVaR95 795,836.86; worst 799,075.22 (scenario 25); gap 2.28%
+lambda 0.25: EEV; E 723,536.20; CVaR95 795,836.86; worst 799,075.22 (scenario 25); gap 3.36%
+lambda 0.5: EEV; E 723,536.20; CVaR95 795,836.86; worst 799,075.22 (scenario 25); gap 4.05%
+lambda 1: EEV; E 723,536.20; CVaR95 795,836.86; worst 799,075.22 (scenario 25); gap 4.89%
+lambda 2: EEV; E 723,536.20; CVaR95 795,836.86; worst 799,075.22 (scenario 25); gap 5.71%
+Checks: 21 of 21 passed
+=== Quick check (Task 7 plans re-checked): finished 2026-11-09 14:47 after 0.00 h, exit code 0 ===
+
+=== Task 8 CVaR run: started 2026-11-09 14:47 ===
+CVaR hand example and arithmetic: all pass
+Task 7 plans loaded: EEV, SP
+Solving 12 small CVaR problems (3 at a time)
+concurrent.futures.process._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "D:\PYTHON\Lib\concurrent\futures\process.py", line 254, in _process_worker
+    r = call_item.fn(*call_item.args, **call_item.kwargs)
+  File "D:\PYTHON\Lib\concurrent\futures\process.py", line 203, in _process_chunk
+    return [fn(*args) for args in chunk]
+            ~~^^^^^^^
+  File "D:\ACADEMICS\SEMESTER 5\HS3102\northstar_task8_cvar\northstar_task8_cvar\src\northstar\stochastic\solve.py", line 245, in _group_job
+    p = solve_sp(inst, setup, res, sub, s, start=start, lam=lam, alpha=alpha, seconds_key="group", parallel=parallel)
+  File "D:\ACADEMICS\SEMESTER 5\HS3102\northstar_task8_cvar\northstar_task8_cvar\src\northstar\stochastic\solve.py", line 225, in solve_sp
+    r = _solve(sp, s, seconds_key, warm=start is not None, parallel=parallel)
+  File "D:\ACADEMICS\SEMESTER 5\HS3102\northstar_task8_cvar\northstar_task8_cvar\src\northstar\stochastic\solve.py", line 87, in _solve
+    return solver.solve(m, s[f"{kind}_seconds"], s["mip_gap"], threads=_threads(s, parallel), max_nodes=s.get(f"{kind}_nodes"), engine=s["engine"], warmstart=warm)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ACADEMICS\SEMESTER 5\HS3102\northstar_task8_cvar\northstar_task8_cvar\src\northstar\milp\solver.py", line 36, in solve
+    return _solve_cplex(model, time_limit, gap, threads, max_nodes, options, warmstart)
+  File "D:\ACADEMICS\SEMESTER 5\HS3102\northstar_task8_cvar\northstar_task8_cvar\src\northstar\milp\solver.py", line 147, in _solve_cplex
+    results = opt.solve(model, load_solutions=False, warmstart=warmstart, tee=False, logfile=str(log))
+  File "D:\ACADEMICS\SEMESTER 5\HS3102\northstar_task8_cvar\northstar_task8_cvar\.venv\Lib\site-packages\pyomo\opt\base\solvers.py", line 665, in solve
+    result = self._postsolve()
+  File "D:\ACADEMICS\SEMESTER 5\HS3102\northstar_task8_cvar\northstar_task8_cvar\.venv\Lib\site-packages\pyomo\solvers\plugins\solvers\CPLEX.py", line 1031, in _postsolve
+    results = ILMLicensedSystemCallSolver._postsolve(self)
+  File "D:\ACADEMICS\SEMESTER 5\HS3102\northstar_task8_cvar\northstar_task8_cvar\.venv\Lib\site-packages\pyomo\opt\solver\shellcmd.py", line 270, in _postsolve
+    OUTPUT = open(self._log_file, "w")
+OSError: [Errno 22] Invalid argument: '"D:\\ACADEMICS\\SEMESTER 5\\HS3102\\northstar_task8_cvar\\northstar_task8_cvar\\results\\solver_logs\\cplex_2026-11-09_144800_20044_001.log"'
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\ACADEMICS\SEMESTER 5\HS3102\northstar_task8_cvar\northstar_task8_cvar\run_cvar.py", line 234, in <module>
+    main()
+    ~~~~^^
+  File "D:\ACADEMICS\SEMESTER 5\HS3102\northstar_task8_cvar\northstar_task8_cvar\run_cvar.py", line 146, in main
+    solved = ss._map(ss._group_job, jobs, int(s.get("group_workers") or 1))
+  File "D:\ACADEMICS\SEMESTER 5\HS3102\northstar_task8_cvar\northstar_task8_cvar\src\northstar\stochastic\solve.py", line 99, in _map
+    return list(pool.map(fn, *zip(*jobs)))
+  File "D:\PYTHON\Lib\concurrent\futures\process.py", line 617, in _chain_from_iterable_of_lists
+    for element in iterable:
+                   ^^^^^^^^
+  File "D:\PYTHON\Lib\concurrent\futures\_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\PYTHON\Lib\concurrent\futures\_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "D:\PYTHON\Lib\concurrent\futures\_base.py", line 456, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "D:\PYTHON\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+OSError: [Errno 22] Invalid argument: '"D:\\ACADEMICS\\SEMESTER 5\\HS3102\\northstar_task8_cvar\\northstar_task8_cvar\\results\\solver_logs\\cplex_2026-11-09_144800_20044_001.log"'
+=== Task 8 CVaR run: finished 2026-11-09 15:48 after 1.00 h, exit code 1 ===
+
+=== Quick check (Task 7 plans re-checked): started 2026-11-09 17:58 ===
+CVaR hand example and arithmetic: all pass
+Task 7 plans loaded: EEV, SP
+lambda 0: EEV; E 723,536.20; CVaR95 795,836.86; worst 799,075.22 (scenario 25); gap 2.28%
+lambda 0.25: EEV; E 723,536.20; CVaR95 795,836.86; worst 799,075.22 (scenario 25); gap 3.36%
+lambda 0.5: EEV; E 723,536.20; CVaR95 795,836.86; worst 799,075.22 (scenario 25); gap 4.05%
+lambda 1: EEV; E 723,536.20; CVaR95 795,836.86; worst 799,075.22 (scenario 25); gap 4.89%
+lambda 2: EEV; E 723,536.20; CVaR95 795,836.86; worst 799,075.22 (scenario 25); gap 5.71%
+Checks: 21 of 21 passed
+=== Quick check (Task 7 plans re-checked): finished 2026-11-09 17:58 after 0.00 h, exit code 0 ===
+
+=== Task 8 CVaR run: started 2026-11-09 17:58 ===
+CVaR hand example and arithmetic: all pass
+Task 7 plans loaded: EEV, SP
+Solving 12 small CVaR problems (3 at a time)
+concurrent.futures.process._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "D:\PYTHON\Lib\concurrent\futures\process.py", line 254, in _process_worker
+    r = call_item.fn(*call_item.args, **call_item.kwargs)
+  File "D:\PYTHON\Lib\concurrent\futures\process.py", line 203, in _process_chunk
+    return [fn(*args) for args in chunk]
+            ~~^^^^^^^
+  File "D:\ACADEMICS\SEMESTER 5\HS3102\northstar_task8_cvar\northstar_task8_cvar\src\northstar\stochastic\solve.py", line 245, in _group_job
+    p = solve_sp(inst, setup, res, sub, s, start=start, lam=lam, alpha=alpha, seconds_key="group", parallel=parallel)
+  File "D:\ACADEMICS\SEMESTER 5\HS3102\northstar_task8_cvar\northstar_task8_cvar\src\northstar\stochastic\solve.py", line 225, in solve_sp
+    r = _solve(sp, s, seconds_key, warm=start is not None, parallel=parallel)
+  File "D:\ACADEMICS\SEMESTER 5\HS3102\northstar_task8_cvar\northstar_task8_cvar\src\northstar\stochastic\solve.py", line 87, in _solve
+    return solver.solve(m, s[f"{kind}_seconds"], s["mip_gap"], threads=_threads(s, parallel), max_nodes=s.get(f"{kind}_nodes"), engine=s["engine"], warmstart=warm)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ACADEMICS\SEMESTER 5\HS3102\northstar_task8_cvar\northstar_task8_cvar\src\northstar\milp\solver.py", line 36, in solve
+    return _solve_cplex(model, time_limit, gap, threads, max_nodes, options, warmstart)
+  File "D:\ACADEMICS\SEMESTER 5\HS3102\northstar_task8_cvar\northstar_task8_cvar\src\northstar\milp\solver.py", line 147, in _solve_cplex
+    results = opt.solve(model, load_solutions=False, warmstart=warmstart, tee=False, logfile=str(log).strip('"'))
+  File "D:\ACADEMICS\SEMESTER 5\HS3102\northstar_task8_cvar\northstar_task8_cvar\.venv\Lib\site-packages\pyomo\opt\base\solvers.py", line 665, in solve
+    result = self._postsolve()
+  File "D:\ACADEMICS\SEMESTER 5\HS3102\northstar_task8_cvar\northstar_task8_cvar\.venv\Lib\site-packages\pyomo\solvers\plugins\solvers\CPLEX.py", line 1031, in _postsolve
+    results = ILMLicensedSystemCallSolver._postsolve(self)
+  File "D:\ACADEMICS\SEMESTER 5\HS3102\northstar_task8_cvar\northstar_task8_cvar\.venv\Lib\site-packages\pyomo\opt\solver\shellcmd.py", line 270, in _postsolve
+    OUTPUT = open(self._log_file, "w")
+OSError: [Errno 22] Invalid argument: '"D:\\ACADEMICS\\SEMESTER 5\\HS3102\\northstar_task8_cvar\\northstar_task8_cvar\\results\\solver_logs\\cplex_2026-11-09_175852_25756_001.log"'
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\ACADEMICS\SEMESTER 5\HS3102\northstar_task8_cvar\northstar_task8_cvar\run_cvar.py", line 234, in <module>
+    main()
+    ~~~~^^
+  File "D:\ACADEMICS\SEMESTER 5\HS3102\northstar_task8_cvar\northstar_task8_cvar\run_cvar.py", line 146, in main
+    solved = ss._map(ss._group_job, jobs, int(s.get("group_workers") or 1))
+  File "D:\ACADEMICS\SEMESTER 5\HS3102\northstar_task8_cvar\northstar_task8_cvar\src\northstar\stochastic\solve.py", line 99, in _map
+    return list(pool.map(fn, *zip(*jobs)))
+  File "D:\PYTHON\Lib\concurrent\futures\process.py", line 617, in _chain_from_iterable_of_lists
+    for element in iterable:
+                   ^^^^^^^^
+  File "D:\PYTHON\Lib\concurrent\futures\_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "D:\PYTHON\Lib\concurrent\futures\_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "D:\PYTHON\Lib\concurrent\futures\_base.py", line 456, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "D:\PYTHON\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+OSError: [Errno 22] Invalid argument: '"D:\\ACADEMICS\\SEMESTER 5\\HS3102\\northstar_task8_cvar\\northstar_task8_cvar\\results\\solver_logs\\cplex_2026-11-09_175852_25756_001.log"'
+=== Task 8 CVaR run: finished 2026-11-09 18:58 after 1.00 h, exit code 1 ===
+
+=== Quick check (Task 7 plans re-checked): started 2026-11-09 19:15 ===
+CVaR hand example and arithmetic: all pass
+Task 7 plans loaded: EEV, SP
+lambda 0: EEV; E 723,536.20; CVaR95 795,836.86; worst 799,075.22 (scenario 25); gap 2.28%
+lambda 0.25: EEV; E 723,536.20; CVaR95 795,836.86; worst 799,075.22 (scenario 25); gap 3.36%
+lambda 0.5: EEV; E 723,536.20; CVaR95 795,836.86; worst 799,075.22 (scenario 25); gap 4.05%
+lambda 1: EEV; E 723,536.20; CVaR95 795,836.86; worst 799,075.22 (scenario 25); gap 4.89%
+lambda 2: EEV; E 723,536.20; CVaR95 795,836.86; worst 799,075.22 (scenario 25); gap 5.71%
+Checks: 21 of 21 passed
+=== Quick check (Task 7 plans re-checked): finished 2026-11-09 19:15 after 0.01 h, exit code 0 ===
+
+=== Task 8 CVaR run: started 2026-11-09 19:15 ===
+CVaR hand example and arithmetic: all pass
+Task 7 plans loaded: EEV, SP
+Solving 12 small CVaR problems (3 at a time)
+Scoring 12 plans on all 30 scenarios (3 solves at a time)
+  lambda 0.25 group 1 plan: expected 723,537.18 
+  lambda 0.25 group 2 plan: expected 723,571.12 
+  lambda 0.25 group 3 plan: expected 723,537.18 
+  lambda 0.5 group 1 plan: expected 730,117.88 
+  lambda 0.5 group 2 plan: expected 722,962.78 
+  lambda 0.5 group 3 plan: expected 723,537.18 
+  lambda 1 group 1 plan: expected 739,085.68 
+  lambda 1 group 2 plan: expected 723,537.18 
+  lambda 1 group 3 plan: expected 725,917.87 
+  lambda 2 group 1 plan: expected 735,641.08 
+  lambda 2 group 2 plan: expected 723,684.33 
+  lambda 2 group 3 plan: expected 723,537.18 
+lambda 0: lambda 0.5 group 2 plan; E 722,962.78; CVaR95 792,706.64; worst 799,497.97 (scenario 25); gap 2.20%
+lambda 0.25: lambda 0.5 group 2 plan; E 722,962.78; CVaR95 792,706.64; worst 799,497.97 (scenario 25); gap 3.21%
+lambda 0.5: lambda 0.5 group 2 plan; E 722,962.78; CVaR95 792,706.64; worst 799,497.97 (scenario 25); gap 3.87%
+lambda 1: lambda 2 group 2 plan; E 723,684.33; CVaR95 791,951.99; worst 797,179.45 (scenario 25); gap 4.66%
+lambda 2: lambda 1 group 1 plan; E 739,085.68; CVaR95 778,841.72; worst 780,564.99 (scenario 30); gap 4.95%
+Checks: 81 of 81 passed
+=== Task 8 CVaR run: finished 2026-11-09 20:41 after 1.43 h, exit code 0 ===
