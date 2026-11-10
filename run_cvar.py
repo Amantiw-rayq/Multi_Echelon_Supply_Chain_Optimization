@@ -85,6 +85,7 @@ def main():
     ap.add_argument("--cores", type=int, default=None, help="use at most this many CPU cores in total (e.g. 20 on a shared server)")
     ap.add_argument("--workers", type=int, default=None, help="solves run side by side (overrides the config, e.g. 1 on a small machine)")
     ap.add_argument("--seconds-scale", type=float, default=1.0)
+    ap.add_argument("--days", type=int, default=21, choices=[14, 21], help="21 = Task 8 as run; 14 = the 14-day case (results/h14/cvar, Task 7 plans from results/h14/stochastic)")
     args = ap.parse_args()
 
     config = generate.load_config(ROOT)
@@ -108,14 +109,16 @@ def main():
     for k in ("group_seconds", "recourse_seconds"):
         s[k] *= args.seconds_scale
     lambdas, alpha, alpha_r = cv["lambdas"], cv["alpha"], cv["report_alpha"]
-    out = ROOT / cv["results_dir"] / (args.out or "")
-    t7_plans = ROOT / config["stochastic"]["results_dir"] / (args.task7 or "") / "plans"
+    h14 = args.days != 21
+    out = ROOT / ("results/h14/cvar" if h14 else cv["results_dir"]) / (args.out or "")
+    t7_plans = ROOT / ("results/h14/stochastic" if h14 else config["stochastic"]["results_dir"]) / (args.task7 or "") / "plans"
     plans = out / "plans"
 
-    inst = lp_data.with_late_delivery(lp_data.load_instance(ROOT, config, options=replace(lp_data.base_options(config), trip_cost_share=False)), config)
+    inst = lp_data.truncate(lp_data.with_late_delivery(lp_data.load_instance(ROOT, config, options=replace(lp_data.base_options(config), trip_cost_share=False)), config), args.days)
     setup = milp_data.load_setup_data(ROOT, config)
     res = int_data.load_resources(ROOT, config, inst)
-    scenarios = sc.load_scenarios(ROOT, config) if args.scenarios is None else sc.load_scenarios(ROOT, config, count=args.scenarios)
+    H = inst.horizon if h14 else None
+    scenarios = sc.load_scenarios(ROOT, config, horizon=H) if args.scenarios is None else sc.load_scenarios(ROOT, config, count=args.scenarios, horizon=H)
 
     checks = unit_checks()
     print("CVaR hand example and arithmetic:", "all pass" if all(c.passed for c in checks) else "FAILURES", flush=True)
@@ -130,7 +133,7 @@ def main():
 
     if args.solve:
         meta = {"engine": s["engine"], "machine": platform.node(), "cores": os.cpu_count(), "when": datetime.now().isoformat(timespec="seconds")}
-        groups = config["stochastic"]["candidate_groups"]
+        groups = config["stochastic"]["candidate_groups_h14" if h14 else "candidate_groups"]  # H7 on 14 days
         by_id = {x.id: x for x in scenarios}
         gs = {**s, "threads_per_solve": s.get("threads_per_group") or s.get("threads_per_solve")}
         jobs, labels = [], []

@@ -4,6 +4,7 @@
 
 Order of work: known-answer problems, then the small and medium NorthStar LPs in all
 solvers, then the complete 21-day LP as a stress test of the Python implementation.
+--days 14: the 14-day case (H1-H4); the complete LP is the 14-day one, results in results/h14/simplex.
 Exits with status 1 if any comparison fails.
 """
 import argparse
@@ -99,7 +100,11 @@ def run_matlab(folder):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--skip-full", action="store_true", help="skip the complete 21-day stress test")
+    parser.add_argument("--days", type=int, default=21, choices=[14, 21])
     args = parser.parse_args()
+    global OUT
+    if args.days != 21:
+        OUT = ROOT / "results" / "h14" / "simplex"
     OUT.mkdir(parents=True, exist_ok=True)
     config = generate.load_config(ROOT)
     failures = []
@@ -110,13 +115,13 @@ def main():
         print("A known-answer example failed. Benchmarks were not run.")
         sys.exit(1)
 
-    full = lp_data.load_instance(ROOT, config)
+    full = lp_data.truncate(lp_data.load_instance(ROOT, config), args.days)
     cases = {
         "small": ("1 plant, 1 DC, 2 markets, 1 family, 6 days", instances.small_northstar(full)),
         "medium": ("Full network, 2 families, first 7 days", instances.truncate(full, 7)),
     }
     if not args.skip_full:
-        cases["full"] = ("Complete 21-day LP (stress test, Python only)", full)
+        cases["full"] = (f"Complete {full.horizon}-day LP (stress test, Python only)", full)
 
     lps = {name: instances.lp_from_model(model.build_model(inst)) for name, (_, inst) in cases.items()}
     for name, lp in lps.items():

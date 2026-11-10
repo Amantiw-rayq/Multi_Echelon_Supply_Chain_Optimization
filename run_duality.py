@@ -2,8 +2,11 @@
 
     .venv\\Scripts\\python.exe run_duality.py
 
+Add --days 14 for the 14-day case (H1-H4): results in results/h14/duality.
+
 All numbers come from solver runs. Exits with status 1 if verification fails.
 """
+import argparse
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -22,7 +25,7 @@ EXPLAIN = {
     "nu": ("Storage", "case of space", "Cost saved by room for one more case at end of that day"),
     "delta": ("Dock", "case/day", "Cost saved by being able to receive one more case that day"),
     "phi": ("Market fill rate", "case of allowance", "Cost saved if one more case may go unserved"),
-    "eps": ("Ending stock", "case", "Cost of requiring one more case at the end of day 21"),
+    "eps": ("Ending stock", "case", "Cost of requiring one more case at the end of the last day"),
     "psi": ("Overtime cap", "line hour", "Cost saved by one more allowed overtime hour"),
     "xi": ("Lost-sales limit", "case", "Value of relaxing lost sales <= demand"),
 }
@@ -187,11 +190,12 @@ def opening_stock_test(inst):
 def bottleneck_causes(root, config, inst):
     """Does the capacity bottleneck come from the plant, or from a rule or cost assumption?"""
     base = lp_data.base_options(config)
+    cut = lambda i: lp_data.truncate(i, inst.horizon)  # same horizon as the base (unchanged on 21 days)
     cases = {
         "Base": inst,
-        "Without the ending-stock rule": lp_data.load_instance(root, config, replace(base, ending_stock=False)),
+        "Without the ending-stock rule": cut(lp_data.load_instance(root, config, replace(base, ending_stock=False))),
         "Holding costs x 0.1": sensitivity.scaled(inst, "holding", 0.1),
-        "Realistic-cost preset": lp_data.load_instance(root, config, preset="realistic_costs"),
+        "Realistic-cost preset": cut(lp_data.load_instance(root, config, preset="realistic_costs")),
         "Demand x 1.3": sensitivity.scaled(inst, "demand", 1.3),
     }
     rows = []
@@ -258,10 +262,13 @@ def tornado(inst, lp):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--days", type=int, default=21, choices=[14, 21])
+    args = ap.parse_args()
     config = generate.load_config(ROOT)
-    out = ROOT / "results" / "duality"
+    out = ROOT / "results" / ("h14/duality" if args.days != 21 else "duality")
     (out / "figures").mkdir(parents=True, exist_ok=True)
-    inst = lp_data.load_instance(ROOT, config)
+    inst = lp_data.truncate(lp_data.load_instance(ROOT, config), args.days)
     lp = duality.solve_primal(inst)
     d = duality.extract_duals(lp, inst)
     checks, values = duality.verify(inst, lp, d)

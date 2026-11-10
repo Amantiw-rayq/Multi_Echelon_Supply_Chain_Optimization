@@ -109,7 +109,7 @@ On the **whole-truck basis** (every scheduled truck paid in full), transport ris
 | Line use | 63.3% | 76.6% |
 | Lost sales | 0 | 0 |
 | Markets below their day 21 target | 0 | All 10 market-family pairs, 741 cases in all |
-| Stock above day 21 targets | 0 | 14,431 cases, all at plants and DCs |
+| Stock above last-day targets | 0 | 14,431 cases, all at plants and DCs |
 
 ![Inventory by tier](../results/baseline/figures/inventory_by_tier.png)
 

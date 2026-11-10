@@ -52,7 +52,7 @@ def inventory_figure(plans, inst, path):
             ax.plot(part.index, part.values, color=COLORS[i], linestyle=STYLES[i], linewidth=1.7, label=label)
         ax.set_title(tier)
         ax.set_xlabel("Day")
-        ax.set_xticks([1, 5, 10, 15, 21])
+        ax.set_xticks(sorted({1, *range(5, inst.horizon, 5), inst.horizon}))
         ax.set_ylim(bottom=0)
         ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:,.0f}"))
     axes[0].set_ylabel("End-of-day stock (cases)")

@@ -10,6 +10,8 @@ Every run:
        CLV at 4 and 12 times the contribution margin. One change at a time from the base settings.
     4. Layer 5 with late delivery, from its saved plan, compared with Task 6's saved plan.
 Exit status 1 if any check fails.
+--days 14: the 14-day case (H1-H4). The "existing" objectives are the 14-day LP and 4b (results/h14/lp,
+results/h14/milp) and Task 6's 14-day plan (results/h14/integrated); results in results/h14/late_delivery.
 """
 import argparse
 import sys
@@ -28,6 +30,13 @@ from northstar.lp import data as lp_data, model as lp_model, results as lp_resul
 from northstar.milp import data as milp_data, model as milp_model, results as milp_results, solver, validation as milp_validation  # noqa: E402
 
 EXISTING = {"Continuous LP": 534614.3314, "4b MILP": 549590.2971}
+
+
+def existing_h14():
+    """The 14-day LP (Task 2) and 4b (Task 5) objectives, read from their result files."""
+    lp = pd.read_csv(ROOT / "results" / "h14" / "lp" / "comparison_14_vs_21.csv").query("Case == 'base' and Days == 14")["Objective"].iloc[0]
+    fb = pd.read_csv(ROOT / "results" / "h14" / "milp" / "comparison_base.csv").set_index("Model").loc["4b MILP: changeovers", "objective"]
+    return {"Continuous LP": float(lp), "4b MILP": float(fb)}
 
 
 def csv(frame, path):
@@ -82,10 +91,17 @@ def values_from_plan(sol, inst, setup, res):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--solve", action="store_true", help="also solve Layer 5 with late delivery (about an hour)")
+    parser.add_argument("--days", type=int, default=21, choices=[14, 21])
     args = parser.parse_args()
+    global EXISTING
+    h14 = args.days != 21
+    if h14:
+        EXISTING = existing_h14()
+    cut = lambda i: lp_data.truncate(i, args.days)
     config = generate.load_config(ROOT)
     cfg, msettings, isettings = config["late_delivery"], config["milp"], config["integrated"]
-    out = ROOT / cfg["results_dir"]
+    out = ROOT / ("results/h14/late_delivery" if h14 else cfg["results_dir"])
+    task6_plan = ROOT / "results" / ("h14/integrated" if h14 else "integrated") / "plans" / "integrated.json"
     (out / "plans").mkdir(parents=True, exist_ok=True)
     ok = True
     checks_rows, base_rows = [], []
@@ -96,7 +112,7 @@ def main():
             checks_rows.append({"plan": label, "group": c.group, "check": c.name, "passed": c.passed, "detail": c.detail})
         ok = ok and report_ok and all(c.passed for c in checks)
 
-    base = lp_data.load_instance(ROOT, config)
+    base = cut(lp_data.load_instance(ROOT, config))
     late = lp_data.with_late_delivery(base, config)
     setup = milp_data.load_setup_data(ROOT, config)
 
@@ -144,7 +160,7 @@ def main():
     csv(pd.DataFrame(sens_rows), out / "sensitivity_4b.csv")
 
     # 4. Layer 5 with late delivery.
-    inst5 = lp_data.with_late_delivery(lp_data.load_instance(ROOT, config, options=replace(lp_data.base_options(config), trip_cost_share=False)), config)
+    inst5 = lp_data.with_late_delivery(cut(lp_data.load_instance(ROOT, config, options=replace(lp_data.base_options(config), trip_cost_share=False))), config)
     share5 = late
     res = int_data.load_resources(ROOT, config, inst5)
     plan_path = out / "plans" / "integrated_late.json"
@@ -153,7 +169,7 @@ def main():
         b_model, b_report = stages["B"]
         # Task 6's saved plan is also a valid plan here (every case on time), so Stage C starts from the
         # better of the two. The answer can then never be worse than the plan without late delivery.
-        task6, _ = int_results.load_plan(ROOT / "results" / "integrated" / "plans" / "integrated.json")
+        task6, _ = int_results.load_plan(task6_plan)
         task6_values = values_from_plan(task6, inst5, setup, res)
         task6_cost = task6.objective
         if task6_cost < b_report.objective:
@@ -173,7 +189,7 @@ def main():
         record("Layer 5 integrated, late delivery on", checks)
         costs = {**sol5.milp.base.costs, **sol5.costs}
         row = {"Plan": "Layer 5 integrated", **late_report.measures(inst5, sol5.milp.base, sol5.objective, costs)}
-        task6, _ = int_results.load_plan(ROOT / "results" / "integrated" / "plans" / "integrated.json")
+        task6, _ = int_results.load_plan(task6_plan)
         row["Existing objective (late off)"] = task6.objective
         row["Change"] = sol5.objective - task6.objective
         row["Solver gap"] = info["gap"]
@@ -184,7 +200,7 @@ def main():
         csv(by_market, folder / "by_market.csv")
         csv(by_family, folder / "by_family.csv")
         csv(late_report.late_by_due_day(sol5.milp.base), folder / "late_by_due_day.csv")
-        t6 = {"Plan": "Layer 5 integrated, late off (Task 6)", **late_report.measures(lp_data.load_instance(ROOT, config, options=replace(lp_data.base_options(config), trip_cost_share=False)), task6.milp.base, task6.objective, {**task6.milp.base.costs, **task6.costs})}
+        t6 = {"Plan": "Layer 5 integrated, late off (Task 6)", **late_report.measures(cut(lp_data.load_instance(ROOT, config, options=replace(lp_data.base_options(config), trip_cost_share=False))), task6.milp.base, task6.objective, {**task6.milp.base.costs, **task6.costs})}
         base_rows.append(t6)
 
     # Cost parts must add up to the objective, for every plan.

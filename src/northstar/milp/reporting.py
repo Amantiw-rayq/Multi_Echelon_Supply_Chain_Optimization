@@ -71,7 +71,7 @@ def schedule_figure(runs, inst, path, title):
                 ax.set_ylabel("Line hours")
             if row == len(inst.plants) - 1:
                 ax.set_xlabel("Day")
-                ax.set_xticks([1, 5, 10, 15, 21])
+                ax.set_xticks(sorted({1, *range(5, inst.horizon, 5), inst.horizon}))
     handles, labels = axes[0][0].get_legend_handles_labels()
     fig.legend(handles, labels, ncol=5, loc="lower center", bbox_to_anchor=(0.5, -0.04), fontsize=8)
     fig.suptitle(title, x=0.01, ha="left", fontweight="bold", fontsize=12)
@@ -136,7 +136,7 @@ def production_figure(comparison, inst, path):
         values = [getattr(row, f"production_{p}_{f}") for p, f in pairs]
         ax.bar(x + i * width - 0.4 + width / 2, values, width=width * 0.92, color=COLORS[i], label=row.Model)
     ax.set_xticks(x, [f"{p} {f}" for p, f in pairs])
-    ax.set_ylabel("Cases over 21 days")
+    ax.set_ylabel(f"Cases over {inst.horizon} days")
     ax.grid(axis="x", visible=False)
     ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:,.0f}"))
     ax.legend(loc="upper right", fontsize=8)
@@ -155,7 +155,7 @@ def inventory_figure(solutions, inst, path):
             ax.plot(part.index, part.values, color=COLORS[i], linestyle=STYLES[i], linewidth=1.7, label=label)
         ax.set_title(tier)
         ax.set_xlabel("Day")
-        ax.set_xticks([1, 5, 10, 15, 21])
+        ax.set_xticks(sorted({1, *range(5, inst.horizon, 5), inst.horizon}))
         ax.set_ylim(bottom=0)
         ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:,.0f}"))
     axes[0].set_ylabel("End-of-day stock (cases)")
@@ -170,7 +170,7 @@ def sweep_figure(sweep, path):
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.2), sharex=True)
     x = sweep["Changeover cost multiplier"]
     axes[0].plot(x, sweep["Changeovers"], color=COLORS[0], marker="o", markersize=5, linewidth=1.8)
-    axes[0].set_ylabel("Changeovers in 21 days")
+    axes[0].set_ylabel("Changeovers over the plan")
     axes[0].set_title("Changeovers fall as they cost more")
     axes[0].set_ylim(bottom=0)
     axes[1].plot(x, sweep["Total cost"], color=COLORS[0], marker="o", markersize=5, linewidth=1.8)

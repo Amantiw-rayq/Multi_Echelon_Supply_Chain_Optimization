@@ -1,8 +1,8 @@
 {
-  "Run ID": "2026-11-10_190537",
-  "Started": "2026-11-10T19:05:37",
-  "Git commit tested": "9361fee",
-  "Uncommitted files when the run started": 10,
+  "Run ID": "2026-11-10_221757",
+  "Started": "2026-11-10T22:17:57",
+  "Git commit tested": "e2855ac",
+  "Uncommitted files when the run started": 33,
   "Operating system": "Windows-11-10.0.26300-SP0",
   "Processor": "AMD64 Family 23 Model 104 Stepping 1, AuthenticAMD",
   "Python": "3.14.3",
@@ -18,7 +18,7 @@
   "Seed": 20261106,
   "M5 archive MD5 (required)": "86f57416a314197f40a17cc6fc60cbb4",
   "M5 archive MD5 (found)": "86f57416a314197f40a17cc6fc60cbb4",
-  "Config SHA-256": "ecb04d0592a1fc5dd071477bd0c119e28f8c65c06c7baabe0bb3ad0710a88819",
+  "Config SHA-256": "5b2b9ca40c026924e8d3690ecd0aca79d348b8f6566f11a00913c9611d375d01",
   "Base capacity factor C": 1.75,
   "LP options": "{\"market_stock\": true, \"overtime\": true, \"dock\": true, \"trip_cost_share\": true, \"ending_stock\": true}"
 }

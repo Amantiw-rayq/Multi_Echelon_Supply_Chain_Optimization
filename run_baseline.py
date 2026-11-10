@@ -13,7 +13,9 @@ are outcomes of the rules, so they are reported, not enforced.
 
 This baseline is provisional (schedule, Week 5). Don't claim savings from it before Week 9 re-costs
 it on one cost basis with the integrated model.
+--days 14: the 14-day case (H1-H4), compared with results/h14/milp; results in results/h14/baseline.
 """
+import argparse
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -58,8 +60,12 @@ def run_case(inst, setup, settings):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--days", type=int, default=21, choices=[14, 21])
+    days = ap.parse_args().days
     config = generate.load_config(ROOT)
-    out = ROOT / "results" / "baseline"
+    out = ROOT / "results" / ("h14/baseline" if days != 21 else "baseline")
+    milp_dir = ROOT / "results" / ("h14/milp" if days != 21 else "milp")
     (out / "figures").mkdir(parents=True, exist_ok=True)
     settings = policy.PolicySettings(**config["baseline"]["settings"])
 
@@ -70,12 +76,12 @@ def main():
         print("The hand-checked trace failed. The full instance was not run.")
         sys.exit(1)
 
-    milp = pd.read_csv(ROOT / "results" / "milp" / "comparison_all_cases.csv")
+    milp = pd.read_csv(milp_dir / "comparison_all_cases.csv")
     rows, checks_rows, parts_rows, closing_rows = [], [], [], []
     all_ok = True
     kept = {}
     for case, spec in DATASETS.items():
-        inst = lp_data.load_instance(ROOT, config, tightness=spec.get("tightness"), preset=spec.get("preset"))
+        inst = lp_data.truncate(lp_data.load_instance(ROOT, config, tightness=spec.get("tightness"), preset=spec.get("preset")), days)
         setup = milp_data.load_setup_data(ROOT, config, spec.get("tightness"), spec.get("preset"))
         sim, sol, checks, truck_total, truck_parts = run_case(inst, setup, settings)
         physical_ok = all(c.passed for c in checks if c.name not in OUTCOME_CHECKS and c.group != "Solver")
@@ -108,14 +114,14 @@ def main():
         # Closing-stock value, by one rule for every plan (M14). The LP and 4b plans are read from
         # results/milp, written by run_milp.py for the same data.
         plans = {
-            "Continuous LP": (compare.get("Continuous LP"), pd.read_csv(ROOT / "results" / "milp" / case / "lp" / "inventory_trajectories.csv")),
-            "4b MILP": (compare.get("4b MILP: changeovers"), pd.read_csv(ROOT / "results" / "milp" / case / "changeovers" / "inventory_trajectories.csv")),
+            "Continuous LP": (compare.get("Continuous LP"), pd.read_csv(milp_dir / case / "lp" / "inventory_trajectories.csv")),
+            "4b MILP": (compare.get("4b MILP: changeovers"), pd.read_csv(milp_dir / case / "changeovers" / "inventory_trajectories.csv")),
             "Siloed baseline": (sol.objective, sim.inventory),
         }
         for plan, (operating, inventory) in plans.items():
             closing = closing_value.evaluate(inst, inventory)
             closing_rows.append({"Case": spec["label"], "Plan": plan, "Operating cost": operating, "Closing stock value": closing["closing_stock_value"],
-                                 "Net cost": operating - closing["closing_stock_value"], "Stock above day 21 targets (cases)": closing["ending_surplus_cases"],
+                                 "Net cost": operating - closing["closing_stock_value"], "Stock above last-day targets (cases)": closing["ending_surplus_cases"],
                                  "Ending service gap (cases)": closing["ending_shortfall_cases"]})
         for basis, parts in (("per-case", {**sol.base.costs}), ("whole-truck", truck_parts)):
             parts_rows.append({"Case": spec["label"], "Basis": basis, **parts, "Total": sum(parts.values())})
@@ -153,7 +159,7 @@ def main():
     sensitivity = pd.DataFrame(rows)
     csv(sensitivity, out / "order_size_sensitivity.csv")
 
-    reporting.write_figures(kept, comparison, ROOT, out / "figures")
+    reporting.write_figures(kept, comparison, ROOT, out / "figures", milp_dir)
     reporting.write_summary(out, comparison, pd.DataFrame(parts_rows), sensitivity, kept["base"]["sim"], closing)
     print(f"\nReports written to {out}")
     sys.exit(0 if all_ok else 1)

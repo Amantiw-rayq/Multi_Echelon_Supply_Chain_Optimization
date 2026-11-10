@@ -15,9 +15,9 @@ Per-case cost uses exactly the 4b objective, so it's comparable with 4b now. Who
 
 ## Closing-stock value (reporting only, M14)
 
-Every plan's day 21 stock valued by one rule: the cheapest cost to make each case and move it to where it sits. Net cost = operating cost - closing-stock value. Operating cost stays the headline.
+Every plan's last-day stock valued by one rule: the cheapest cost to make each case and move it to where it sits. Net cost = operating cost - closing-stock value. Operating cost stays the headline.
 
-| Case | Plan | Operating cost | Closing stock value | Net cost | Stock above day 21 targets (cases) | Ending service gap (cases) |
+| Case | Plan | Operating cost | Closing stock value | Net cost | Stock above last-day targets (cases) | Ending service gap (cases) |
 |---|---|---|---|---|---|---|
 | Base, C = 1.75 | Continuous LP | 534,614 | 29,769 | 504,845 | 0 | 0.0 |
 | Base, C = 1.75 | 4b MILP | 549,590 | 29,769 | 519,821 | 0 | 0.0 |

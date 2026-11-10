@@ -1,6 +1,6 @@
 COMMAND: C:\Users\Jayaram\Downloads\matheconproject\.venv\Scripts\python.exe run_h14.py --tasks 1,2
 EXIT CODE: 0
-SECONDS: 9.2
+SECONDS: 9.5
 
 Task 1: data and scenarios on 14 days
                                              Measure  21-day case  14-day case
@@ -42,5 +42,5 @@ no_ending_stock    14 314907.290182                 6.776587  22493.377870 15376
      loose_c200    14 360180.672042                 7.750839  25727.190860 172071.952046 33917.924768 154190.795228           0.758299        1.0        0.347754        0.493530                              2
 realistic_costs    21 488711.030093                 7.188417  23271.953814 275522.917015   526.423370 212661.689708           0.834792        1.0        0.425972        0.608119                              2
 realistic_costs    14 314056.992613                 6.758289  22432.642330 172312.103183   555.779173 141189.110257           0.758299        1.0        0.386618        0.574852                              3
-Checks: 19 of 19 passed
+Checks: 48 of 48 passed
 

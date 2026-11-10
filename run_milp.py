@@ -10,7 +10,9 @@ Order of work:
 Exits with status 1 if anything fails. Solves stop at a node limit with fixed threads, so results do not depend on
 machine speed. A stopped plan is reported with its proven gap and is never called optimal. It fails the
 run if it is a base-case model, or if its gap is above milp.allowed_stopped_gap.
+--days 14: the 14-day case (H1-H4), results in results/h14/milp.
 """
+import argparse
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -110,9 +112,12 @@ def run_validation_suite(out):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--days", type=int, default=21, choices=[14, 21])
+    days = ap.parse_args().days
     config = generate.load_config(ROOT)
     settings = config["milp"]
-    out = ROOT / settings["results_dir"]
+    out = ROOT / ("results/h14/milp" if days != 21 else settings["results_dir"])
     (out / "figures").mkdir(parents=True, exist_ok=True)
 
     if not run_validation_suite(out):
@@ -142,7 +147,7 @@ def main():
     }
     solved = {}
     for case, spec in datasets.items():
-        inst = lp_data.load_instance(ROOT, config, tightness=spec.get("tightness"), preset=spec.get("preset"))
+        inst = lp_data.truncate(lp_data.load_instance(ROOT, config, tightness=spec.get("tightness"), preset=spec.get("preset")), days)
         setup = milp_data.load_setup_data(ROOT, config, spec.get("tightness"), spec.get("preset"))
         _, lp_report, lp_sol = solve_lp(inst)
         all_rows.append(row_for(spec["label"], LABEL["lp"], inst, setup, lp_sol, lp_report))

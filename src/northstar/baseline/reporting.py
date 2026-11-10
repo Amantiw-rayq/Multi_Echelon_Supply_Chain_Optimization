@@ -1,4 +1,6 @@
 """Charts and the summary for the siloed baseline."""
+from pathlib import Path
+
 import matplotlib
 
 matplotlib.use("Agg")
@@ -37,10 +39,10 @@ def cost_figure(comparison, path):
     _save(fig, path)
 
 
-def parts_figure(comparison, root, path):
+def parts_figure(comparison, milp_dir, path):
     """Where the base-case money goes, per-case basis, LP vs 4b vs baseline."""
     _style()
-    milp = pd.read_csv(root / "results" / "milp" / "comparison_all_cases.csv")
+    milp = pd.read_csv(milp_dir / "comparison_all_cases.csv")
     base = milp[milp["Case"] == "Base, C = 1.75"].set_index("Model")
     b = comparison[comparison["Case"] == "Base, C = 1.75"].iloc[0]
     parts = [("cost_production", "Production"), ("cost_transport", "Transport"), ("cost_holding", "Holding"), ("cost_setup_or_changeover", "Changeovers"), ("cost_overtime", "Overtime"), ("cost_shortage", "Lost sales")]
@@ -62,12 +64,12 @@ def parts_figure(comparison, root, path):
     _save(fig, path)
 
 
-def inventory_figure(kept, root, path):
+def inventory_figure(kept, milp_dir, path):
     """Network stock per day by tier: the baseline against the LP and 4b."""
     _style()
     inst = kept["base"]["inst"]
-    frames = {"Continuous LP": pd.read_csv(root / "results" / "milp" / "base" / "lp" / "inventory_trajectories.csv"),
-              "4b MILP": pd.read_csv(root / "results" / "milp" / "base" / "changeovers" / "inventory_trajectories.csv"),
+    frames = {"Continuous LP": pd.read_csv(milp_dir / "base" / "lp" / "inventory_trajectories.csv"),
+              "4b MILP": pd.read_csv(milp_dir / "base" / "changeovers" / "inventory_trajectories.csv"),
               "Siloed baseline": kept["base"]["sim"].inventory}
     tiers = {"Plants": inst.plants, "DCs": inst.dcs, "Markets": inst.markets}
     fig, axes = plt.subplots(1, 3, figsize=(11, 3.2), sharex=True)
@@ -77,7 +79,7 @@ def inventory_figure(kept, root, path):
             ax.plot(part.index, part.values, color=COLORS[i], linestyle=STYLES[i], linewidth=1.7, label=label)
         ax.set_title(tier)
         ax.set_xlabel("Day")
-        ax.set_xticks([1, 5, 10, 15, 21])
+        ax.set_xticks(sorted({1, *range(5, inst.horizon, 5), inst.horizon}))
         ax.set_ylim(bottom=0)
         ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:,.0f}"))
     axes[0].set_ylabel("End-of-day stock (cases)")
@@ -104,10 +106,12 @@ def truck_figure(sim, path):
     _save(fig, path)
 
 
-def write_figures(kept, comparison, root, folder):
+def write_figures(kept, comparison, root, folder, milp_dir=None):
+    """milp_dir: where run_milp.py wrote the same data's LP and 4b plans (default results/milp)."""
+    milp_dir = Path(root) / "results" / "milp" if milp_dir is None else Path(milp_dir)
     cost_figure(comparison, folder / "cost_comparison.png")
-    parts_figure(comparison, root, folder / "cost_by_part.png")
-    inventory_figure(kept, root, folder / "inventory_by_tier.png")
+    parts_figure(comparison, milp_dir, folder / "cost_by_part.png")
+    inventory_figure(kept, milp_dir, folder / "inventory_by_tier.png")
     truck_figure(kept["base"]["sim"], folder / "truck_loads.png")
 
 
@@ -122,8 +126,8 @@ def write_summary(out, comparison, parts, sensitivity, base_sim, closing):
         "## Comparison", "",
         md_table(view, {"Per-case cost": money, "Whole-truck cost": money, "LP": money, "4b MILP": money, "Baseline above 4b (per-case)": "+.1%", "overtime_hours": ".1f", "average_stock_cases": money, "Lowest market fill": ".2%", "Ending shortfall vs targets (cases)": ",.1f", "Ending stock above targets (cases)": money, "Truck space used": ".1%"}), "",
         "## Closing-stock value (reporting only, M14)", "",
-        "Every plan's day 21 stock valued by one rule: the cheapest cost to make each case and move it to where it sits. Net cost = operating cost - closing-stock value. Operating cost stays the headline.", "",
-        md_table(closing, {"Operating cost": money, "Closing stock value": money, "Net cost": money, "Stock above day 21 targets (cases)": money, "Ending service gap (cases)": ",.1f"}), "",
+        "Every plan's last-day stock valued by one rule: the cheapest cost to make each case and move it to where it sits. Net cost = operating cost - closing-stock value. Operating cost stays the headline.", "",
+        md_table(closing, {"Operating cost": money, "Closing stock value": money, "Net cost": money, "Stock above last-day targets (cases)": money, "Ending service gap (cases)": ",.1f"}), "",
         "## Cost by part", "",
         md_table(parts, {c: money for c in parts.columns if c not in ("Case", "Basis")}), "",
         "## Order size (W3), base data", "",

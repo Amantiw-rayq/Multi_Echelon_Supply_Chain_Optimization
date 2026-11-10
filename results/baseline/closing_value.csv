@@ -1,4 +1,4 @@
-Case,Plan,Operating cost,Closing stock value,Net cost,Stock above day 21 targets (cases),Ending service gap (cases)
+Case,Plan,Operating cost,Closing stock value,Net cost,Stock above last-day targets (cases),Ending service gap (cases)
 "Base, C = 1.75",Continuous LP,534614.3313949647,29769.1842145,504845.1471804647,0.0,0.0
 "Base, C = 1.75",4b MILP,549590.2971320052,29769.1842145,519821.1129175052,0.0,0.0
 "Base, C = 1.75",Siloed baseline,1345916.975379312,110825.16044456424,1235091.8149347478,14431.188916548195,740.9264000000005

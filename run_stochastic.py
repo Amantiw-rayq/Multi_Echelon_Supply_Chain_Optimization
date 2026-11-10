@@ -48,7 +48,7 @@ def csv(frame, path):
     frame.to_csv(path, index=False, lineterminator="\n")
 
 
-def scenario_checks(config, scenarios, tables, inst):
+def scenario_checks(config, scenarios, tables, inst, groups=None):
     """The scenario overlay checks (Week 9): probabilities, outages, error growth, consistency with earlier layers."""
     out = []
     add = lambda name, passed, detail="": out.append(Check("Scenarios", name, bool(passed), str(detail)))
@@ -58,7 +58,7 @@ def scenario_checks(config, scenarios, tables, inst):
     add(f"{config['stochastic']['scenario_count']} scenarios, as approved (B6)", len(scenarios) == config["stochastic"]["scenario_count"], f"{len(scenarios)} found")
     outs = [s.outage for s in scenarios if s.outage]
     add("every outage lasts 2-4 days (B5)", all(2 <= o.end - o.start + 1 <= 4 for o in outs), f"lengths {sorted(o.end - o.start + 1 for o in outs)}")
-    add("every outage lies inside days 1-21 (O3)", all(o.start >= 1 and o.end <= inst.horizon for o in outs))
+    add(f"every outage lies inside days 1-{inst.horizon} (O3)", all(o.start >= 1 and o.end <= inst.horizon for o in outs))
     add("at most one outage per scenario (O5)", len(outs) == len({s.id for s in scenarios if s.outage}))
     p_out = sum(s.probability for s in scenarios if s.outage)
     add("total outage probability is 20% (O1)", abs(p_out - config["approved_values"]["total_outage_probability"]) <= 1e-9, f"{p_out:.4f}")
@@ -68,7 +68,7 @@ def scenario_checks(config, scenarios, tables, inst):
     ratio = sigma.iloc[-1] / sigma.iloc[0]
     add("forecast error spread grows with the horizon", all(sigma.diff().dropna() > 0), f"day 21 / day 1 = {ratio:.4f}")
     add("error growth matches the imposed 1.25 (D10)", abs(ratio - config["approved_values"]["base_sigma_ratio_h21_to_h1"]) <= 0.01, f"{ratio:.4f}")
-    first = ds[ds["scenario_id"] == ds["scenario_id"].min()]
+    first = ds[(ds["scenario_id"] == ds["scenario_id"].min()) & (ds["day"].astype(int) <= inst.horizon)]
     worst = max(abs(float(r.forecast_cases) - inst.demand[r.node_id, r.product_id, int(r.day)]) for r in first.itertuples())
     add("scenario forecasts equal the demand every earlier layer used", worst <= 1e-6, f"largest gap {worst:.2e}")
     add("forecast is the same in every scenario", ds.groupby(["node_id", "product_id", "day"])["forecast_cases"].nunique().max() == 1)
@@ -77,10 +77,10 @@ def scenario_checks(config, scenarios, tables, inst):
     add("scenario demand is never negative", (ds["demand_cases"] >= 0).all())
 
     # Candidate groups: fixed before any run by a mechanical rule (owner's choice of 3 groups).
-    groups = config["stochastic"].get("candidate_groups", [])
+    groups = config["stochastic"].get("candidate_groups", []) if groups is None else groups
     if groups:
         by_id = {s.id: s for s in scenarios}
-        normal = sorted((s for s in scenarios if not s.outage), key=lambda s: sum(s.demand.values()))
+        normal = sorted((s for s in scenarios if not s.outage), key=lambda s: sum(s.demand.values()))  # over the horizon's days
         q = len(normal) // 4
         quarter = {s.id: min(i // q, 3) for i, s in enumerate(normal)}
         flat = [i for g in groups for i in g]
@@ -207,6 +207,7 @@ def main():
     ap.add_argument("--workers", type=int, default=None, help="solves run side by side (overrides the config, e.g. 1 on a small machine)")
     ap.add_argument("--seconds-scale", type=float, default=1.0, help="multiply every time limit, for a quick provisional run")
     ap.add_argument("--skip-sp", action="store_true", help="stop after EV, EEV and WS")
+    ap.add_argument("--days", type=int, default=21, choices=[14, 21], help="21 = Task 7 as run; 14 = the 14-day case (results/h14/stochastic)")
     args = ap.parse_args()
 
     config = generate.load_config(ROOT)
@@ -227,18 +228,22 @@ def main():
         s["engine"] = args.engine
     for k in ("ev_seconds", "recourse_seconds", "ws_seconds", "sp_seconds", "group_seconds"):
         s[k] = s[k] * args.seconds_scale
-    results = ROOT / s["results_dir"]
+    h14 = args.days != 21
+    if h14:
+        s["candidate_groups"] = config["stochastic"]["candidate_groups_h14"]  # H7
+    results = ROOT / ("results/h14/stochastic" if h14 else s["results_dir"])
     out_dir = results / args.out if args.out else results
     plans = out_dir / "plans"
 
     tables = validate.load_tables(ROOT / config["paths"]["final_dir"])
-    inst = lp_data.with_late_delivery(lp_data.load_instance(ROOT, config, options=replace(lp_data.base_options(config), trip_cost_share=False)), config)
+    inst = lp_data.truncate(lp_data.with_late_delivery(lp_data.load_instance(ROOT, config, options=replace(lp_data.base_options(config), trip_cost_share=False)), config), args.days)
     setup = milp_data.load_setup_data(ROOT, config)
     res = int_data.load_resources(ROOT, config, inst)
-    all_scen = sc.load_scenarios(ROOT, config)
-    scenarios = all_scen if args.scenarios is None else sc.load_scenarios(ROOT, config, count=args.scenarios)
+    H = inst.horizon if h14 else None
+    all_scen = sc.load_scenarios(ROOT, config, horizon=H)
+    scenarios = all_scen if args.scenarios is None else sc.load_scenarios(ROOT, config, count=args.scenarios, horizon=H)
 
-    checks = scenario_checks(config, all_scen, tables, inst)
+    checks = scenario_checks(config, all_scen, tables, inst, s.get("candidate_groups", []))
     csv(sc.tree_table(all_scen), results / "scenario_tree.csv")
     csv(sc.scenario_summary(all_scen, inst.demand), results / "scenario_summary.csv")
     reporting.demand_fan(tables["demand_scenarios"], results / "figures" / "demand_scenarios.png")

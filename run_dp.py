@@ -7,7 +7,9 @@ Data from the project: K = one P2-D2 truck trip; c = P2's unit cost + handling; 
 pi = the demand-weighted lost-sale price of those markets; order limit = D2's dock; storage = D2's limit.
 Demand: deterministic (the forecast) and stochastic (the 30 scenarios as equally likely daily values).
 Writes results/dp/. Exits 1 if any check fails.
+--days 14: the 14-day case (H1-H4), the same node over days 1-14; results in results/h14/dp.
 """
+import argparse
 import sys
 import time
 from pathlib import Path
@@ -32,10 +34,11 @@ from northstar.stochastic import scenarios as sc  # noqa: E402
 
 DC, FAMILY, PLANT, DELTA = "D2", "F1", "P2", 10.0
 OUT = ROOT / "results" / "dp"
+DAYS = 21
 
 
 def node_data(config):
-    inst = lp_data.load_instance(ROOT, config)
+    inst = lp_data.truncate(lp_data.load_instance(ROOT, config), DAYS)
     t = validate.load_tables(ROOT / config["paths"]["final_dir"])
     lanes = t["lanes"].set_index("lane_id")
     markets = [a.split("-")[1] for a in lanes.index if a.startswith(DC + "-") and int(lanes.loc[a, "lead_time_days"]) == 1]
@@ -61,6 +64,12 @@ def make_problem(params, demand, delta):
 
 
 def main():
+    global OUT, DAYS
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--days", type=int, default=21, choices=[14, 21])
+    DAYS = ap.parse_args().days
+    if DAYS != 21:
+        OUT = ROOT / "results" / "h14" / "dp"
     config = generate.load_config(ROOT)
     OUT.mkdir(parents=True, exist_ok=True)
     checks = []
@@ -142,7 +151,8 @@ def main():
     fig.savefig(OUT / "s_S_policy.png", bbox_inches="tight")
     plt.close(fig)
     fig, ax = plt.subplots(figsize=(9.5, 3.8))
-    for t, col in ((0, COLORS[0]), (9, COLORS[1]), (19, COLORS[2])):
+    T = len(sto_rows)  # day 1, the middle and the second-to-last day (1, 10, 20 on 21 days)
+    for t, col in ((0, COLORS[0]), (T // 2 - 1, COLORS[1]), (T - 2, COLORS[2])):
         ax.plot(r_sto.grid, r_sto.order_up_to[t], color=col, label=f"day {t + 1}")
     ax.plot(r_sto.grid, r_sto.grid, color="#b9b8b3", linestyle="--", label="no order (y = I)")
     ax.set_xlim(0, min(r_sto.grid[-1], 3 * float(sto_rows["S"].max() or 1)))

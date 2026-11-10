@@ -169,6 +169,8 @@
     "group_seconds": 1800,
     "_groups_note": "Owner's choice after the CPLEX probe (30-scenario SP stuck at the root): 3 groups of 5, each one outage scenario plus one normal scenario from each demand quarter (sorted by total demand), fixed before any run. Each group's plan is scored on all 30 scenarios.",
     "candidate_groups": [[25, 27, 18, 14, 22], [10, 17, 4, 12, 11], [15, 3, 24, 13, 16]],
+    "_candidate_groups_h14_note": "The 14-day case (H7, provisional): the same rule on 14-day demand. Group g = outage scenario (25, 10, 15 as before) + the g-th quietest normal scenario of each demand quarter, quarters by days 1-14 total demand.",
+    "candidate_groups_h14": [[25, 27, 7, 24, 8], [10, 3, 29, 2, 22], [15, 28, 14, 12, 16]],
     "whole_truck_check": true,
     "_parallel_note": "Owner, 2026-11-09: tuned for the Ubuntu server (2 x Xeon Gold 5218 = 32 cores, 376 GB). Independent solves run 8 at a time with 4 threads each; the 3 group problems run side by side with 10 threads each; single big solves (EV, the 30-scenario search) use every core. GPUs are not used: CPLEX's MILP solver doesn't use them. Set parallel_workers to 1 to run one at a time.",
     "parallel_workers": 8,

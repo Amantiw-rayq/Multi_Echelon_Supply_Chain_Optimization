@@ -44,8 +44,10 @@ class Scenario:
         return frac
 
 
-def load_scenarios(root, config, count=None):
-    """All scenarios, or the first `count` with probabilities rescaled (the approved 30 -> 20 fallback)."""
+def load_scenarios(root, config, count=None, horizon=None):
+    """All scenarios, or the first `count` with probabilities rescaled (the approved 30 -> 20 fallback).
+
+    horizon: keep demand for days 1..horizon only (the 14-day case, H1). Outages must lie inside it."""
     tables = validate.load_tables(Path(root) / config["paths"]["final_dir"])
     demand = tables["demand_scenarios"]
     outages = tables["disruptions"].set_index("scenario_id")
@@ -62,6 +64,10 @@ def load_scenarios(root, config, count=None):
         if s in outages.index:
             o = outages.loc[s]
             outage = Outage(str(o["node_id"]), int(o["start_day"]), int(o["end_day"]), float(o["capacity_fraction"]))
+        if horizon is not None:
+            rows = rows[rows["day"].astype(int) <= horizon]
+            if outage is not None and outage.end > horizon:
+                raise ValueError(f"Scenario {s}'s outage ends on day {outage.end}, after the {horizon}-day horizon")
         scenarios.append(Scenario(s, float(probs[0]), {(r.node_id, r.product_id, int(r.day)): float(r.demand_cases) for r in rows.itertuples()}, outage))
     total = sum(s.probability for s in scenarios)
     if count is not None:

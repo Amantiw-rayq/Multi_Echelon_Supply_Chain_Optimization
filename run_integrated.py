@@ -15,6 +15,7 @@ stop short of the gap target are reported with their proven gap and never called
 
 Both modes re-check every plan with northstar.integrated.validation, which uses no model equations,
 and solve the hand examples. Exit status 1 if anything fails.
+--days 14: the 14-day case (H1-H4), results and plans in results/h14/integrated.
 """
 import argparse
 import json
@@ -26,6 +27,7 @@ import pandas as pd
 import pyomo.environ as pyo
 
 ROOT = Path(__file__).resolve().parent
+DAYS = 21  # planning horizon; set from --days
 sys.path.insert(0, str(ROOT / "src"))
 
 from northstar import closing_value  # noqa: E402
@@ -48,8 +50,8 @@ def csv(frame, path):
 
 
 def instances(config):
-    inst = lp_data.load_instance(ROOT, config, options=replace(lp_data.base_options(config), trip_cost_share=False))
-    share = lp_data.load_instance(ROOT, config)
+    inst = lp_data.truncate(lp_data.load_instance(ROOT, config, options=replace(lp_data.base_options(config), trip_cost_share=False)), DAYS)
+    share = lp_data.truncate(lp_data.load_instance(ROOT, config), DAYS)
     setup = milp_data.load_setup_data(ROOT, config)
     return inst, share, setup, int_data.load_resources(ROOT, config, inst)
 
@@ -176,9 +178,12 @@ def check_and_report(config, out):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--solve", action="store_true", help="solve every plan again (about 70 minutes)")
+    parser.add_argument("--days", type=int, default=21, choices=[14, 21])
     args = parser.parse_args()
+    global DAYS
+    DAYS = args.days
     config = generate.load_config(ROOT)
-    out = ROOT / config["integrated"]["results_dir"]
+    out = ROOT / ("results/h14/integrated" if DAYS != 21 else config["integrated"]["results_dir"])
     out.mkdir(parents=True, exist_ok=True)
     if not hand_examples(out):
         print("A hand example failed. Nothing else was run.")

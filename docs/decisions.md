@@ -207,6 +207,8 @@ Defaults, **provisional for the owner's review:**
 | H4 | Results | Kept separate in `results/h14/` (`run_h14.py`), so nothing from the 21-day case is overwritten |
 | H5 | Rolling horizon (Task 9 on 14 days, owner's request 2026-11-10) | R1-R4 unchanged: 7-day window re-solved every day, cut at day 14 (so the last windows shrink, as days 15-21 did on 21 days), 5 minutes per solve, CPLEX; one-shot plan = Layer 5 for days 1-14. 14 daily solves per experiment. `run_rolling.py --days 14`, results in `results/h14/rolling/`. No scalability sweep: the 7/14/21-day sweep already covers it |
 | H6 | Rolling experiments on 14 days | The same realized month, scenario 2, days 1-14, with the same five experiments (the P1 outage on days 8-11 lies inside 14 days). Scenario 2 was the lower median by 21-day demand; by 14-day demand it ranks 14th of 24 (the lower median would be scenario 13). Kept so both horizons face the same days |
+| H7 | Task 7-8 candidate groups on 14 days | The approved rule (S5) applied again to 14-day demand: group g = its outage scenario (25, 10, 15, as before; all inside 14 days) plus the g-th quietest normal scenario of each demand quarter, quarters ranked by days 1-14 demand. Groups: 25+27,7,24,8; 10+3,29,2,22; 15+28,14,12,16 (`candidate_groups_h14` in config). On 14-day demand, two of the 21-day groups would no longer meet the rule |
+| H8 | Late delivery after day 14 | The approved Additional Task 1 rule unchanged: demand due in the last days may still be delivered up to 3 days late, so up to day 17 (day 24 on 21 days), shipments into markets only |
 
 ## Planned: 14-day and 21-day cases (owner, 2026-11-09)
 
