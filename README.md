@@ -24,6 +24,9 @@ Use the project environment in `.venv`, which has every package, including Pyomo
 .venv\Scripts\python.exe run_rolling.py --solve            # Task 9 rolling horizon (CPLEX); without --solve: checks, re-check saved results
 .venv\Scripts\python.exe run_task9.py                       # Task 9 in one go; set N_JOBS at the top of the file
 .venv\Scripts\python.exe run_research.py                    # the six research questions, from every task's results
+.venv\Scripts\python.exe run_dp.py                          # Task 10A dynamic program (single DC), DP vs MILP, (s, S) check
+.venv\Scripts\python.exe run_scalability.py                 # Task 10B scalability (about 40 min, HiGHS)
+.venv\Scripts\python.exe tools\build_final_report.py        # Task 10C final report (reports/NorthStar_final_report.pdf)
 .venv\Scripts\python.exe run_excel.py                     # assumptions document and Excel model
 powershell -ExecutionPolicy Bypass -File tools\verify_excel.ps1   # tests the workbook in Excel
 .venv\Scripts\python.exe -m unittest discover -s tests    # run after the above

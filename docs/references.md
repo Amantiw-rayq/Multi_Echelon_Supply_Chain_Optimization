@@ -57,3 +57,17 @@ W. W. Trigeiro, L. J. Thomas and J. O. McClain. "Capacitated lot sizing with set
 1. This is a third-party mirror. Its license statement isn't Kaggle's, so check the Kaggle competition rules before redistributing the data.
 2. If a Kaggle account is available, compare the Kaggle download with this copy.
 3. An academic citation for the M5 competition wasn't verified here, so find and check one before citing it in the report.
+
+## Standard textbook and method references (added for the final report)
+
+These are standard references for the methods used. They are cited from the author's knowledge and were **not checked in this project**; verify each (especially volume and page numbers) before submission.
+
+| Source | Used for |
+|---|---|
+| R. Bellman. *Dynamic Programming.* Princeton University Press, 1957. | Bellman equation, backward recursion (Layer 9) |
+| H. Scarf. "The optimality of (S, s) policies in the dynamic inventory problem." In K. J. Arrow, S. Karlin and P. Suppes (eds.), *Mathematical Methods in the Social Sciences, 1959*, Stanford University Press, 1960. | (s, S) policy structure (Layer 9) |
+| H. M. Wagner and T. M. Whitin. "Dynamic version of the economic lot size model." *Management Science* 5(1), 89–96, 1958. | Single-item lot sizing (the DP comparison MILP) |
+| R. T. Rockafellar and S. Uryasev. "Optimization of conditional value-at-risk." *Journal of Risk* 2(3), 21–41, 2000. | CVaR formulation (Layer 7) |
+| J. R. Birge and F. Louveaux. *Introduction to Stochastic Programming*, 2nd edition. Springer, 2011. | Two-stage stochastic programming, VSS and EVPI (Layer 6) |
+| G. B. Dantzig. *Linear Programming and Extensions.* Princeton University Press, 1963. | Simplex method, duality (Layers 1–3) |
+| Q. Huangfu and J. A. J. Hall. "Parallelizing the dual revised simplex method." *Mathematical Programming Computation* 10, 119–142, 2018. | HiGHS, the open-source solver used |

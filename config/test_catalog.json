@@ -232,5 +232,11 @@
   "test_window_maps_pipeline_backlog_and_busy_trucks": ["Day 3, 2-day window, a shipment due day 4, a truck sent day 2, an order due day 1.", "Window day 2 arrival, busy truck on window day 1, order 2 days late.", "The planning window starts from the real state."],
   "test_planner_sees_forecast_not_realized_demand": ["Window built from a given forecast.", "Window demand = that forecast exactly.", "The planner never sees realized future demand (no look-ahead)."],
   "test_forecast_learning": ["Ratio 1, weight 0.3, forecast 10, actual 15.", "New ratio 1.15.", "The forecast update follows R3."],
-  "test_rolling_run_balances": ["Tiny 4-day rolling run, demand 20% above forecast, 2-day window.", "All demand served or lost once; cases in = cases out; 4 solves.", "The simulator keeps exact accounts end to end."]
+  "test_rolling_run_balances": ["Tiny 4-day rolling run, demand 20% above forecast, 2-day window.", "All demand served or lost once; cases in = cases out; 4 solves.", "The simulator keeps exact accounts end to end."],
+  "test_two_days_one_order": ["Demand 3 then 3, K 10, c 1, h 1.", "One order of 6: cost 19 (two orders: 26).", "The DP pools orders when the fixed cost outweighs holding."],
+  "test_newsvendor_day": ["One day, demand 0 or 4, no fixed cost, c 1, h 1, pi 5.", "Order up to 4, cost 6 (critical ratio 2/3).", "The DP reproduces the newsvendor solution."],
+  "test_order_limit_binds": ["Demand 8, order limit 5.", "Order 5, lose 3: cost 75.", "The order limit is respected."],
+  "test_dp_equals_milp_deterministic": ["Five days of known demand.", "DP cost = MILP cost; MILP plan costs the same under the DP's arithmetic.", "DP and MILP agree under identical assumptions."],
+  "test_s_S_detected": ["Stationary random demand with a fixed cost.", "Every day orders only below s, up to S.", "The (s, S) structure check works."],
+  "test_fixed_plan_evaluation": ["Fixed plan 6, 0 with demand 3, 3.", "Cost 19.", "Plan evaluation matches the hand calculation."]
 }

@@ -9,10 +9,10 @@ Every assumption in the project, why it was chosen, and how it was validated. Ge
 | A | Checked against real M5 data | 11 |
 | B | Read in a published source | 5 |
 | C | Compared with an outside benchmark, often secondary coverage | 5 |
-| D | Internal consistency checks only: shows the value is applied correctly, not that it is realistic | 55 |
-| E | Judgement, not validated. No evidence supports the value | 28 |
+| D | Internal consistency checks only: shows the value is applied correctly, not that it is realistic | 56 |
+| E | Judgement, not validated. No evidence supports the value | 29 |
 
-**Total: 104 assumptions.** Values can be changed in `config/data_config.json`, then re-run the pipeline.
+**Total: 106 assumptions.** Values can be changed in `config/data_config.json`, then re-run the pipeline.
 
 ## Fixed by the project brief
 
@@ -146,6 +146,8 @@ Every assumption in the project, why it was chosen, and how it was validated. Ge
 | M27 | Rolling horizon: 7-day window re-solved daily, day 1 carried out; forecast learns a smoothed actual/forecast ratio (0.3); outages known from their first day with their length | Owner decision; **Approved** | R1, R3: realistic information, tractable solves. | Unit tests: no look-ahead, window mapping, forecast update. | D | Task 9. |
 | M28 | Experiments from scenario 2: demand x 1.0 / 1.15 / 0.85; P1 outage days 8-11; one realization each | Owner decision; **Approved** | R2: clear, controlled stress tests. | Checks confirm each experiment's demand and outage. | D | Results hold for these realizations only; no replications. |
 | M29 | Customers served oldest-order-first within the grace period; siloed baseline labor = a full crew per shift needed | Default; **Provisional** | Simple, policy-neutral execution rules so all three policies are scored on one basis. | Unit tests on serving; one shared accounting. | E | Affects how late and lost cases are split, equally for all policies. |
+| M30 | DP node D2/F1 with project costs; no lead time, lost sales, terminal value 0, 10-case grid; stochastic days independent | Default; **Provisional** | Follows the deck's Layer 9 and the project data (P1-P3). | DP = MILP exactly on deterministic demand; grid twice as coarse within 1%; path simulation close to the expectation. | D | Task 10 Part A. |
+| M31 | Scalability instances cut from or extended beyond the data, with the 95% target off; beyond 21 days the forecast repeats | Default; **Provisional** | Measures computation only (P4, P5). | Each instance solved and its size recorded. | E | Task 10 Part B: synthetic horizons beyond 21 days. |
 
 ## Revised simplex benchmark
 

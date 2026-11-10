@@ -30,6 +30,7 @@ STAGES = {
     "T7": "Task 7: Layer 6 two-stage stochastic",
     "T8": "Task 8: Layer 7 CVaR risk-averse",
     "T9": "Task 9: Layer 8 rolling horizon",
+    "T10": "Task 10: dynamic programming and scalability",
     "FR": "Diagnostic: fill-rate constraint",
     "EX": "Excel model",
     "UT": "Unit tests",
@@ -454,6 +455,16 @@ def collect(root, config, zip_path, log):
         if (roll_dir / "summary.csv").exists():
             for r in pd.read_csv(roll_dir / "summary.csv").to_dict("records"):
                 log.add("T9", "Policy result", f"{r['Experiment']} / {r['Policy']}", "Same realized demand and outages for every policy.", "Measurement", f"cost {r['Total realized cost']:,.2f}; fill {r['Fill rate (eventual)']:.2%}; lost {r['Lost sales (cases)']:,.1f}", "RECORDED", "See docs/rolling_horizon.md.", "results/rolling/summary.csv")
+
+    # Task 10: dynamic programming and scalability.
+    dp_dir = root / "results" / "dp"
+    if (dp_dir / "checks_all.csv").exists():
+        for r in pd.read_csv(dp_dir / "checks_all.csv").to_dict("records"):
+            log.add("T10", f"DP: {r['group']}", r["check"], "Single DC (D2, F1); deterministic and stochastic demand.", "Check holds", r["detail"] if isinstance(r["detail"], str) else "Holds", passfail(r["passed"]), "See docs/dynamic_programming.md.", "results/dp/checks_all.csv")
+    scal = root / "results" / "scalability" / "scalability.csv"
+    if scal.exists():
+        for r in pd.read_csv(scal).to_dict("records"):
+            log.add("T10", "Scalability", r["Instance"], f"{r['Engine']}, {r['Time limit (s)']:.0f} s limit.", "Measurement", f"{r['Variables']} variables, {r['Constraints']} constraints, {r['Status']}, gap {r['Gap']}, {r['Solve seconds']} s, {r['Peak memory (MB)']} MB", "RECORDED", "See docs/scalability.md.", "results/scalability/scalability.csv")
 
     # Excel.
     excel_file = root / "excel" / "verification_results.csv"

@@ -49,6 +49,7 @@ STEPS = [
     ("06g_stochastic", "Task 7 stochastic: scenarios, hand examples, feasibility; re-check saved plans (solve with run_stochastic.py --solve)", [PY, "run_stochastic.py"], "T7"),
     ("06h_cvar", "Task 8 CVaR: hand example and CVaR checks; re-check saved plans (solve with run_cvar.py --solve)", [PY, "run_cvar.py"], "T8"),
     ("06i_rolling", "Task 9 rolling horizon: experiment and baseline checks; re-check saved results (solve with run_rolling.py --solve)", [PY, "run_rolling.py"], "T9"),
+    ("06j_dp", "Task 10 dynamic programming: DP vs MILP, (s, S) structure, stochastic comparison", [PY, "run_dp.py"], "T10"),
     ("06e_integrated", "Task 6 integrated MILP: re-check saved plans (solve with run_integrated.py --solve)", [PY, "run_integrated.py"], "T6"),
     ("07_excel_build", "Build the assumptions document and workbook", [PY, "run_excel.py"], "EX"),
     ("08_excel_verify", "Test the workbook in real Excel", ["powershell", "-ExecutionPolicy", "Bypass", "-File", "tools/verify_excel.ps1"], "EX"),

@@ -182,6 +182,19 @@ Defaults, no new choice: the rolling windows use the soft 95% target (A1, S3, as
 
 The physical simulation is unaffected: real overflow is simply held, at holding cost.
 
+## Task 10: dynamic programming, scalability and final report
+
+The owner asked for the task to go ahead directly (2026-11-10). These defaults follow earlier rulings and the deck. **Provisional, for the owner's review:**
+
+| # | Topic | Default |
+|---|---|---|
+| P1 | DP node | DC Central (D2), Food (F1): the largest flow, serving M3–M5. K = one P2–D2 trip (863.52); c = P2 unit cost + handling (6.3838); h = D2 holding (4.7983); π = demand-weighted price (30.90); order limit = D2 dock; storage = D2 limit; opening = D2 stock |
+| P2 | DP demand | Both: deterministic (forecast) for the DP-vs-MILP check, and stochastic (the 30 scenario values per day, equally likely, days independent) for the policy |
+| P3 | DP simplifications | As in the deck's Layer 9: no lead time, lost sales, terminal value 0, 10-case grid (a 20-case grid changes cost by under 1%) |
+| P4 | Scalability models | Deterministic dimensions: the 4a lot-sizing MILP (the MILP layer that handles any number of products). Scenarios: the Task 7 two-stage model. HiGHS, 2-minute limit, one solve each |
+| P5 | Scalability instances | Horizon 7/14/21/28/42 days (beyond 21, the forecast repeats: synthetic); markets 1–5; products 1–2; plants 1–2; DCs 1–2; scenarios 1/2/3/5/10. The 95% target is off in these instances (computation only) |
+| P6 | Final report | Built from result files by `tools/build_final_report.py` (HTML and PDF). References limited to those in `references.md`, plus standard textbook sources added there with their full citations |
+
 ## Planned: 14-day and 21-day cases (owner, 2026-11-09)
 
 Once the entire model is built (all layers), the whole chain is run as two cases: a **21-day** horizon, as now, and a **14-day** horizon. This is not a separate task now. Every layer is redone for the 14-day case at the end. Details to settle then: how the 14 days are taken from the data, and what changes at the end of the horizon (ending stock, late-delivery backlog, changeover state).
