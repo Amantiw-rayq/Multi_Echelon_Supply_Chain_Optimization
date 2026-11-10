@@ -50,6 +50,8 @@ STEPS = [
     ("06h_cvar", "Task 8 CVaR: hand example and CVaR checks; re-check saved plans (solve with run_cvar.py --solve)", [PY, "run_cvar.py"], "T8"),
     ("06i_rolling", "Task 9 rolling horizon: experiment and baseline checks; re-check saved results (solve with run_rolling.py --solve)", [PY, "run_rolling.py"], "T9"),
     ("06j_dp", "Task 10 dynamic programming: DP vs MILP, (s, S) structure, stochastic comparison", [PY, "run_dp.py"], "T10"),
+    ("06k_h14", "14-day case, Tasks 1-2: data and LP on 14 and 21 days", [PY, "run_h14.py", "--tasks", "1,2"], "H14"),
+    ("06l_rolling_h14", "14-day case, Task 9: experiment and baseline checks on 14 days; re-check saved results (solve with run_rolling.py --days 14 --solve)", [PY, "run_rolling.py", "--days", "14"], "H14"),
     ("06e_integrated", "Task 6 integrated MILP: re-check saved plans (solve with run_integrated.py --solve)", [PY, "run_integrated.py"], "T6"),
     ("07_excel_build", "Build the assumptions document and workbook", [PY, "run_excel.py"], "EX"),
     ("08_excel_verify", "Test the workbook in real Excel", ["powershell", "-ExecutionPolicy", "Bypass", "-File", "tools/verify_excel.ps1"], "EX"),

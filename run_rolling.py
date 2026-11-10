@@ -2,6 +2,8 @@
 
     python run_rolling.py              re-checks saved results and redoes tables and plots (no solver needed)
     python run_rolling.py --solve      runs the one-shot plan, the 5 experiments and the scalability sweep
+    python run_rolling.py --days 14 [--solve]   the 14-day case (H1-H4, H5-H6): same rules on days 1-14,
+                                       results in results/h14/rolling, no scalability sweep (already 7/14/21)
 
 Experiments (R2): normal, high (x1.15), low (x0.85), outage (P1 down days 8-11), combined (high + outage),
 all from scenario 2's realized demand. Policies: rolling horizon (7-day window, re-solved daily), one-shot
@@ -71,6 +73,7 @@ def main():
     ap.add_argument("--seconds-scale", type=float, default=1.0, help="multiply every time limit (quick tests)")
     ap.add_argument("--skip-scalability", action="store_true")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--days", type=int, default=21, choices=[14, 21], help="planning horizon: 21 = Task 9 as run; 14 = the 14-day case")
     args = ap.parse_args()
 
     config = generate.load_config(ROOT)
@@ -82,14 +85,18 @@ def main():
         cfg[k] *= args.seconds_scale
     workers = args.workers if args.workers is not None else int(s.get("parallel_workers") or 1)
     s["threads"] = max(1, (os.cpu_count() or 2) // max(workers, 1))
-    out = ROOT / cfg["results_dir"] / (args.out or "")
+    h14 = args.days != 21
+    out = (ROOT / "results" / "h14" / "rolling" if h14 else ROOT / cfg["results_dir"]) / (args.out or "")
+    if h14:
+        args.skip_scalability = True
 
     inst = lp_data.with_late_delivery(lp_data.load_instance(ROOT, config, options=replace(lp_data.base_options(config), trip_cost_share=False)), config)
+    inst = lp_data.truncate(inst, args.days)  # unchanged for 21 days
     setup = milp_data.load_setup_data(ROOT, config)
     res = int_data.load_resources(ROOT, config, inst)
     forecast = dict(inst.demand)
     scenarios = sc.load_scenarios(ROOT, config)
-    inputs = ex.experiment_inputs(cfg, scenarios)
+    inputs = ex.experiment_inputs(cfg, scenarios, inst.horizon)
     if args.experiments:
         inputs = {k: v for k, v in inputs.items() if k in args.experiments.split(",")}
     miles = road_miles(config)
@@ -113,8 +120,8 @@ def main():
 
     results_path = out / "ledgers.json"
     if args.solve:
-        meta = {"engine": s["engine"], "machine": platform.node(), "cores": os.cpu_count(), "workers": workers, "when": datetime.now().isoformat(timespec="seconds")}
-        print(f"One-shot plan: Layer 5 for 21 days from the forecast ({cfg['oneshot_seconds']:.0f} s)", flush=True)
+        meta = {"days": inst.horizon, "engine": s["engine"], "machine": platform.node(), "cores": os.cpu_count(), "workers": workers, "when": datetime.now().isoformat(timespec="seconds")}
+        print(f"One-shot plan: Layer 5 for {inst.horizon} days from the forecast ({cfg['oneshot_seconds']:.0f} s)", flush=True)
         plans, report = policies.solve_oneshot(inst, setup, res, forecast, cfg, {**s, "threads": os.cpu_count()})
         print(f"  one-shot plan: {report.status}, objective {report.objective:,.2f}, gap {report.gap}", flush=True)
         jobs = [(name, inst, setup, res, forecast, dem, outs, plans, report, miles, cfg, s) for name, (dem, outs) in inputs.items()]
@@ -152,7 +159,7 @@ def main():
                 realized = sum(inputs[name][0].values()) if name in inputs else dem
                 add("Accounts", f"{name} / {pol}: demand faced = the experiment's realized demand", abs(dem - realized) <= 1e-4 * max(1.0, realized), f"{dem:,.2f} vs {realized:,.2f}")
                 if pol == "Rolling horizon":
-                    add("Solves", f"{name}: rolling plan solved on all 21 days", len(ledger.solves) == inst.horizon and all(x[2] is not None for x in ledger.solves), f"{len(ledger.solves)} solves")
+                    add("Solves", f"{name}: rolling plan solved on all {inst.horizon} days", len(ledger.solves) == inst.horizon and all(x[2] is not None for x in ledger.solves), f"{len(ledger.solves)} solves")
         summary = pd.DataFrame(rows)
         csv(summary, out / "summary.csv")
         csv(pd.DataFrame([{"Experiment": e, "Policy": p, **d} for e, pols in results.items() for p, (led, _) in pols.items() for d in led.days]), out / "daily.csv")

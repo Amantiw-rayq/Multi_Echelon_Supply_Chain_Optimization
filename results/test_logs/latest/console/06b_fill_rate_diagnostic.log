@@ -1,6 +1,6 @@
 COMMAND: C:\Users\Jayaram\Downloads\matheconproject\.venv\Scripts\python.exe experiments/fill_rate_diagnostic.py
 EXIT CODE: 0
-SECONDS: 20.7
+SECONDS: 24.1
 
 Market  Demand (cases)  Lost (cases)  Achieved fill  Required fill  Slack (points)  Allowed lost (cases)  Unused allowance (cases)
     M1      14181.5271           0.0            1.0           0.95             5.0            709.076355                709.076355

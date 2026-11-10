@@ -205,6 +205,8 @@ Defaults, **provisional for the owner's review:**
 | H2 | Network | The same physical network: line hours, docks, storage, opening stock and ending-stock targets. A plant doesn't shrink because the plan is shorter |
 | H3 | End of horizon | Ending-stock targets apply at the end of day 14 |
 | H4 | Results | Kept separate in `results/h14/` (`run_h14.py`), so nothing from the 21-day case is overwritten |
+| H5 | Rolling horizon (Task 9 on 14 days, owner's request 2026-11-10) | R1-R4 unchanged: 7-day window re-solved every day, cut at day 14 (so the last windows shrink, as days 15-21 did on 21 days), 5 minutes per solve, CPLEX; one-shot plan = Layer 5 for days 1-14. 14 daily solves per experiment. `run_rolling.py --days 14`, results in `results/h14/rolling/`. No scalability sweep: the 7/14/21-day sweep already covers it |
+| H6 | Rolling experiments on 14 days | The same realized month, scenario 2, days 1-14, with the same five experiments (the P1 outage on days 8-11 lies inside 14 days). Scenario 2 was the lower median by 21-day demand; by 14-day demand it ranks 14th of 24 (the lower median would be scenario 13). Kept so both horizons face the same days |
 
 ## Planned: 14-day and 21-day cases (owner, 2026-11-09)
 

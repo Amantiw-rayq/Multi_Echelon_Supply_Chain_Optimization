@@ -31,6 +31,7 @@ STAGES = {
     "T8": "Task 8: Layer 7 CVaR risk-averse",
     "T9": "Task 9: Layer 8 rolling horizon",
     "T10": "Task 10: dynamic programming and scalability",
+    "H14": "The 14-day case",
     "FR": "Diagnostic: fill-rate constraint",
     "EX": "Excel model",
     "UT": "Unit tests",
@@ -465,6 +466,18 @@ def collect(root, config, zip_path, log):
     if scal.exists():
         for r in pd.read_csv(scal).to_dict("records"):
             log.add("T10", "Scalability", r["Instance"], f"{r['Engine']}, {r['Time limit (s)']:.0f} s limit.", "Measurement", f"{r['Variables']} variables, {r['Constraints']} constraints, {r['Status']}, gap {r['Gap']}, {r['Solve seconds']} s, {r['Peak memory (MB)']} MB", "RECORDED", "See docs/scalability.md.", "results/scalability/scalability.csv")
+
+    # The 14-day case.
+    for sub, what, doc in (("", "Tasks 1-2", "docs/decisions.md (H1-H4)"), ("rolling", "Task 9", "docs/decisions.md (H5-H6)")):
+        f = root / "results" / "h14" / sub / "checks_all.csv"
+        if f.exists():
+            rel = f.relative_to(root).as_posix()
+            for r in pd.read_csv(f).to_dict("records"):
+                log.add("H14", f"{what}: {r['group']}", r["check"], "14-day horizon, defaults H1-H6 (provisional).", "Check holds", r["detail"] if isinstance(r["detail"], str) else "Holds", passfail(r["passed"]), f"See {doc}.", rel)
+    h14_roll = root / "results" / "h14" / "rolling" / "summary.csv"
+    if h14_roll.exists():
+        for r in pd.read_csv(h14_roll).to_dict("records"):
+            log.add("H14", "Task 9: policy result", f"{r['Experiment']} / {r['Policy']}", "14 days; same realized demand and outages for every policy.", "Measurement", f"cost {r['Total realized cost']:,.2f}; fill {r['Fill rate (eventual)']:.2%}; lost {r['Lost sales (cases)']:,.1f}", "RECORDED", "See docs/decisions.md (H5-H6).", "results/h14/rolling/summary.csv")
 
     # Excel.
     excel_file = root / "excel" / "verification_results.csv"

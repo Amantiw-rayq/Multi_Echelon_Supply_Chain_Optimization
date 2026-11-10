@@ -232,6 +232,7 @@
   "test_window_maps_pipeline_backlog_and_busy_trucks": ["Day 3, 2-day window, a shipment due day 4, a truck sent day 2, an order due day 1.", "Window day 2 arrival, busy truck on window day 1, order 2 days late.", "The planning window starts from the real state."],
   "test_planner_sees_forecast_not_realized_demand": ["Window built from a given forecast.", "Window demand = that forecast exactly.", "The planner never sees realized future demand (no look-ahead)."],
   "test_forecast_learning": ["Ratio 1, weight 0.3, forecast 10, actual 15.", "New ratio 1.15.", "The forecast update follows R3."],
+  "test_shorter_horizon_run": ["Tiny 5-day instance cut to 3 days; realized demand x 1.2; 2-day window.", "Only days 1-3 kept (6 cases); 3 solves; all demand served or lost once; cases in = cases out.", "The 14-day case (H1, H5) runs the same simulator correctly on a shorter horizon."],
   "test_rolling_run_balances": ["Tiny 4-day rolling run, demand 20% above forecast, 2-day window.", "All demand served or lost once; cases in = cases out; 4 solves.", "The simulator keeps exact accounts end to end."],
   "test_two_days_one_order": ["Demand 3 then 3, K 10, c 1, h 1.", "One order of 6: cost 19 (two orders: 26).", "The DP pools orders when the fixed cost outweighs holding."],
   "test_newsvendor_day": ["One day, demand 0 or 4, no fixed cost, c 1, h 1, pi 5.", "Order up to 4, cost 6 (critical ratio 2/3).", "The DP reproduces the newsvendor solution."],

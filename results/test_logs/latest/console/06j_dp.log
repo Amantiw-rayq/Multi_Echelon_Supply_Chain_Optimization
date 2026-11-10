@@ -1,13 +1,13 @@
 COMMAND: C:\Users\Jayaram\Downloads\matheconproject\.venv\Scripts\python.exe run_dp.py
 EXIT CODE: 0
-SECONDS: 4.1
+SECONDS: 4.2
 
 Node D2 / F1, markets ['M3', 'M4', 'M5']; K 863.52, c 6.3838, h 4.7983, pi 30.9036, order limit 3412, storage 11942, opening 3764.4
                                                            Case  Expected cost  Seconds  Orders
-                                              Deterministic: DP  200134.374000 0.079178    19.0
-            Deterministic: MILP (Wagner-Whitin with lost sales)  200134.374000 0.089141    19.0
-                      Stochastic: DP policy (exact expectation)  211096.732591 0.094363     NaN
-   Stochastic: mean-demand MILP plan, fixed (exact expectation)  224181.764001 0.080146    19.0
+                                              Deterministic: DP  200134.374000 0.081145    19.0
+            Deterministic: MILP (Wagner-Whitin with lost sales)  200134.374000 0.087826    19.0
+                      Stochastic: DP policy (exact expectation)  211096.732591 0.098441     NaN
+   Stochastic: mean-demand MILP plan, fixed (exact expectation)  224181.764001 0.080598    19.0
        Stochastic: DP policy on the 30 scenario paths (average)  211035.757541      NaN     NaN
 Stochastic: mean-demand plan on the 30 scenario paths (average)  235528.154091      NaN     NaN
  day      s      S  violations  capacity_capped

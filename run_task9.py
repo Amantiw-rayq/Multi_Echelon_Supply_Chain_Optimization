@@ -3,6 +3,7 @@
     Set N_JOBS below, then run:
         .venv\\Scripts\\python.exe run_task9.py      (Windows)
         .venv/bin/python run_task9.py              (Linux)
+    Add --days 14 for the 14-day case (results in results/h14/rolling, log results/run_task9_h14.log).
 
 Steps: a quick check (no CPLEX needed), then the full run. Output is shown live and saved to results/run_task9.log.
 """
@@ -18,6 +19,8 @@ N_JOBS = 3  # how many experiments run at the same time; each solve gets cores /
 # ------------------------------------------------------------------------------------------------
 
 ROOT = Path(__file__).resolve().parent
+DAYS = ["--days", "14"] if "--days" in sys.argv and sys.argv[sys.argv.index("--days") + 1] == "14" else []
+LOG = ROOT / "results" / ("run_task9_h14.log" if DAYS else "run_task9.log")
 
 
 def step(title, args):
@@ -25,7 +28,7 @@ def step(title, args):
     head = f"=== {title}: started {datetime.now():%Y-%m-%d %H:%M} ==="
     print("\n" + head, flush=True)
     start = time.time()
-    with open(ROOT / "results" / "run_task9.log", "a", encoding="utf-8") as fh:
+    with open(LOG, "a", encoding="utf-8") as fh:
         fh.write("\n" + head + "\n")
         proc = subprocess.Popen([sys.executable, "-u", *args], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
         for line in proc.stdout:
@@ -41,11 +44,14 @@ def step(title, args):
 
 def main():
     print(f"Running {N_JOBS} experiments at a time, each solve with about {max(1, (os.cpu_count() or 1) // N_JOBS)} of {os.cpu_count()} logical cores", flush=True)
-    if step("Quick check", ["run_rolling.py"]) != 0:
-        sys.exit("The quick check failed, so nothing was solved. Send back results/run_task9.log.")
-    code = step("Task 9 run", ["run_rolling.py", "--solve", "--workers", str(int(N_JOBS))])
-    print("\nAll done. Zip the results/rolling folder (and results/run_task9.log, results/solver_logs) and send it back." if code == 0
-          else "\nTask 9 ended with an error. Send back results/run_task9.log.")
+    folder = "results/h14/rolling" if DAYS else "results/rolling"
+    log = LOG.relative_to(ROOT).as_posix()
+    print(f"Planning horizon: {14 if DAYS else 21} days", flush=True)
+    if step("Quick check", ["run_rolling.py", *DAYS]) != 0:
+        sys.exit(f"The quick check failed, so nothing was solved. Send back {log}.")
+    code = step("Task 9 run", ["run_rolling.py", *DAYS, "--solve", "--workers", str(int(N_JOBS))])
+    print(f"\nAll done. Zip the {folder} folder (and {log}, results/solver_logs) and send it back." if code == 0
+          else f"\nTask 9 ended with an error. Send back {log}.")
 
 
 if __name__ == "__main__":

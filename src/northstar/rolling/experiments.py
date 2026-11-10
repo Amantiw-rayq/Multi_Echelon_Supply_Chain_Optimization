@@ -5,17 +5,20 @@ from . import policies
 from . import simulator as sim
 
 
-def experiment_inputs(cfg, scenarios):
-    """name -> (realized demand, outages), built from the base scenario as decided (R2)."""
+def experiment_inputs(cfg, scenarios, horizon=None):
+    """name -> (realized demand, outages), built from the base scenario as decided (R2).
+
+    horizon: keep only days up to it (the 14-day case, H1: the first 14 days of the same realized month)."""
     base = next(s for s in scenarios if s.id == cfg["base_scenario"])
-    return {name: (policies.realized_demand(base.demand, e["demand_multiplier"]), [tuple(o) for o in e["outages"]]) for name, e in cfg["experiments"].items()}
+    keep = lambda d: {k: v for k, v in d.items() if horizon is None or k[2] <= horizon}
+    return {name: (keep(policies.realized_demand(base.demand, e["demand_multiplier"])), [tuple(o) for o in e["outages"]]) for name, e in cfg["experiments"].items()}
 
 
 def run_experiment(name, inst, setup, res, forecast, demand, outages, oneshot_plans, oneshot_report, miles, cfg, s):
     """All three policies for one experiment. Returns {policy: (ledger, end stock)}. Runs in a worker process."""
     out = {}
     log = lambda msg: print(f"[{name}] {msg}", flush=True)
-    log("rolling horizon: 21 daily solves")
+    log(f"rolling horizon: {inst.horizon} daily solves")
     out["Rolling horizon"] = policies.run_rolling(inst, setup, res, forecast, demand, outages, cfg, s, log=log)
     out["One-shot"] = policies.run_oneshot(inst, setup, res, oneshot_plans, oneshot_report, demand, outages)
     out["Siloed rules"] = policies.run_siloed(inst, setup, res, forecast, demand, outages, miles)
@@ -25,7 +28,7 @@ def run_experiment(name, inst, setup, res, forecast, demand, outages, oneshot_pl
 
 def conservation(inst, ledger, end_stock, siloed=False):
     """Cases in = cases out, over the whole run: opening stock + opening pipeline + production
-    = delivered to customers + closing stock (+ still on the road for the siloed baseline, which stops at day 21)."""
+    = delivered to customers + closing stock (+ still on the road for the siloed baseline, which stops at the last day)."""
     opening = sum(inst.initial_inventory.get((n, f), 0.0) for n in inst.stock_nodes for f in inst.families) + sum(inst.initial_pipeline.values())
     made = sum(d["production_cases"] for d in ledger.days)
     delivered = sum(d["on_time"] + d["late_cases"] for d in ledger.days)

@@ -138,6 +138,32 @@ class EndToEnd(unittest.TestCase):
         self.assertAlmostEqual(cin, cout, places=6)
         self.assertEqual(len(ledger.solves), 4)
 
+    def test_shorter_horizon_run(self):
+        """The 14-day case in miniature: a 5-day instance cut to 3 days (lp truncate), demand on days 2-5. The experiment keeps
+        only days 1-3 of the realized month (H1); rolling makes 3 solves, faces 6 cases (days 2-3, x 1.2) and keeps exact accounts."""
+        from types import SimpleNamespace
+
+        from northstar.lp.data import truncate
+
+        inst5, setup = tiny(5, {(A, 2): 2.5, (A, 3): 2.5, (A, 4): 5, (A, 5): 5}), tiny_setup()
+        inst = truncate(inst5, 3)
+        self.assertEqual(inst.horizon, 3)
+        self.assertIsNotNone(inst.late)
+        res = tiny_resources(inst, truck=100.0, pd_trip=0.0, dm_trip=0.0)
+        scen = [SimpleNamespace(id=1, demand=dict(inst5.demand))]
+        cfg = {"base_scenario": 1, "experiments": {"up": {"demand_multiplier": 1.2, "outages": []}}, "window_days": 2, "window_seconds": 60, "forecast_smoothing": 0.3}
+        realized, outs = ex.experiment_inputs(cfg, scen, inst.horizon)["up"]
+        self.assertTrue(all(k[2] <= 3 for k in realized))
+        self.assertAlmostEqual(sum(realized.values()), 6.0)
+        self.assertEqual(len(ex.experiment_inputs(cfg, scen)["up"][0]), len(inst5.demand))
+        ledger, end = policies.run_rolling(inst, setup, res, dict(inst.demand), realized, outs, cfg, S)
+        self.assertEqual(len(ledger.solves), 3)
+        dem = sum(d["demand"] for d in ledger.days)
+        self.assertAlmostEqual(dem, 6.0)
+        self.assertAlmostEqual(sum(d["on_time"] + d["late_cases"] + d["lost_cases"] for d in ledger.days), dem, places=6)
+        cin, cout = ex.conservation(inst, ledger, end)
+        self.assertAlmostEqual(cin, cout, places=6)
+
 
 if __name__ == "__main__":
     unittest.main()
