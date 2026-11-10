@@ -1,6 +1,6 @@
 COMMAND: powershell -ExecutionPolicy Bypass -File tools/verify_excel.ps1
 EXIT CODE: 0
-SECONDS: 6.1
+SECONDS: 9.6
 
 Workbook passes all its own checks                         PASS  ALL PASS
 Excel total cost equals the HiGHS objective                PASS  Excel 5,34,614.3314, HiGHS 5,34,614.3314

@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "reports"
 EDGE = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
 R = ROOT / "results"
+INCLUDE_H14 = False  # the 14-day case is left out of this report for now (owner, 2026-11-10)
 
 
 def money(v, d=0):
@@ -98,7 +99,7 @@ def build():
     S.append(f"""
 <div class="cover">
 <h1>NorthStar: integrated production–distribution planning</h1>
-<div class="sub">HS3102 project, Team 15 · Progress report, Tasks 1–6 and the Week 5 baseline · Built {date.today():%d %B %Y}</div>
+<div class="sub">HS3102 project, Team 15 · Progress report, Tasks 1–10, Additional Task 1 and the Week 5 baseline · Built {date.today():%d %B %Y}</div>
 <div class="box"><p><b>What this is.</b> A complete account of the project so far: the data, every model built, how each was checked, every decision you made, the results and what is still open. <b>Every table is read from the project's result files at build time</b> by <code>tools/build_report.py</code>. NorthStar is fictional: demand is real M5 Walmart data, and everything else is synthetic or from published ranges. Costs are in a synthetic cost unit (CU), so read them as relative comparisons.</p></div>
 <div class="kpis">
 <div class="kpi"><div class="v">{money(lp_base)}</div><div class="l">Layer 1 LP optimum (CU), confirmed by HiGHS, a separately solved dual, a from-scratch simplex and MATLAB</div></div>
@@ -126,7 +127,7 @@ def build():
     ["Task 7: Layer 6 stochastic", "10", "Two-stage model on 30 scenarios, CPLEX. VSS 0–2.3% (≈573 with the improved plan), EVPI ≈ 9,100–9,700", "Done (run 1)"],
     ["Task 8: Layer 7 CVaR", "11", "λ = 0–2: caution costs +2.2% for −1.7% CVaR and no lost sales; outages drive the tail", "Done (run 1)"],
     ["Task 9: Layer 8 rolling horizon", "11–12", "Daily re-planning beat the one-shot plan in all 5 experiments (6–42%) and the siloed rules by 46–58%, with no lost sales", "Done (run 1)"],
-    ["Layer 9", "12", "Dynamic program", "Not started"],
+    ["Task 10: dynamic program, scalability, final report", "12–13", "Single-DC DP = MILP (200,134.37); (s, S) on all 21 days; 21-instance scalability sweep; 17-section final report", "Done"],
 ], ["Stage", "Week", "What was built", "Status"])}
 <h3>The things most worth knowing</h3><ol>
 <li><b>Integration saves money.</b> With workers and whole trucks, the integrated plan costs {money(ig_cost)} CU: {money(b_cost - ig_cost)} less than planning production first and arranging trucks afterwards, and {money(w_cost - ig_cost)} less than taking the lot-sizing plan and fitting workers and trucks around it.</li>
@@ -302,6 +303,64 @@ def build():
 {fig("results/rolling/run1/figures/total_cost.png", "Total realized cost by experiment and policy.")}
 <p class="small">Details: <code>docs/rolling_horizon.md</code>. All six research questions: <code>docs/research_conclusions.md</code>.</p></section>""")
 
+    dp_dir = R / "dp"
+    if (dp_dir / "comparison.csv").exists():
+        dpc = pd.read_csv(dp_dir / "comparison.csv")
+        dps = pd.read_csv(dp_dir / "policy_structure.csv")
+        sto = dps[dps["Demand"] == "Stochastic"]
+        dp_rows = [[html.escape(r["Case"]), money(r["Expected cost"], 2), "" if pd.isna(r["Orders"]) else str(int(r["Orders"]))] for r in dpc.to_dict("records")]
+        scal = R / "scalability" / "scalability.csv"
+        sc_part = ""
+        if scal.exists():
+            sc = pd.read_csv(scal)
+            sc_rows = [[html.escape(r["Instance"]), f"{int(r['Variables']):,}", f"{int(r['Integer variables']):,}", html.escape(str(r["Status"])), "" if pd.isna(r["Gap"]) else pct(r["Gap"], 2), f"{r['Solve seconds']:.1f}", f"{r['Peak memory (MB)']:.0f}"] for r in sc.to_dict("records")]
+            sc_part = f"""<h3>Part B: scalability (HiGHS, 2-minute limit, one dimension at a time)</h3>
+{table(sc_rows, ["Instance", "Variables", "Integers", "Status", "Gap", "Seconds", "Memory (MB)"], (1, 2, 4, 5, 6))}
+<ul><li><b>Size grows steadily; solve time grows much faster.</b> 7 → 21 days triples the size but is 24 times slower, and beyond 21 days the solver can't prove optimality in 2 minutes.</li>
+<li><b>Yes/no decisions drive the difficulty:</b> one product or one plant instead of two cuts solve time from about 39 s to 3–5 s.</li>
+<li><b>Scenarios are the hardest dimension:</b> even one scenario of the full stochastic model stays 9% from proven optimal, and 2–10 scenarios 16–25%. That's why Tasks 7–8 needed the group method. Memory stays under 230 MB.</li></ul>
+{fig("results/scalability/size_vs_performance.png", "Model size against solve time, gap and memory.")}"""
+        S.append(f"""<section class="chapter"><h2>10f. Task 10: dynamic programming, scalability and the final report</h2>
+<p><b>Part A, dynamic program.</b> One DC (D2, Central) and one product (F1, Food) over 21 days, solved backwards day by day (Bellman). Each day it decides whether to order and how much: a fixed truck cost per order (863.52 CU), 6.38 CU per case, holding 4.80 CU per case-day, lost sales at 30.90 CU. The demand is either the forecast (deterministic) or the 30 scenario values per day (stochastic).</p>
+{table(dp_rows, ["Case", "Expected cost (CU)", "Orders"], (1, 2))}
+<ul><li><b>With known demand, the DP and the MILP agree exactly</b> (200,134.37, with the same 19 orders), which validates both.</li>
+<li><b>With uncertain demand, reacting each day beats a fixed plan by 6.2%</b> (11.6% on the 30 actual scenario paths).</li>
+<li><b>The best policy is (s, S) on all 21 days:</b> order up to S when stock falls below s. s runs from {money(sto['s'].min())} to {money(sto['s'].max())}, S from {money(sto['S'].min())} to {money(sto['S'].max())}, and S − s is about 130, so it reorders almost daily, because holding is very expensive here.</li></ul>
+{fig("results/dp/s_S_policy.png", "Optimal s and S by day (stochastic demand).")}
+{sc_part}
+<p><b>Part C, final report:</b> <code>reports/NorthStar_final_report.pdf</code>, 17 sections in an academic format, with every number read from the result files.</p>
+<p class="small">Details: <code>docs/dynamic_programming.md</code>, <code>docs/scalability.md</code>. Choices P1–P6 approved.</p></section>""")
+
+    ra = R / "research" / "research_answers.csv"
+    if ra.exists():
+        S.append("""<section class="chapter"><h2>10g. The six research questions, answered</h2>
+<ol>
+<li><b>Integration against siloed rules:</b> in simulation on the same realized months, integrated planning cut realized cost by 46–58% (rolling) and 7–49% (one-shot), mostly by holding far less stock.</li>
+<li><b>Value of stochastic planning:</b> small. VSS is at most 2.3% (about 573 with the best plan found), and EVPI about 1.3%, because recourse (premium trucks, overtime, late delivery) is cheap.</li>
+<li><b>Cost against CVaR:</b> risk is moderate (bad months cost about 10% more than average) and caused by plant outages. Protecting against it costs about 2% and removes lost sales.</li>
+<li><b>Rolling horizon:</b> it beat a fixed plan in every simulated month, by 6% in a normal month and 27–42% under surprises, with 100% fill. The price: 14–25% plan changes from day to day.</li>
+<li><b>Shadow prices:</b> in the LP, plant capacity binds on only 3 of 42 plant-days. In the integrated model (whole-number decisions fixed), staffed time and truck space are the bottlenecks, not machine hours.</li>
+<li><b>Solve time against size:</b> time grows far faster than size, driven by yes/no decisions and above all by scenarios.</li>
+</ol>
+<p class="small">Full answers with tables: <code>docs/research_conclusions.md</code>.</p></section>""")
+
+    h14 = R / "h14" / "lp" / "comparison_14_vs_21.csv"
+    if INCLUDE_H14 and h14.exists():
+        hc = pd.read_csv(h14)
+        hd = pd.read_csv(R / "h14" / "data" / "summary_14_vs_21.csv")
+        get = lambda case, days, col: float(hc[(hc["Case"] == case) & (hc["Days"] == days)][col].iloc[0])
+        h_rows = [[c, money(get(c, 21, "Objective")), money(get(c, 14, "Objective")), f"{get(c, 21, 'Cost per case of demand'):.3f}", f"{get(c, 14, 'Cost per case of demand'):.3f}"] for c in dict.fromkeys(hc["Case"])]
+        d_rows = [[html.escape(r["Measure"]), f"{r['21-day case']:,.3f}" if abs(r['21-day case']) < 100 else money(r["21-day case"]), f"{r['14-day case']:,.3f}" if abs(r['14-day case']) < 100 else money(r["14-day case"])] for r in hd.to_dict("records")]
+        S.append(f"""<section class="chapter"><h2>10h. The 14-day case (in progress: Tasks 1–2)</h2>
+<p>The project rerun on a 14-day planning horizon, compared with the 21-day baseline. Defaults H1–H4 (provisional): the first 14 days of the same data and scenarios, the same physical network, ending stock required at day 14, and results in <code>results/h14/</code>. 19 checks passed. The 21-day LP still reproduces 534,614.33 exactly.</p>
+<h3>Task 1: the data</h3>{table(d_rows, ["Measure", "21 days", "14 days"], (1, 2))}
+<h3>Task 2: the LP and its variants</h3>{table(h_rows, ["Case", "Cost, 21 days", "Cost, 14 days", "Per case, 21 days", "Per case, 14 days"], (1, 2, 3, 4))}
+<ul><li><b>The plan's start and end matter more.</b> Opening stock covers 33% of demand (22% on 21 days), and the ending-stock rule costs +14.8% (+9.2%).</li>
+<li><b>Holding cost per day rises 57%:</b> the same opening and ending stock is held over fewer days.</li>
+<li><b>Slightly cheaper per case</b> (7.78 against 7.86), but <b>slightly dearer per day</b> (25,818 against 25,458).</li>
+<li><b>Sensitivities are stronger on 14 days</b> (tight capacity +0.8% against +0.6%; realistic costs −13.1% against −8.6%). Fill stays 100%, and plants keep spare capacity.</li></ul>
+<p class="small">Code: <code>run_h14.py</code>. Next: Task 3 (duality) on 14 days.</p></section>""")
+
     S.append(f"""<section class="chapter"><h2>11. Your decisions, in one place</h2>
 {table([
     ["D1–D7", "Layer 4 defaults (4a setups take no line time; no carry-over in 4a; 4b pays only changeovers; free final state; same-day round trips allowed; overtime can cover changeovers; one line per plant)", "Approved"],
@@ -317,6 +376,7 @@ def build():
     ["Additional Task 1", "Late delivery up to 3 days; penalties 0/2/4/7; churn 0/2/5/12%; CLV 4 x margin; backlog shipments after day 21; all layers, sensitivity on 4b; baseline unchanged; no on-time floor", "Set by you"],
     ["S1–S5 (Task 7)", "Layer 5 structure; shifts, workers and booked trucks in stage 1; continuous short-notice trucks; 95% shortfall at 1 × price; late delivery on; CPLEX; 3 group plans", "Set by you"],
     ["C1–C4 (Task 8)", "Group method per λ; 20-min groups, 1-min scoring; CVaR of the full cost; 95% optimized, 90% reported; parallel solving", "Set by you"],
+    ["P1–P6 (Task 10)", "DP on D2/F1 with project costs; deterministic and stochastic demand; no lead time, lost sales, terminal value 0, 10-case grid; scalability on 4a and the two-stage model; final report from result files", "Approved"],
     ["R1–R4 (Task 9)", "7-day window, 5 min per solve; experiments from scenario 2 (×1, ×1.15, ×0.85, P1 outage days 8–11, combined); forecast learning 0.3, outages known from day 1; one-shot followed within physical limits", "Set by you"],
     ["Course requirements", "Revised simplex, HiGHS and interior-point benchmarks", "Confirmed"],
     ["Dates", "Schedule stays in relative weeks", "Confirmed"],
@@ -358,10 +418,11 @@ def build():
     ["Baseline re-costing", "Baseline and integrated model on one cost basis", "Week 9"],
     ["Labor and truck sensitivity", "Wage, fleet size, premium truck cost", "Week 9"],
     ["Task 7 with group plans", "Optional: the full run with the 3 group plans would give a proven minimum VSS; run 1 already bounds VSS at 2.3%", "Optional"],
-    ["14-day and 21-day cases", "Every layer rerun on both horizons once the whole model is built", "At the end"],
+    ["14-day and 21-day cases", "Every layer rerun on both horizons once the whole model is built", "Later"],
+    ["Reviews", "docs/specification.md; references marked for verification", "Waiting on you"],
     ["Other datasets through Layer 5", "C = 1.5 and the realistic preset", "Optional, about an hour each"],
 ], ["Item", "Detail", "When"])}
-<p>Next: Layer 9 (dynamic program) if required, then the 14-day and 21-day comparison once the whole model is built. Each stage starts only with your approval.</p></section>""")
+<p>All tasks to Task 10 are done. The final research report is in reports/NorthStar_final_report.pdf. Each stage starts only with your approval.</p></section>""")
     return "\n".join(S)
 
 
