@@ -9,10 +9,10 @@ Every assumption in the project, why it was chosen, and how it was validated. Ge
 | A | Checked against real M5 data | 11 |
 | B | Read in a published source | 5 |
 | C | Compared with an outside benchmark, often secondary coverage | 5 |
-| D | Internal consistency checks only: shows the value is applied correctly, not that it is realistic | 53 |
-| E | Judgement, not validated. No evidence supports the value | 27 |
+| D | Internal consistency checks only: shows the value is applied correctly, not that it is realistic | 55 |
+| E | Judgement, not validated. No evidence supports the value | 28 |
 
-**Total: 101 assumptions.** Values can be changed in `config/data_config.json`, then re-run the pipeline.
+**Total: 104 assumptions.** Values can be changed in `config/data_config.json`, then re-run the pipeline.
 
 ## Fixed by the project brief
 
@@ -143,6 +143,9 @@ Every assumption in the project, why it was chosen, and how it was validated. Ge
 | M24 | CVaR at 95% of the full scenario cost; 90% also reported | Owner decision; **Approved** | The brief's level; the full cost includes the lost sales and penalties where outages hurt (C3, C4). | Hand example and RU-versus-direct checks. With 30 scenarios the 95% tail is 1.5 scenarios, hence the 90% report. | D | Task 8. |
 | M25 | Risk-averse plans are chosen from a candidate pool (group plans per lambda, plus Task 7's plans) | Owner decision; **Approved** | The full 30-scenario model doesn't solve (C1). | Each lambda's choice has a proven lower bound over all plans, reported as a gap. | D | Task 8 results are good plans with proven gaps, not proven optima. |
 | M26 | Independent solves run in parallel on the Ubuntu server | Owner decision; **Approved** | Cuts run time on a 32-core server. | Unit test: parallel and one-at-a-time runs give identical results. | D | Run time only. |
+| M27 | Rolling horizon: 7-day window re-solved daily, day 1 carried out; forecast learns a smoothed actual/forecast ratio (0.3); outages known from their first day with their length | Owner decision; **Approved** | R1, R3: realistic information, tractable solves. | Unit tests: no look-ahead, window mapping, forecast update. | D | Task 9. |
+| M28 | Experiments from scenario 2: demand x 1.0 / 1.15 / 0.85; P1 outage days 8-11; one realization each | Owner decision; **Approved** | R2: clear, controlled stress tests. | Checks confirm each experiment's demand and outage. | D | Results hold for these realizations only; no replications. |
+| M29 | Customers served oldest-order-first within the grace period; siloed baseline labor = a full crew per shift needed | Default; **Provisional** | Simple, policy-neutral execution rules so all three policies are scored on one basis. | Unit tests on serving; one shared accounting. | E | Affects how late and lost cases are split, equally for all policies. |
 
 ## Revised simplex benchmark
 

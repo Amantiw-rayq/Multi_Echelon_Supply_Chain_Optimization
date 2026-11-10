@@ -98,8 +98,13 @@ def _share(available, wanted):
     return {k: available * v / total for k, v in wanted.items()} if total > 0 else {k: 0.0 for k in wanted}
 
 
-def simulate(inst, setup, settings=PolicySettings(), miles=None, network=None):
+def simulate(inst, setup, settings=PolicySettings(), miles=None, network=None, realized=None, capacity_fraction=None):
+    """realized: (market, family, day) -> demand that actually occurs; None = the forecast (inst.demand), as in Week 5.
+    capacity_fraction: (plant, day) -> share of line hours left (0 during an outage); None = full hours.
+    The rules always use the forecast, inst.demand, as the siloed teams would (Task 9)."""
     F, T, H = inst.families, inst.periods, inst.horizon
+    actual = realized if realized is not None else inst.demand
+    frac = capacity_fraction or {}
     net = network or build_network(inst, miles or {}, settings.truck_capacity)
     lanes = {**net.market_lane, **net.dc_lane}
     served_by = {}  # supplier -> list of (customer, lane)
@@ -167,9 +172,9 @@ def simulate(inst, setup, settings=PolicySettings(), miles=None, network=None):
         # 2. Markets serve demand.
         for k in inst.markets:
             for f in F:
-                served = min(on_hand[k, f], inst.demand[k, f, t])
+                served = min(on_hand[k, f], actual[k, f, t])
                 on_hand[k, f] -= served
-                rows["shortages"].append((k, f, t, inst.demand[k, f, t], inst.demand[k, f, t] - served))
+                rows["shortages"].append((k, f, t, actual[k, f, t], actual[k, f, t] - served))
 
         # 3. Markets order from their DC.
         for k, lane in net.market_lane.items():
@@ -202,9 +207,10 @@ def simulate(inst, setup, settings=PolicySettings(), miles=None, network=None):
             other = next(f for f in F if f != start)
             for f in F:
                 state[p, f, t] = 1 if f == start else 0
-            switch = need[other] > EPS
+            share = frac.get((p, t), 1.0)  # an outage leaves this share of the plant's hours (0 = shut)
+            switch = need[other] > EPS and share > 0
             lost = setup.changeover_hours[p, start, other] if switch else 0.0
-            available = inst.line_hours[p] + (inst.overtime_cap[p] if (inst.options.overtime and settings.use_overtime) else 0.0) - lost
+            available = share * (inst.line_hours[p] + (inst.overtime_cap[p] if (inst.options.overtime and settings.use_overtime) else 0.0)) - lost
             hours = {f: need[f] * inst.hours_per_case[p, f] for f in F}
             hours = _share(max(available, 0.0), hours)
             made = {f: hours[f] / inst.hours_per_case[p, f] for f in F}

@@ -29,6 +29,7 @@ STAGES = {
     "AT1": "Additional Task 1: late delivery and churn",
     "T7": "Task 7: Layer 6 two-stage stochastic",
     "T8": "Task 8: Layer 7 CVaR risk-averse",
+    "T9": "Task 9: Layer 8 rolling horizon",
     "FR": "Diagnostic: fill-rate constraint",
     "EX": "Excel model",
     "UT": "Unit tests",
@@ -444,6 +445,15 @@ def collect(root, config, zip_path, log):
         if (cvar_dir / "cvar_results.csv").exists():
             for r in pd.read_csv(cvar_dir / "cvar_results.csv").to_dict("records"):
                 log.add("T8", "Risk-averse plan", f"lambda {r['Lambda']:g}", "Best candidate for expected cost + lambda x CVaR95.", "Measurement", f"{r['Chosen plan']}; expected {r['Expected cost']:,.2f}; CVaR95 {r['CVaR 95%']:,.2f}; worst {r['Worst scenario cost']:,.2f}; gap {r['Gap']:.2%}", "RECORDED", "See docs/cvar_formulation.md.", "results/cvar/cvar_results.csv")
+
+    # Task 9: rolling horizon.
+    roll_dir = root / config["rolling"]["results_dir"]
+    if (roll_dir / "checks_all.csv").exists():
+        for r in pd.read_csv(roll_dir / "checks_all.csv").to_dict("records"):
+            log.add("T9", f"Checks: {r['group']}", r["check"], "Experiment definitions, baseline regression, and the accounts of every saved policy run.", "Check holds", r["detail"] if isinstance(r["detail"], str) else "Holds", passfail(r["passed"]), "See docs/rolling_horizon.md.", "results/rolling/checks_all.csv")
+        if (roll_dir / "summary.csv").exists():
+            for r in pd.read_csv(roll_dir / "summary.csv").to_dict("records"):
+                log.add("T9", "Policy result", f"{r['Experiment']} / {r['Policy']}", "Same realized demand and outages for every policy.", "Measurement", f"cost {r['Total realized cost']:,.2f}; fill {r['Fill rate (eventual)']:.2%}; lost {r['Lost sales (cases)']:,.1f}", "RECORDED", "See docs/rolling_horizon.md.", "results/rolling/summary.csv")
 
     # Excel.
     excel_file = root / "excel" / "verification_results.csv"

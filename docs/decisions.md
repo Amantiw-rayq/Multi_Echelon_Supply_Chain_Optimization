@@ -162,6 +162,26 @@ Decided by the owner on 2026-11-09, before the code was written (all recommended
 
 **Parallel solving and the server (owner, 2026-11-09).** Independent solves run side by side, and both runs go on an Ubuntu 20.04 server with 2 × Xeon Gold 5218 (32 cores) and 376 GB of RAM. Settings: 8 solves at a time with 4 threads each; groups 3 at a time (Task 7) or 6 at a time (Task 8). The server's 4 V100 GPUs aren't used, because CPLEX's MILP solver doesn't use GPUs. A unit test confirms parallel and one-at-a-time runs give identical results.
 
+## Task 9: rolling-horizon control and simulation (Layer 8)
+
+Decided by the owner on 2026-11-10, before the code was written (all recommended options):
+
+| # | Topic | Decision |
+|---|---|---|
+| R1 | Window | 7-day planning window, re-solved every day, 5 minutes per solve, CPLEX. Only day 1 of each plan is carried out |
+| R2 | Experiments | One typical realized month: scenario 2, the 12th of the 24 no-outage scenarios by total demand, the lower median. Normal = as is; high = demand x 1.15; low = x 0.85; outage = normal with P1 down on days 8-11; combined = high plus that outage |
+| R3 | Information | Each morning the planner knows demand up to yesterday. The forecast for the remaining days is the original forecast x a smoothed ratio of actual to forecast, per market and family (weight 0.3). An outage is known from its first day, with its length. No future demand or future outages are visible |
+| R4 | One-shot execution | The one-shot plan (solved once from the forecast) is followed as far as physically possible: no production during an outage, shipments limited to stock on hand and shared proportionally, customers served from what arrives |
+
+Defaults, no new choice: the rolling windows use the soft 95% target (A1, S3, as for every layer under uncertainty), late delivery (Additional Task 1), and the existing ending-stock targets at each window's end. All three policies are scored with one accounting of what was actually done. Customers are served oldest-order-first, within the 3-day grace period. The siloed baseline keeps its approved rules (W1-W8: reorder points from the original forecast, fixed daily trucks, unmet demand lost at once), with labor costed as a full crew for each shift needed to cover its running hours. One realization per experiment. Plan changes: total change in tomorrow's planned production between consecutive solves, plus changeovers added or removed. Research question 6: earlier timings plus a 7/14/21-day horizon sweep of Layer 5 on CPLEX.
+
+**Technical safeguard (2026-11-10, found in testing, reported to the owner).** In the first test, the day-3 window was infeasible. Houston's market (storage 563) already held 249 cases, with 881 more arriving the next day on trucks sent under the previous plan, and demand had come in slightly differently from the forecast. Shipments on the road can't be recalled, so a hard limit met when planned can become impossible. The window model therefore uses elastic limits, the standard rolling-horizon remedy:
+- **storage:** may overflow only when unavoidable, at 50 CU per case-day;
+- **ending-stock targets:** may fall short at each case's full sales price, more than making and moving it costs, so emptying stock still never pays;
+- **dock checks:** those covering only shipments already on the road are skipped.
+
+The physical simulation is unaffected: real overflow is simply held, at holding cost.
+
 ## Planned: 14-day and 21-day cases (owner, 2026-11-09)
 
 Once the entire model is built (all layers), the whole chain is run as two cases: a **21-day** horizon, as now, and a **14-day** horizon. This is not a separate task now. Every layer is redone for the 14-day case at the end. Details to settle then: how the 14 days are taken from the data, and what changes at the end of the horizon (ending stock, late-delivery backlog, changeover state).

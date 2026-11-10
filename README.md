@@ -21,6 +21,9 @@ Use the project environment in `.venv`, which has every package, including Pyomo
 .venv\Scripts\python.exe tools\probe_stochastic.py --engine cplex   # Task 7 timing probe for a solver
 .venv\Scripts\python.exe run_cvar.py --solve                # Task 8 CVaR (after Task 7's run); without --solve: CVaR checks, re-check saved plans
 .venv\Scripts\python.exe run_all_solves.py                  # Tasks 7 then 8 in one go (server); set N_JOBS (cores) at the top of the file
+.venv\Scripts\python.exe run_rolling.py --solve            # Task 9 rolling horizon (CPLEX); without --solve: checks, re-check saved results
+.venv\Scripts\python.exe run_task9.py                       # Task 9 in one go; set N_JOBS at the top of the file
+.venv\Scripts\python.exe run_research.py                    # the six research questions, from every task's results
 .venv\Scripts\python.exe run_excel.py                     # assumptions document and Excel model
 powershell -ExecutionPolicy Bypass -File tools\verify_excel.ps1   # tests the workbook in Excel
 .venv\Scripts\python.exe -m unittest discover -s tests    # run after the above

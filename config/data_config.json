@@ -177,6 +177,26 @@
     "threads_per_group": 10,
     "results_dir": "results/stochastic"
   },
+  "rolling": {
+    "_note": "Task 9 (Layer 8). Owner's choices R1-R4 (all recommended), docs/decisions.md.",
+    "window_days": 7,
+    "window_seconds": 300,
+    "oneshot_seconds": 1800,
+    "mip_gap": 0.001,
+    "forecast_smoothing": 0.3,
+    "overflow_penalty": 50,
+    "base_scenario": 2,
+    "experiments": {
+      "normal": {"demand_multiplier": 1.0, "outages": []},
+      "high": {"demand_multiplier": 1.15, "outages": []},
+      "low": {"demand_multiplier": 0.85, "outages": []},
+      "outage": {"demand_multiplier": 1.0, "outages": [["P1", 8, 11]]},
+      "combined": {"demand_multiplier": 1.15, "outages": [["P1", 8, 11]]}
+    },
+    "scalability_horizons": [7, 14, 21],
+    "scalability_seconds": 600,
+    "results_dir": "results/rolling"
+  },
   "cvar": {
     "_note": "Task 8 (Layer 7). Owner's choices C1-C4 (all recommended): group method extended to CVaR; group solves 20 min, scoring 1 min per scenario; CVaR of the full scenario cost; 95% for the optimization, 90% also reported.",
     "lambdas": [0, 0.25, 0.5, 1, 2],

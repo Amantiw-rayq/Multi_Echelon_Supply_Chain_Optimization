@@ -223,5 +223,14 @@
   "test_cvar_by_hand": ["Costs 10/20/30/40 at 1/4 each.", "CVaR 40 at 95%, 35 at 50%, 40 at 75%, 36.25 at 60%; VaR95 40.", "The direct CVaR counts part of a scenario when the tail boundary falls inside it."],
   "test_thirty_equal_scenarios_use_one_and_a_half": ["Costs 1..30, each 1/30.", "CVaR95 = (30 + 0.5 x 29) / 1.5.", "With 30 scenarios the 95% tail is 1.5 scenarios."],
   "test_rockafellar_uryasev_minimum_is_cvar": ["Five costs with unequal probabilities; the RU function on a fine grid of eta.", "Its minimum equals the direct CVaR at 50/80/90/95%.", "The Rockafellar-Uryasev formulation is exact for discrete scenarios."],
-  "test_cvar_model_switches_plan": ["Demand 1 (0.8) or 7 (0.2); lambda 0 and 0.25.", "1 worker (27.2) at lambda 0; 2 workers (43.7) at 0.25; model CVaR 58 = direct CVaR.", "The CVaR model trades average cost for tail cost exactly as worked by hand."]
+  "test_cvar_model_switches_plan": ["Demand 1 (0.8) or 7 (0.2); lambda 0 and 0.25.", "1 worker (27.2) at lambda 0; 2 workers (43.7) at 0.25; model CVaR 58 = direct CVaR.", "The CVaR model trades average cost for tail cost exactly as worked by hand."],
+  "test_oldest_first_then_today": ["Day 3: 10 in stock, 4 owed from day 1, 8 demanded.", "4 late (36 penalty + churn), 6 on time, 2 wait.", "Customers are served oldest order first, within the grace period."],
+  "test_three_days_late_is_lost": ["An order 3 days late with no stock.", "Lost: 5 x 100.", "Nothing is delivered beyond the 3-day grace period."],
+  "test_outage_stops_planned_production": ["Plan makes 10 on an outage day.", "Nothing made, no changeover, line keeps its setup.", "Outages override a plan that didn't know about them (R4)."],
+  "test_shipments_limited_to_stock_in_proportion": ["Plant holds 6, plan ships 9.", "6 shipped, 1 trip, arriving next day.", "Shipments never exceed stock on hand (R4)."],
+  "test_premium_trucks_beyond_the_fleet": ["Fleet 1, one truck still out, another sent.", "1 premium truck at 20.", "Trucks out on the road count against the fleet."],
+  "test_window_maps_pipeline_backlog_and_busy_trucks": ["Day 3, 2-day window, a shipment due day 4, a truck sent day 2, an order due day 1.", "Window day 2 arrival, busy truck on window day 1, order 2 days late.", "The planning window starts from the real state."],
+  "test_planner_sees_forecast_not_realized_demand": ["Window built from a given forecast.", "Window demand = that forecast exactly.", "The planner never sees realized future demand (no look-ahead)."],
+  "test_forecast_learning": ["Ratio 1, weight 0.3, forecast 10, actual 15.", "New ratio 1.15.", "The forecast update follows R3."],
+  "test_rolling_run_balances": ["Tiny 4-day rolling run, demand 20% above forecast, 2-day window.", "All demand served or lost once; cases in = cases out; 4 solves.", "The simulator keeps exact accounts end to end."]
 }
