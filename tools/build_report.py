@@ -125,7 +125,8 @@ def build():
     ["Additional Task 1: late delivery", "extra", "Up to 3 days late with penalties and expected churn, in every layer", "Done"],
     ["Task 7: Layer 6 stochastic", "10", "Two-stage model on 30 scenarios, CPLEX. VSS 0–2.3% (≈573 with the improved plan), EVPI ≈ 9,100–9,700", "Done (run 1)"],
     ["Task 8: Layer 7 CVaR", "11", "λ = 0–2: caution costs +2.2% for −1.7% CVaR and no lost sales; outages drive the tail", "Done (run 1)"],
-    ["Layers 8–9", "11–12", "Rolling horizon, dynamic program", "Not started"],
+    ["Task 9: Layer 8 rolling horizon", "11–12", "Daily re-planning beat the one-shot plan in all 5 experiments (6–42%) and the siloed rules by 46–58%, with no lost sales", "Done (run 1)"],
+    ["Layer 9", "12", "Dynamic program", "Not started"],
 ], ["Stage", "Week", "What was built", "Status"])}
 <h3>The things most worth knowing</h3><ol>
 <li><b>Integration saves money.</b> With workers and whole trucks, the integrated plan costs {money(ig_cost)} CU: {money(b_cost - ig_cost)} less than planning production first and arranging trucks afterwards, and {money(w_cost - ig_cost)} less than taking the lot-sizing plan and fitting workers and trucks around it.</li>
@@ -280,6 +281,27 @@ def build():
 {fig("results/cvar/run1/figures/frontier.png", "Average cost against CVaR 95%: the non-dominated frontier and each λ's choice.")}
 <p class="small">Details: <code>docs/cvar_formulation.md</code>.</p></section>""")
 
+    rl_dir = R / "rolling" / "run1"
+    if (rl_dir / "summary.csv").exists():
+        rl = pd.read_csv(rl_dir / "summary.csv")
+        exps = list(dict.fromkeys(rl["Experiment"]))
+        cell = lambda e, p, c: rl[(rl["Experiment"] == e) & (rl["Policy"] == p)][c].iloc[0]
+        rl_rows = [[e, money(cell(e, "Rolling horizon", "Total realized cost")), money(cell(e, "One-shot", "Total realized cost")), money(cell(e, "Siloed rules", "Total realized cost")),
+                    f"{pct(cell(e, 'Rolling horizon', 'Fill rate (eventual)'), 1)} / {pct(cell(e, 'One-shot', 'Fill rate (eventual)'), 1)} / {pct(cell(e, 'Siloed rules', 'Fill rate (eventual)'), 1)}",
+                    f"{money(cell(e, 'Rolling horizon', 'Lost sales (cases)'))} / {money(cell(e, 'One-shot', 'Lost sales (cases)'))} / {money(cell(e, 'Siloed rules', 'Lost sales (cases)'))}"] for e in exps]
+        S.append(f"""<section class="chapter"><h2>10e. Task 9: rolling-horizon control and simulation (Layer 8)</h2>
+<p>A simulated month of running NorthStar. The <b>rolling horizon</b> re-plans every morning from the real state (stock, trucks on the road, waiting customers, known breakdowns) with an updated forecast, plans 7 days and carries out only today. It's compared with a <b>one-shot plan</b> made on day 0 and followed rigidly, and with the <b>siloed rules</b>, all on exactly the same realized month. CPLEX; 105 daily solves, all optimal, about 10 s each; 62 checks passed on two machines.</p>
+{table(rl_rows, ["Experiment", "Rolling", "One-shot", "Siloed", "Eventual fill (R / O / S)", "Lost cases (R / O / S)"], (1, 2, 3))}
+<ul>
+<li><b>Rolling replanning was cheapest in all five months,</b> with 100% eventual fill and no lost sales. It saved 6% against the one-shot plan in a normal month and 27–42% when demand shifted or a plant broke down.</li>
+<li><b>The one-shot plan can't react:</b> it loses up to 11,655 cases when demand is high and a plant fails, and piles up stock when demand is low.</li>
+<li><b>The siloed rules cost about twice as much</b> (46–58% more than rolling), mostly from holding 9,000–11,000 cases of stock, though they deliver on time more often.</li>
+<li>The price of rolling: 14–25% of each day's production plan changes from the day before, and 78–93% on-time delivery (all within 3 days).</li>
+<li>One realization per experiment: five specific months, not averages.</li>
+</ul>
+{fig("results/rolling/run1/figures/total_cost.png", "Total realized cost by experiment and policy.")}
+<p class="small">Details: <code>docs/rolling_horizon.md</code>. All six research questions: <code>docs/research_conclusions.md</code>.</p></section>""")
+
     S.append(f"""<section class="chapter"><h2>11. Your decisions, in one place</h2>
 {table([
     ["D1–D7", "Layer 4 defaults (4a setups take no line time; no carry-over in 4a; 4b pays only changeovers; free final state; same-day round trips allowed; overtime can cover changeovers; one line per plant)", "Approved"],
@@ -295,6 +317,7 @@ def build():
     ["Additional Task 1", "Late delivery up to 3 days; penalties 0/2/4/7; churn 0/2/5/12%; CLV 4 x margin; backlog shipments after day 21; all layers, sensitivity on 4b; baseline unchanged; no on-time floor", "Set by you"],
     ["S1–S5 (Task 7)", "Layer 5 structure; shifts, workers and booked trucks in stage 1; continuous short-notice trucks; 95% shortfall at 1 × price; late delivery on; CPLEX; 3 group plans", "Set by you"],
     ["C1–C4 (Task 8)", "Group method per λ; 20-min groups, 1-min scoring; CVaR of the full cost; 95% optimized, 90% reported; parallel solving", "Set by you"],
+    ["R1–R4 (Task 9)", "7-day window, 5 min per solve; experiments from scenario 2 (×1, ×1.15, ×0.85, P1 outage days 8–11, combined); forecast learning 0.3, outages known from day 1; one-shot followed within physical limits", "Set by you"],
     ["Course requirements", "Revised simplex, HiGHS and interior-point benchmarks", "Confirmed"],
     ["Dates", "Schedule stays in relative weeks", "Confirmed"],
 ], ["Item", "Decision", "Status"])}</section>""")
@@ -338,7 +361,7 @@ def build():
     ["14-day and 21-day cases", "Every layer rerun on both horizons once the whole model is built", "At the end"],
     ["Other datasets through Layer 5", "C = 1.5 and the realistic preset", "Optional, about an hour each"],
 ], ["Item", "Detail", "When"])}
-<p>Next: Task 9, then the 14-day and 21-day comparison once the whole model is built. Each stage starts only with your approval.</p></section>""")
+<p>Next: Layer 9 (dynamic program) if required, then the 14-day and 21-day comparison once the whole model is built. Each stage starts only with your approval.</p></section>""")
     return "\n".join(S)
 
 

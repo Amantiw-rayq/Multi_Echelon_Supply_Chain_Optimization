@@ -6,8 +6,59 @@
 - **Results:** `results/rolling/`, `results/research/`
 - **Decisions:** `decisions.md`, "Task 9" (R1–R4)
 - **Research answers:** `research_conclusions.md`
+- **Status:** solved. Run 1 used CPLEX on the 12-core machine on 2026-11-10 (3 experiments at a time, 0.99 hours; `results/rolling/run1/`). All 62 checks passed there, and again when re-checked on the main machine. **All 105 daily rolling solves were optimal** (gap ≤ 0.1%), with a median of 10 seconds each. The one-shot plan: 738,221.18 after 30 minutes, gap 2.3%.
 
-<!-- RESULTS -->
+## Results (run 1)
+
+**Total realized cost** (CU; operating + late delivery + churn + lost sales), the same realized demand and outages for each policy:
+
+| Experiment | Rolling horizon | One-shot | Siloed rules | Rolling vs one-shot | Rolling vs siloed |
+|---|---:|---:|---:|---:|---:|
+| Normal | **768,873** | 817,384 | 1,608,821 | −48,511 (−5.9%) | −52.2% |
+| High (+15%) | **863,117** | 1,367,682 | 1,665,372 | −504,565 (−36.9%) | −48.2% |
+| Low (−15%) | **672,752** | 1,075,611 | 1,612,859 | −402,858 (−37.5%) | −58.3% |
+| Outage (P1, days 8–11) | **769,957** | 1,053,464 | 1,554,856 | −283,507 (−26.9%) | −50.5% |
+| Combined | **901,124** | 1,548,683 | 1,657,549 | −647,559 (−41.8%) | −45.6% |
+
+**Service:**
+
+| Experiment | Eventual fill (rolling / one-shot / siloed) | On-time fill (rolling / one-shot / siloed) | Lost cases (rolling / one-shot / siloed) |
+|---|---|---|---|
+| Normal | 100% / 99.45% / 99.61% | 91.2% / 90.4% / 99.6% | 0 / 374 / 261 |
+| High | 100% / 91.13% / 98.24% | 88.9% / 28.5% / 98.2% | 0 / 6,906 / 1,370 |
+| Low | 100% / 100% / 99.93% | 92.6% / 100% / 99.9% | 0 / 0 / 40 |
+| Outage | 100% / 94.39% / 98.52% | 88.6% / 72.8% / 98.5% | 0 / 3,795 / 1,000 |
+| Combined | 100% / 85.03% / 96.81% | 78.4% / 26.9% / 96.8% | 0 / 11,655 / 2,482 |
+
+**Operations** (rolling / one-shot / siloed):
+- **Average inventory:** about 1,000–1,650 cases for rolling and 560–6,800 for one-shot, against 9,000–11,000 for the siloed rules.
+- **Changeovers:** 20–24 / 15–17 / 28–39.
+- **Overtime:** 1–31 / 6–10 / 53–74 hours.
+- **Truck utilization:** 81–91% / 86–87% / 58–74%.
+- **Plan changes (rolling only):** 9,000–14,400 cases of next-day production changed over the month, plus 2–5 changeovers.
+
+**What the results show.**
+1. **Rolling-horizon replanning was cheapest in all five experiments, with 100% eventual fill and no lost sales in any of them.** Its advantage over the one-shot plan is small in a normal month (5.9%) and large whenever reality departs from the forecast: 27% with the outage, 37–38% for high or low demand, 42% for both together. This holds for these five realized months (one realization each), not as a general guarantee.
+2. **Why the one-shot plan fails.** It never reacts:
+   - **High demand:** it runs out and loses 6,906 cases, worth 682,083 in shortage cost.
+   - **Low demand:** it keeps producing and shipping for the forecast, so stock piles up at markets (average 6,791 cases, 419,504 in holding).
+   - **Outage:** it can't make up for the lost days, losing 3,795 cases.
+   
+   Rolling sees each change the next morning and adjusts production, shipments and staffing.
+3. **The siloed rules cost about twice as much** as rolling (46–58% more), and more than the one-shot plan in every experiment. They hold 9,000–11,000 cases of stock to protect service, and holding is expensive in this data (R2). They have the best on-time fill (97–100%), because they never deliberately deliver late: they serve from large stocks or lose the sale. Rolling instead uses late delivery as a cheap buffer: 78–93% on time, 100% within 3 days.
+4. **Rolling is nervous but tractable.** It changes 9,000–14,000 cases of the next day's production over a month, 14–25% of what it makes (most in the low-demand month). That's the price of reacting, and a real plant might limit how much the next day's plan may change. Each daily solve takes about 10 seconds.
+
+**Scalability sweep (Layer 5 with late delivery, CPLEX, 10-minute limit):**
+
+| Horizon | Variables | Constraints | Result |
+|---|---:|---:|---|
+| 7 days | 1,069 | 865 | optimal (0.10%) in 9 s |
+| 14 days | 2,133 | 1,656 | 1.55% gap at 10 min |
+| 21 days | 3,197 | 2,447 | 2.43% gap at 10 min |
+
+Doubling the horizon from 7 to 14 days turns a 9-second optimal solve into a 1.6% gap after 10 minutes. That's why the 7-day rolling window (R1) solves to optimality every day.
+
+Figures: `results/rolling/run1/figures/` (total cost, fill rate, lost sales, cumulative cost by day).
 
 ## 1. The simulation, day by day
 
@@ -92,3 +143,5 @@ Also: `daily.csv` (every policy, every day), `rolling_solves.csv`, `plan_changes
 2. **Execution rules are simple and policy-neutral:** oldest-first serving, proportional sharing, a full crew per shift for the baseline. They affect all policies alike, but other rules would give somewhat different numbers.
 3. **Window solves stop at 5 minutes,** so each daily plan carries a gap (reported). A better solver or longer limits could change the rolling policy's results.
 4. **Same-day decisions:** each morning's plan decides that day's shifts. Real rosters are usually set further ahead.
+5. **The execution doesn't enforce storage limits:** overflow is simply held and paid for. The one-shot plan's low-demand pile-up (about 6,800 cases at markets) would exceed real storage, so its true cost there would be even worse.
+6. **The one-shot plan is deliberately not re-planned.** A one-shot plan re-solved weekly would sit between the two.

@@ -82,7 +82,7 @@ def main():
 
     # Q1: integration vs siloed rules.
     bl = read("baseline/summary_table.csv") if (R / "baseline/summary_table.csv").exists() else None
-    roll = read("rolling/summary.csv")
+    roll = read("rolling/run1/summary.csv") if (R / "rolling/run1/summary.csv").exists() else read("rolling/summary.csv")
     if roll is not None:
         for exp in dict.fromkeys(roll["Experiment"]):
             part = roll[roll["Experiment"] == exp].set_index("Policy")
@@ -135,7 +135,7 @@ def main():
     if probe is not None:
         for r in probe.to_dict("records"):
             rows.append({"Model": f"Stochastic: {r['problem']}", "Engine": r["engine"], "Variables": r["variables"], "Seconds": r["solve_seconds"], "Gap": r["gap"]})
-    sc = read("rolling/scalability.csv")
+    sc = read("rolling/run1/scalability.csv") if (R / "rolling/run1/scalability.csv").exists() else read("rolling/scalability.csv")
     if sc is not None:
         for r in sc.to_dict("records"):
             rows.append({"Model": f"Layer 5, {r['Horizon (days)']}-day horizon", "Engine": r["Engine"], "Variables": r["Variables"], "Seconds": r["Seconds"], "Gap": r["Gap"]})
