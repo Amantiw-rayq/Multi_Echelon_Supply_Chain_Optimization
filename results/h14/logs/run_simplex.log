@@ -14,23 +14,23 @@ small: 95 rows, 62 variables
 medium: 355 rows, 392 variables
 full: 691 rows, 826 variables
 MATLAB:   case                 method  status     objective  iterations  seconds
- small MATLAB revised simplex optimal  64821.658252          42 0.100249
-medium MATLAB revised simplex optimal 172009.394112         739 2.780455
+ small MATLAB revised simplex optimal  64821.658252          42 0.096903
+medium MATLAB revised simplex optimal 172009.394112         739 2.821036
 Solving small with revised simplex...
 Solving medium with revised simplex...
 Solving full with revised simplex...
   Case                                 Solver  Status     Objective  Iterations  Median seconds
- small Revised simplex (Python, from scratch) optimal  64821.658252        43.0        0.014302
- small                          HiGHS simplex optimal  64821.658252         NaN        0.014743
- small                   HiGHS interior point optimal  64821.658252         NaN        0.015654
- small                 MATLAB revised simplex optimal  64821.658252        42.0        0.100249
-medium Revised simplex (Python, from scratch) optimal 172009.394112       269.0        1.355855
-medium                          HiGHS simplex optimal 172009.394112         NaN        0.041757
-medium                   HiGHS interior point optimal 172009.394112         NaN        0.051514
-medium                 MATLAB revised simplex optimal 172009.394112       739.0        2.780455
-  full Revised simplex (Python, from scratch) optimal 361447.151768       529.0       17.712712
-  full                          HiGHS simplex optimal 361447.151768         NaN        0.139022
-  full                   HiGHS interior point optimal 361447.151768         NaN        0.096150
+ small Revised simplex (Python, from scratch) optimal  64821.658252        43.0        0.017428
+ small                          HiGHS simplex optimal  64821.658252         NaN        0.014499
+ small                   HiGHS interior point optimal  64821.658252         NaN        0.013940
+ small                 MATLAB revised simplex optimal  64821.658252        42.0        0.096903
+medium Revised simplex (Python, from scratch) optimal 172009.394112       269.0        1.453143
+medium                          HiGHS simplex optimal 172009.394112         NaN        0.039434
+medium                   HiGHS interior point optimal 172009.394112         NaN        0.049441
+medium                 MATLAB revised simplex optimal 172009.394112       739.0        2.821036
+  full Revised simplex (Python, from scratch) optimal 361447.151768       529.0       15.800283
+  full                          HiGHS simplex optimal 361447.151768         NaN        0.116272
+  full                   HiGHS interior point optimal 361447.151768         NaN        0.086340
   Case              Reference  Objective difference  Largest variable difference  Variables that differ  Reference is feasible and same cost
  small          HiGHS simplex          0.000000e+00                 2.273737e-12                      0                                 True
  small MATLAB revised simplex          4.365575e-11                 2.160050e-12                      0                                 True

@@ -6,7 +6,7 @@
   "values": [
    "assertEqual(4.0, 4.0)"
   ],
-  "seconds": 0.0001246000174432993,
+  "seconds": 0.00012079998850822449,
   "value_count": 1
  },
  {
@@ -18,7 +18,7 @@
    "assertAlmostEqual(80.0, 80.0)",
    "assertAlmostEqual(0.0, 0.0)"
   ],
-  "seconds": 0.0037881999742239714,
+  "seconds": 0.0038674999959766865,
   "value_count": 3
  },
  {
@@ -28,7 +28,7 @@
   "values": [
    "assertEqual((3.0, 4.0, 6.0), (3.0, 4.0, 6.0))"
   ],
-  "seconds": 6.610015407204628e-05,
+  "seconds": 6.640003994107246e-05,
   "value_count": 1
  },
  {
@@ -38,7 +38,7 @@
   "values": [
    "assertEqual(1, 1)"
   ],
-  "seconds": 0.001837099902331829,
+  "seconds": 0.0017625000327825546,
   "value_count": 2
  },
  {
@@ -48,7 +48,7 @@
   "values": [
    "assertAlmostEqual(np.float64(9.5), 9.5)"
   ],
-  "seconds": 0.0023979998659342527,
+  "seconds": 0.0025628001894801855,
   "value_count": 2
  },
  {
@@ -59,7 +59,7 @@
    "assertLessEqual(np.float64(12.0), 12.000000001)",
    "assertAlmostEqual(np.float64(12.0), 12.0)"
   ],
-  "seconds": 0.002659599995240569,
+  "seconds": 0.0028941999189555645,
   "value_count": 2
  },
  {
@@ -69,7 +69,7 @@
   "values": [
    "assertEqual(0, 0)"
   ],
-  "seconds": 0.001973999897018075,
+  "seconds": 0.001662899972870946,
   "value_count": 1
  },
  {
@@ -80,7 +80,7 @@
    "assertAlmostEqual(np.float64(14.5), 14.5)",
    "assertAlmostEqual(np.float64(10.0), 10.0)"
   ],
-  "seconds": 0.0023469000589102507,
+  "seconds": 0.002293699886649847,
   "value_count": 2
  },
  {
@@ -90,7 +90,7 @@
   "values": [
    "assertIn(plant and DC stock balances hold every day, ['plant and DC stock balances hold every day', 'all cases are accounted for over the horizon'])"
   ],
-  "seconds": 0.019456699956208467,
+  "seconds": 0.0184625000692904,
   "value_count": 1
  },
  {
@@ -100,7 +100,7 @@
   "values": [
    "assertIn(inventory are not negative, ['inventory are not negative', 'plant and DC stock balances hold every day'])"
   ],
-  "seconds": 0.018584199948236346,
+  "seconds": 0.01995620015077293,
   "value_count": 1
  },
  {
@@ -111,7 +111,7 @@
    "assertTrue(True, Day Hand: M, D, P stock Simulated Hand: made, P-D, D-M Simulated Match 0 1 0, 0, 0 0, 0, 0 65, 65, 20 65, 65, 20 Yes 1 2 10, 40, 0 10, 40, 0 0, 0, 25 0, 0, 25 Y...)",
    "assertEqual(5, 5)"
   ],
-  "seconds": 0.009216099977493286,
+  "seconds": 0.010800099931657314,
   "value_count": 2
  },
  {
@@ -124,7 +124,7 @@
    "assertAlmostEqual(255.0, 255)",
    "assertAlmostEqual(785.0, 785)"
   ],
-  "seconds": 0.0033899000845849514,
+  "seconds": 0.0034169999416917562,
   "value_count": 4
  },
  {
@@ -134,7 +134,7 @@
   "values": [
    "assertEqual([], [])"
   ],
-  "seconds": 0.020685900002717972,
+  "seconds": 0.01847659982740879,
   "value_count": 1
  },
  {
@@ -144,7 +144,7 @@
   "values": [
    "assertLessEqual(np.float64(30.0), 30.000000001)"
   ],
-  "seconds": 0.001973200123757124,
+  "seconds": 0.0018864001613110304,
   "value_count": 1
  },
  {
@@ -153,9 +153,9 @@
   "message": "",
   "values": [
    "assertLessEqual(np.float64(50.0), 50.000000001)",
-   "assertEqual({'P-D': 3, 'D-M': 3}, {'D-M': 3, 'P-D': 3})"
+   "assertEqual({'D-M': 3, 'P-D': 3}, {'D-M': 3, 'P-D': 3})"
   ],
-  "seconds": 0.002322099870070815,
+  "seconds": 0.0017272001132369041,
   "value_count": 2
  },
  {
@@ -165,7 +165,7 @@
   "values": [
    "assertEqual(2, 2)"
   ],
-  "seconds": 6.819982081651688e-05,
+  "seconds": 6.0300109907984734e-05,
   "value_count": 2
  },
  {
@@ -173,10 +173,10 @@
   "outcome": "PASS",
   "message": "",
   "values": [
-   "assertEqual({'P-D': 4, 'D-M': 4}, {'P-D': 4, 'D-M': 4})",
+   "assertEqual({'D-M': 4, 'P-D': 4}, {'P-D': 4, 'D-M': 4})",
    "assertAlmostEqual(1237.5, 1237.5)"
   ],
-  "seconds": 0.0035673000384122133,
+  "seconds": 0.004413699964061379,
   "value_count": 2
  },
  {
@@ -186,7 +186,7 @@
   "values": [
    "assertEqual([], [])"
   ],
-  "seconds": 0.1405058999080211,
+  "seconds": 0.144867799943313,
   "value_count": 1
  },
  {
@@ -196,7 +196,7 @@
   "values": [
    "assertIn(Node relationships, {'Node relationships'})"
   ],
-  "seconds": 0.10075260000303388,
+  "seconds": 0.10414559999480844,
   "value_count": 1
  },
  {
@@ -206,7 +206,7 @@
   "values": [
    "assertIn(Demand consistency, {'Demand consistency'})"
   ],
-  "seconds": 0.0990016998257488,
+  "seconds": 0.10408789990469813,
   "value_count": 1
  },
  {
@@ -216,7 +216,7 @@
   "values": [
    "assertIn(Duplicate keys, {'Duplicate keys'})"
   ],
-  "seconds": 0.0999793999362737,
+  "seconds": 0.1337160998955369,
   "value_count": 1
  },
  {
@@ -226,7 +226,7 @@
   "values": [
    "assertIn(Demand consistency, {'Demand consistency'})"
   ],
-  "seconds": 0.10111599997617304,
+  "seconds": 0.10756270005367696,
   "value_count": 1
  },
  {
@@ -236,7 +236,7 @@
   "values": [
    "assertIn(Approved values, {'Approved values'})"
   ],
-  "seconds": 0.09612650005146861,
+  "seconds": 0.11288950010202825,
   "value_count": 1
  },
  {
@@ -244,9 +244,9 @@
   "outcome": "PASS",
   "message": "",
   "values": [
-   "assertIn(21-day horizon, {'Demand consistency', 'Foreign keys', '21-day horizon'})"
+   "assertIn(21-day horizon, {'Demand consistency', '21-day horizon', 'Foreign keys'})"
   ],
-  "seconds": 0.10949299996718764,
+  "seconds": 0.1089920001104474,
   "value_count": 1
  },
  {
@@ -256,7 +256,7 @@
   "values": [
    "assertIn(Scenario probabilities, {'Scenario probabilities'})"
   ],
-  "seconds": 0.11911719990894198,
+  "seconds": 0.10989940003491938,
   "value_count": 1
  },
  {
@@ -266,7 +266,7 @@
   "values": [
    "assertIn(Lead times, {'Lead times'})"
   ],
-  "seconds": 0.10471189999952912,
+  "seconds": 0.11367780016735196,
   "value_count": 1
  },
  {
@@ -274,9 +274,9 @@
   "outcome": "PASS",
   "message": "",
   "values": [
-   "assertIn(Node relationships, {'Node relationships', 'Lead times'})"
+   "assertIn(Node relationships, {'Lead times', 'Node relationships'})"
   ],
-  "seconds": 0.10889480006881058,
+  "seconds": 0.10507640009745955,
   "value_count": 1
  },
  {
@@ -284,9 +284,9 @@
   "outcome": "PASS",
   "message": "",
   "values": [
-   "assertIn(Approved values, {'Disruptions', 'Approved values'})"
+   "assertIn(Approved values, {'Approved values', 'Disruptions'})"
   ],
-  "seconds": 0.10968679981306195,
+  "seconds": 0.12848289986141026,
   "value_count": 1
  },
  {
@@ -296,7 +296,7 @@
   "values": [
    "assertIn(Missing values, {'Negative values', 'Missing values'})"
   ],
-  "seconds": 0.10254790005274117,
+  "seconds": 0.10456370003521442,
   "value_count": 1
  },
  {
@@ -306,7 +306,7 @@
   "values": [
    "assertIn(Negative values, {'Negative values', 'Capacity sizing'})"
   ],
-  "seconds": 0.10068139992654324,
+  "seconds": 0.10707860020920634,
   "value_count": 1
  },
  {
@@ -316,7 +316,7 @@
   "values": [
    "assertIn(Negative values, {'Negative values'})"
   ],
-  "seconds": 0.10078590014018118,
+  "seconds": 0.11184530006721616,
   "value_count": 1
  },
  {
@@ -326,7 +326,7 @@
   "values": [
    "assertIn(Foreign keys, {'Capacity sizing', 'Foreign keys'})"
   ],
-  "seconds": 0.09887559991329908,
+  "seconds": 0.1058875999879092,
   "value_count": 1
  },
  {
@@ -334,9 +334,9 @@
   "outcome": "PASS",
   "message": "",
   "values": [
-   "assertIn(21-day horizon, {'Disruptions', 'Foreign keys', '21-day horizon'})"
+   "assertIn(21-day horizon, {'21-day horizon', 'Disruptions', 'Foreign keys'})"
   ],
-  "seconds": 0.09880639985203743,
+  "seconds": 0.14406839990988374,
   "value_count": 1
  },
  {
@@ -346,7 +346,7 @@
   "values": [
    "assertIn(Disruptions, {'Disruptions'})"
   ],
-  "seconds": 0.09677669988013804,
+  "seconds": 0.11161609995178878,
   "value_count": 1
  },
  {
@@ -356,7 +356,7 @@
   "values": [
    "assertIn(Parameter rules, {'Parameter rules'})"
   ],
-  "seconds": 0.09830250008963048,
+  "seconds": 0.10455230018123984,
   "value_count": 1
  },
  {
@@ -366,7 +366,7 @@
   "values": [
    "assertIn(Scenario probabilities, {'Scenario probabilities'})"
   ],
-  "seconds": 0.10542400018312037,
+  "seconds": 0.10403699986636639,
   "value_count": 1
  },
  {
@@ -376,7 +376,7 @@
   "values": [
    "assertIn(Demand consistency, {'Demand consistency'})"
   ],
-  "seconds": 0.10198120004497468,
+  "seconds": 0.12023789994418621,
   "value_count": 1
  },
  {
@@ -386,7 +386,7 @@
   "values": [
    "assertIn(Parameter rules, {'Parameter rules'})"
   ],
-  "seconds": 0.10125139984302223,
+  "seconds": 0.10504940012469888,
   "value_count": 1
  },
  {
@@ -396,7 +396,7 @@
   "values": [
    "assertIn(Capacity sizing, {'Approved values', 'Capacity sizing'})"
   ],
-  "seconds": 0.10828449996188283,
+  "seconds": 0.11277379980310798,
   "value_count": 1
  },
  {
@@ -407,7 +407,7 @@
    "assert_frame_equal(frames compared)",
    "assertEqual({'F1': {'a': 0.0077921622231910456, 'b': 0.00022549665597658972, 'rho': 0.5591981123391616, 'growth_source': 'assumed', 'empirical_fit_a': 0.009335875308102747,..., {'F1': {'a': 0.0077921622231910456, 'b': 0.00022549665597658972, 'rho': 0.5591981123391616, 'growth_source': 'assumed', 'empirical_fit_a': 0.009335875308102747,...)"
   ],
-  "seconds": 0.3562429000157863,
+  "seconds": 0.3573388000950217,
   "value_count": 3
  },
  {
@@ -418,7 +418,7 @@
    "assert_array_equal(frames compared)",
    "assertFalse(False)"
   ],
-  "seconds": 0.052078599808737636,
+  "seconds": 0.05316440016031265,
   "value_count": 2
  },
  {
@@ -428,7 +428,7 @@
   "values": [
    "assertEqual([], [])"
   ],
-  "seconds": 0.4772197001148015,
+  "seconds": 0.4841758001130074,
   "value_count": 3
  },
  {
@@ -439,7 +439,7 @@
    "assertTrue(np.True_)",
    "assert_array_equal(frames compared)"
   ],
-  "seconds": 0.09709070017561316,
+  "seconds": 0.08893670001998544,
   "value_count": 2
  },
  {
@@ -450,7 +450,7 @@
    "assertEqual([np.int64(1), np.int64(2), np.int64(3), np.int64(4), np.int64(5), np.int64(6), np.int64(7), np.int64(8), np.int64(9), np.int64(10), np.int64(11), np.int64(12), ..., [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20])",
    "assert_allclose(largest difference 1.000e-04)"
   ],
-  "seconds": 0.1456603999249637,
+  "seconds": 0.1545990000013262,
   "value_count": 2
  },
  {
@@ -471,7 +471,7 @@
    "assertEqual(c9978d30fbeee8a37d187547334ed8caa4f09725437c3c23e569470b0b13eb2c, c9978d30fbeee8a37d187547334ed8caa4f09725437c3c23e569470b0b13eb2c)",
    "assertEqual(8cb6a9f51daac7775f77ef9a39700eb09f95ed892059448198c772cc33d27ecf, 8cb6a9f51daac7775f77ef9a39700eb09f95ed892059448198c772cc33d27ecf)"
   ],
-  "seconds": 10.787059800000861,
+  "seconds": 11.03102819994092,
   "value_count": 13
  },
  {
@@ -482,7 +482,7 @@
    "assert_allclose(largest difference 2.220e-16)",
    "assertTrue(np.True_)"
   ],
-  "seconds": 0.10808179993182421,
+  "seconds": 0.10368379997089505,
   "value_count": 2
  },
  {
@@ -493,7 +493,7 @@
    "assertAlmostEqual(55.5, 55.5)",
    "assertAlmostEqual(np.float64(55.5), 55.5)"
   ],
-  "seconds": 0.11326989997178316,
+  "seconds": 0.04968239995650947,
   "value_count": 2
  },
  {
@@ -504,7 +504,7 @@
    "assertAlmostEqual(6.0, 6.0)",
    "assertEqual(np.float64(4.0), 4.0)"
   ],
-  "seconds": 0.00047919992357492447,
+  "seconds": 0.00019800011068582535,
   "value_count": 2
  },
  {
@@ -514,7 +514,7 @@
   "values": [
    "assertAlmostEqual(75.0, 75.0)"
   ],
-  "seconds": 0.00018889992497861385,
+  "seconds": 0.00012529990635812283,
   "value_count": 1
  },
  {
@@ -525,7 +525,7 @@
    "assertAlmostEqual(19.0, 19.0)",
    "assertEqual(np.float64(6.0), 6.0)"
   ],
-  "seconds": 0.00022760010324418545,
+  "seconds": 0.00020739994943141937,
   "value_count": 2
  },
  {
@@ -535,7 +535,7 @@
   "values": [
    "assertAlmostEqual(np.float64(19.0), 19.0)"
   ],
-  "seconds": 0.00012340000830590725,
+  "seconds": 8.409982547163963e-05,
   "value_count": 1
  },
  {
@@ -545,7 +545,7 @@
   "values": [
    "assertTrue(True)"
   ],
-  "seconds": 0.0017117999959737062,
+  "seconds": 0.0008553001098334789,
   "value_count": 2
  },
  {
@@ -556,7 +556,7 @@
    "assertGreater(416.38257852107904, 0)",
    "assertTrue([('Strong duality: HiGHS duals in the hand-derived objective', False, 'primal 534,614.3314, dual objective 548,573.0577'), ('Dual feasibility: no reduced cost i...)"
   ],
-  "seconds": 0.3545287000015378,
+  "seconds": 0.2619938999414444,
   "value_count": 2
  },
  {
@@ -566,7 +566,7 @@
   "values": [
    "assertTrue([('Strong duality: HiGHS duals in the hand-derived objective', False, 'primal 534,614.3314, dual objective 527,523.5678'), ('Complementary slackness: price x sl...)"
   ],
-  "seconds": 0.2065778998658061,
+  "seconds": 0.1858010001014918,
   "value_count": 1
  },
  {
@@ -576,7 +576,7 @@
   "values": [
    "assertLess(0.0, 1e-06)"
   ],
-  "seconds": 0.20018430007621646,
+  "seconds": 0.21485239989124238,
   "value_count": 1
  },
  {
@@ -587,7 +587,7 @@
    "assertAlmostEqual(534617.664785282, 534617.6647852818)",
    "assertAlmostEqual(534636.9358807645, 534636.9358807646)"
   ],
-  "seconds": 0.2997027998790145,
+  "seconds": 0.3160947998985648,
   "value_count": 2
  },
  {
@@ -598,7 +598,7 @@
    "assertGreater(321.89001000000025, 0)",
    "assertAlmostEqual(321.89001000000025, 321.89001000000025)"
   ],
-  "seconds": 0.13961609988473356,
+  "seconds": 0.13579299999400973,
   "value_count": 2
  },
  {
@@ -609,7 +609,7 @@
    "assertGreater(5.819560000000001, 0)",
    "assertEqual(0.0, 0)"
   ],
-  "seconds": 0.13165060011669993,
+  "seconds": 0.13428110000677407,
   "value_count": 2
  },
  {
@@ -620,7 +620,7 @@
    "assertGreaterEqual(536396.0918290069, 534614.3313939645)",
    "assertLessEqual(534146.8993026093, 534614.3313959645)"
   ],
-  "seconds": 0.25853059999644756,
+  "seconds": 0.24834649986587465,
   "value_count": 2
  },
  {
@@ -630,7 +630,7 @@
   "values": [
    "assertEqual([], [])"
   ],
-  "seconds": 3.6499928683042526e-05,
+  "seconds": 3.329990431666374e-05,
   "value_count": 1
  },
  {
@@ -643,7 +643,7 @@
    "assertAlmostEqual(536148.332486929, np.float64(536148.332486929))",
    "assertAlmostEqual(534581.2358046384, np.float64(534581.2358046384))"
   ],
-  "seconds": 0.6988645999226719,
+  "seconds": 0.7003609000239521,
   "value_count": 4
  },
  {
@@ -654,7 +654,7 @@
    "assertEqual({'P1': 15.2381, 'P2': 16.7619}, {'P1': 15.2381, 'P2': 16.7619})",
    "assertAlmostEqual(562.62866, 562.62866)"
   ],
-  "seconds": 0.00013609998859465122,
+  "seconds": 0.00010680011473596096,
   "value_count": 2
  },
  {
@@ -670,7 +670,7 @@
    "assertLessEqual(-416.38257852107904, -416.38247843442264)",
    "assertGreater(3, 0)"
   ],
-  "seconds": 0.16603310010395944,
+  "seconds": 0.14942019991576672,
   "value_count": 7
  },
  {
@@ -680,7 +680,7 @@
   "values": [
    "assertAlmostEqual(94.0, 94.0)"
   ],
-  "seconds": 0.008607299998402596,
+  "seconds": 0.00861679995432496,
   "value_count": 1
  },
  {
@@ -692,7 +692,7 @@
    "assertAlmostEqual(93.0, 93.0)",
    "assertAlmostEqual(100.0, 100.0)"
   ],
-  "seconds": 0.008754800073802471,
+  "seconds": 0.009967999998480082,
   "value_count": 3
  },
  {
@@ -702,7 +702,7 @@
   "values": [
    "assertAlmostEqual(5.0, 5.0)"
   ],
-  "seconds": 0.009715300053358078,
+  "seconds": 0.008911999873816967,
   "value_count": 1
  },
  {
@@ -712,7 +712,7 @@
   "values": [
    "assertAlmostEqual(6.0, 6.0)"
   ],
-  "seconds": 0.009025800041854382,
+  "seconds": 0.007993699982762337,
   "value_count": 1
  },
  {
@@ -722,7 +722,7 @@
   "values": [
    "assertAlmostEqual(5.0, 5.0)"
   ],
-  "seconds": 0.010084099834784865,
+  "seconds": 0.010129199828952551,
   "value_count": 1
  },
  {
@@ -732,7 +732,7 @@
   "values": [
    "assertIsNone(None, unbounded)"
   ],
-  "seconds": 0.008502400014549494,
+  "seconds": 0.009470499819144607,
   "value_count": 1
  },
  {
@@ -752,7 +752,7 @@
    "assertAlmostEqual(115.0, 115.0)",
    "assertAlmostEqual(436.0, 436.0)"
   ],
-  "seconds": 0.2041547999251634,
+  "seconds": 0.183339900104329,
   "value_count": 20
  },
  {
@@ -765,7 +765,7 @@
    "assertEqual({('M1', 'F1'): 31.9633, ('M1', 'F2'): 50.6637, ('M2', 'F1'): 31.9789, ('M2', 'F2'): 48.7714, ('M3', 'F1'): 30.8357, ('M3', 'F2'): 46.6694, ('M4', 'F1'): 31.8111..., {('M1', 'F1'): 31.9633, ('M1', 'F2'): 50.6637, ('M2', 'F1'): 31.9789, ('M2', 'F2'): 48.7714, ('M3', 'F1'): 30.8357, ('M3', 'F2'): 46.6694, ('M4', 'F1'): 31.8111...)",
    "assertEqual({'P1': 15.2381, 'P2': 16.7619}, {'P1': 15.2381, 'P2': 16.7619})"
   ],
-  "seconds": 0.00022309995256364346,
+  "seconds": 0.00018610013648867607,
   "value_count": 4
  },
  {
@@ -776,7 +776,7 @@
    "assertAlmostEqual(np.float64(0.0), 0.0)",
    "assertGreater(np.float64(13.179197714778923), 0.0)"
   ],
-  "seconds": 0.4760528998449445,
+  "seconds": 0.4286837000399828,
   "value_count": 2
  },
  {
@@ -786,7 +786,7 @@
   "values": [
    "assertEqual(({'M1': 0.95, 'M2': 0.95, 'M3': 0.95, 'M4': 0.95, 'M5': 0.95}, {('P1', 'F1'): 5.6299, ('P1', 'F2'): 1.6297, ('P2', 'F1'): 6.1338, ('P2', 'F2'): 1.7288}, {('P1',..., ({'M1': 0.95, 'M2': 0.95, 'M3': 0.95, 'M4': 0.95, 'M5': 0.95}, {('P1', 'F1'): 5.6299, ('P1', 'F2'): 1.6297, ('P2', 'F1'): 6.1338, ('P2', 'F2'): 1.7288}, {('P1',...)"
   ],
-  "seconds": 0.0002280999906361103,
+  "seconds": 0.00019959989003837109,
   "value_count": 1
  },
  {
@@ -797,7 +797,7 @@
    "assertAlmostEqual(534614.3313949645, 534614.3313949645)",
    "assertAlmostEqual(np.float64(0.0), 0.0)"
   ],
-  "seconds": 0.14230220019817352,
+  "seconds": 0.1186630001757294,
   "value_count": 2
  },
  {
@@ -807,7 +807,7 @@
   "values": [
    "assertAlmostEqual(0.95, 0.95)"
   ],
-  "seconds": 0.135158299934119,
+  "seconds": 0.12671449990011752,
   "value_count": 5
  },
  {
@@ -820,7 +820,7 @@
    "assertAlmostEqual(152.0, 152.0)",
    "assertAlmostEqual(304.5, 304.5)"
   ],
-  "seconds": 0.3000789999496192,
+  "seconds": 0.27623690012842417,
   "value_count": 4
  },
  {
@@ -830,7 +830,7 @@
   "values": [
    "assertAlmostEqual(300.0, 300.0)"
   ],
-  "seconds": 0.07422919990494847,
+  "seconds": 0.07114790007472038,
   "value_count": 1
  },
  {
@@ -840,7 +840,7 @@
   "values": [
    "assertIn(trucks on the road each day fit in the fleet plus premium trucks, ['trucks on the road each day fit in the fleet plus premium trucks'])"
   ],
-  "seconds": 0.014960600063204765,
+  "seconds": 0.014815199887380004,
   "value_count": 1
  },
  {
@@ -850,7 +850,7 @@
   "values": [
    "assertIn(trips and premium trucks are whole numbers, ['trips and premium trucks are whole numbers', 'trip cost matches a recalculation', 'total = network costs + changeovers + labor + trips + premium trucks + shif...)"
   ],
-  "seconds": 0.014358900021761656,
+  "seconds": 0.014823799952864647,
   "value_count": 1
  },
  {
@@ -860,7 +860,7 @@
   "values": [
    "assertEqual([], [])"
   ],
-  "seconds": 0.01533910003490746,
+  "seconds": 0.012963199988007545,
   "value_count": 1
  },
  {
@@ -870,7 +870,7 @@
   "values": [
    "assertIn(every lane-day's load fits in the trucks sent, [\"every lane-day's load fits in the trucks sent\", 'trip cost matches a recalculation', 'total = network costs + changeovers + labor + trips + premium trucks + s...)"
   ],
-  "seconds": 0.012886300217360258,
+  "seconds": 0.01214020000770688,
   "value_count": 1
  },
  {
@@ -880,7 +880,7 @@
   "values": [
    "assertIn(a full crew is present whenever the line runs, shift by shift, ['a full crew is present whenever the line runs, shift by shift', 'regular labor cost matches a recalculation', 'total = network costs + changeovers + labor + t...)"
   ],
-  "seconds": 0.015117800096049905,
+  "seconds": 0.012944499962031841,
   "value_count": 1
  },
  {
@@ -890,7 +890,7 @@
   "values": [
    "assertIn(regular labor cost matches a recalculation, ['regular labor cost matches a recalculation'])"
   ],
-  "seconds": 0.014452500035986304,
+  "seconds": 0.011846099980175495,
   "value_count": 1
  },
  {
@@ -900,7 +900,7 @@
   "values": [
    "assertIn(workers only on open shifts, within each shift's limit, [\"workers only on open shifts, within each shift's limit\", 'regular labor cost matches a recalculation', 'total = network costs + changeovers + labor + trips + ...)"
   ],
-  "seconds": 0.013045200146734715,
+  "seconds": 0.011427199933677912,
   "value_count": 1
  },
  {
@@ -913,7 +913,7 @@
    "assertTrue(True)",
    "assertEqual(1665.52, 1665.52)"
   ],
-  "seconds": 0.11263599991798401,
+  "seconds": 0.10614389996044338,
   "value_count": 4
  },
  {
@@ -930,7 +930,7 @@
    "assertAlmostEqual(99.0, 99.0)",
    "assertAlmostEqual(154.0, 154.0)"
   ],
-  "seconds": 0.2951791000086814,
+  "seconds": 0.31699360022321343,
   "value_count": 18
  },
  {
@@ -941,7 +941,7 @@
    "assertEqual(1, 1)",
    "assertAlmostEqual(52.01, 52.01)"
   ],
-  "seconds": 0.029603400034829974,
+  "seconds": 0.029904399998486042,
   "value_count": 2
  },
  {
@@ -951,7 +951,7 @@
   "values": [
    "assertAlmostEqual(572.0, 572)"
   ],
-  "seconds": 0.03391420003026724,
+  "seconds": 0.031561399810016155,
   "value_count": 1
  },
  {
@@ -959,7 +959,7 @@
   "outcome": "PASS",
   "message": "",
   "values": [],
-  "seconds": 0.004596800077706575,
+  "seconds": 0.004405400017276406,
   "value_count": 0
  },
  {
@@ -970,7 +970,7 @@
    "assertIn(trips[P-D,1], trips[D-M,1] + trips[D-M,2] + trips[P-D,1] + trips[P-D,2] - (10 + extra_trucks[2]))",
    "assertIn(trips[P-D,2], trips[D-M,1] + trips[D-M,2] + trips[P-D,1] + trips[P-D,2] - (10 + extra_trucks[2]))"
   ],
-  "seconds": 0.0037954000290483236,
+  "seconds": 0.0037597999908030033,
   "value_count": 2
  },
  {
@@ -980,7 +980,7 @@
   "values": [
    "assertAlmostEqual(464.0, 464.0)"
   ],
-  "seconds": 0.030815199948847294,
+  "seconds": 0.028469400014728308,
   "value_count": 1
  },
  {
@@ -990,7 +990,7 @@
   "values": [
    "assertFalse(False)"
   ],
-  "seconds": 0.022676700027659535,
+  "seconds": 0.01621909998357296,
   "value_count": 1
  },
  {
@@ -1000,7 +1000,7 @@
   "values": [
    "assertEqual(0, 0)"
   ],
-  "seconds": 0.005472899880260229,
+  "seconds": 0.004782000090926886,
   "value_count": 1
  },
  {
@@ -1010,7 +1010,7 @@
   "values": [
    "assertAlmostEqual(300.0, 300.0)"
   ],
-  "seconds": 0.03891519992612302,
+  "seconds": 0.03179749986156821,
   "value_count": 1
  },
  {
@@ -1020,7 +1020,7 @@
   "values": [
    "assertAlmostEqual(432.0, 432.0)"
   ],
-  "seconds": 0.031129600014537573,
+  "seconds": 0.031782499980181456,
   "value_count": 1
  },
  {
@@ -1030,7 +1030,7 @@
   "values": [
    "assertAlmostEqual(392.0, 392.0)"
   ],
-  "seconds": 0.02623299998231232,
+  "seconds": 0.026510300114750862,
   "value_count": 1
  },
  {
@@ -1042,7 +1042,7 @@
    "assertTrue(True)",
    "assertAlmostEqual(np.float64(0.0), 0.0)"
   ],
-  "seconds": 0.03342650015838444,
+  "seconds": 0.029439300065860152,
   "value_count": 3
  },
  {
@@ -1055,7 +1055,7 @@
    "assertAlmostEqual(np.float64(3.0), 3)",
    "assertEqual([], [])"
   ],
-  "seconds": 0.05415520002134144,
+  "seconds": 0.04984460002742708,
   "value_count": 4
  },
  {
@@ -1065,7 +1065,7 @@
   "values": [
    "assertGreaterEqual(np.float64(0.0), -1e-09)"
   ],
-  "seconds": 0.025211500003933907,
+  "seconds": 0.024665600154548883,
   "value_count": 3
  },
  {
@@ -1075,7 +1075,7 @@
   "values": [
    "assertIn(no unit is delivered beyond the grace period, ['no unit is delivered beyond the grace period', 'market stock changes by arrivals minus deliveries, every market and day', 'objective matches a recalculation f...)"
   ],
-  "seconds": 0.03074500011280179,
+  "seconds": 0.02084459993056953,
   "value_count": 1
  },
  {
@@ -1085,7 +1085,7 @@
   "values": [
    "assertIn(market stock changes by arrivals minus deliveries, every market and day, ['every unit of demand is delivered once or lost, never both and never twice', 'market stock changes by arrivals minus deliveries, every market and day', 'objec...)"
   ],
-  "seconds": 0.02628510002978146,
+  "seconds": 0.021939900005236268,
   "value_count": 1
  },
  {
@@ -1095,7 +1095,7 @@
   "values": [
    "assertIn(no unit is delivered before its due date, ['no unit is delivered before its due date', 'market stock changes by arrivals minus deliveries, every market and day', 'objective matches a recalculation from ...)"
   ],
-  "seconds": 0.027018799912184477,
+  "seconds": 0.021536899963393807,
   "value_count": 1
  },
  {
@@ -1105,7 +1105,7 @@
   "values": [
    "assertEqual([], [])"
   ],
-  "seconds": 0.026715900050476193,
+  "seconds": 0.01869950001128018,
   "value_count": 1
  },
  {
@@ -1115,7 +1115,7 @@
   "values": [
    "assertIn(every unit of demand is delivered once or lost, never both and never twice, ['all cases are accounted for over the horizon', 'every unit of demand is delivered once or lost, never both and never twice', 'objective matches a recalculatio...)"
   ],
-  "seconds": 0.025935899931937456,
+  "seconds": 0.022137300111353397,
   "value_count": 1
  },
  {
@@ -1125,7 +1125,7 @@
   "values": [
    "assertIn(objective matches a recalculation from the tables, ['objective matches a recalculation from the tables'])"
   ],
-  "seconds": 0.02485250006429851,
+  "seconds": 0.02085059997625649,
   "value_count": 1
  },
  {
@@ -1137,7 +1137,7 @@
    "assertEqual([], [])",
    "assertAlmostEqual(534610.7586253854, 534610.7586253854)"
   ],
-  "seconds": 0.6114935001824051,
+  "seconds": 0.4913745999801904,
   "value_count": 3
  },
  {
@@ -1145,7 +1145,7 @@
   "outcome": "PASS",
   "message": "",
   "values": [],
-  "seconds": 8.71000811457634e-05,
+  "seconds": 7.020006887614727e-05,
   "value_count": 0
  },
  {
@@ -1157,7 +1157,7 @@
    "assertEqual((0.0, 0.01, 0.025, 0.06), (0.0, 0.01, 0.025, 0.06))",
    "assertAlmostEqual(312.9774, 312.9774)"
   ],
-  "seconds": 8.739996701478958e-05,
+  "seconds": 7.399986498057842e-05,
   "value_count": 3
  },
  {
@@ -1167,7 +1167,7 @@
   "values": [
    "assertAlmostEqual(534614.3313949647, 534614.3314)"
   ],
-  "seconds": 0.2210398002061993,
+  "seconds": 0.19536800007335842,
   "value_count": 1
  },
  {
@@ -1180,7 +1180,7 @@
    "assertEqual([], [])",
    "assertAlmostEqual(1000.0, 1000.0)"
   ],
-  "seconds": 0.052098700078204274,
+  "seconds": 0.04483200004324317,
   "value_count": 4
  },
  {
@@ -1193,7 +1193,7 @@
    "assertAlmostEqual(np.float64(10.0), 10.0)",
    "assertAlmostEqual(10.0, 10.0)"
   ],
-  "seconds": 0.027897799853235483,
+  "seconds": 0.026296500116586685,
   "value_count": 4
  },
  {
@@ -1205,7 +1205,7 @@
    "assertAlmostEqual(0.0, 0.0)",
    "assertAlmostEqual(10.0, 10.0)"
   ],
-  "seconds": 0.021427700063213706,
+  "seconds": 0.018880499992519617,
   "value_count": 4
  },
  {
@@ -1217,7 +1217,7 @@
    "assertAlmostEqual(10.0, 10.0)",
    "assertAlmostEqual(20.0, 20.0)"
   ],
-  "seconds": 0.02168500004336238,
+  "seconds": 0.02282429998740554,
   "value_count": 4
  },
  {
@@ -1230,7 +1230,7 @@
    "assertAlmostEqual(110.0, 110)",
    "assertAlmostEqual(170.0, 170)"
   ],
-  "seconds": 0.02567739994265139,
+  "seconds": 0.021336199948564172,
   "value_count": 4
  },
  {
@@ -1243,7 +1243,7 @@
    "assertAlmostEqual(40.0, 40.0)",
    "assertAlmostEqual(50.0, 50.0)"
   ],
-  "seconds": 0.025670599890872836,
+  "seconds": 0.023113700095564127,
   "value_count": 4
  },
  {
@@ -1254,7 +1254,7 @@
    "assertEqual([], [])",
    "assertGreater(24.0, 0.0)"
   ],
-  "seconds": 0.13065969990566373,
+  "seconds": 0.12231249990873039,
   "value_count": 3
  },
  {
@@ -1265,7 +1265,7 @@
    "assertEqual(10.0, 10.0)",
    "assertEqual(17.0, 17.0)"
   ],
-  "seconds": 0.00013520009815692902,
+  "seconds": 0.0001362999901175499,
   "value_count": 2
  },
  {
@@ -1286,7 +1286,7 @@
    "assertTrue(Automated check confirms 2 rows in products.csv., B2 has no validation)",
    "assertTrue(Fixed, B2 has no status)"
   ],
-  "seconds": 0.005024200072512031,
+  "seconds": 0.013578899903222919,
   "value_count": 638
  },
  {
@@ -1297,7 +1297,7 @@
    "assertEqual(optimal, optimal)",
    "assertEqual(set(), set())"
   ],
-  "seconds": 0.38959619984962046,
+  "seconds": 0.2958583999425173,
   "value_count": 2
  },
  {
@@ -1305,9 +1305,9 @@
   "outcome": "PASS",
   "message": "",
   "values": [
-   "assertIn(Capacity, {'Objective', 'Capacity', 'Inventory conservation'})"
+   "assertIn(Capacity, {'Capacity', 'Inventory conservation', 'Objective'})"
   ],
-  "seconds": 0.29685880010947585,
+  "seconds": 0.2657665000297129,
   "value_count": 1
  },
  {
@@ -1317,7 +1317,7 @@
   "values": [
    "assertIn(Transportation timing, {'Transportation timing'})"
   ],
-  "seconds": 0.2967062999960035,
+  "seconds": 0.27079560002312064,
   "value_count": 1
  },
  {
@@ -1325,9 +1325,9 @@
   "outcome": "PASS",
   "message": "",
   "values": [
-   "assertIn(Ending stock, {'Demand satisfaction', 'Ending stock', 'Objective', 'Inventory conservation'})"
+   "assertIn(Ending stock, {'Objective', 'Ending stock', 'Inventory conservation', 'Demand satisfaction'})"
   ],
-  "seconds": 0.3041815999895334,
+  "seconds": 0.2648255000822246,
   "value_count": 1
  },
  {
@@ -1335,9 +1335,9 @@
   "outcome": "PASS",
   "message": "",
   "values": [
-   "assertIn(Fill rate, {'Demand satisfaction', 'Fill rate', 'Objective', 'Inventory conservation'})"
+   "assertIn(Fill rate, {'Objective', 'Inventory conservation', 'Demand satisfaction', 'Fill rate'})"
   ],
-  "seconds": 0.3806216998491436,
+  "seconds": 0.26502849999815226,
   "value_count": 1
  },
  {
@@ -1347,7 +1347,7 @@
   "values": [
    "assertIn(Inventory conservation, {'Objective', 'Inventory conservation'})"
   ],
-  "seconds": 0.30528829991817474,
+  "seconds": 0.2669432000257075,
   "value_count": 1
  },
  {
@@ -1355,9 +1355,9 @@
   "outcome": "PASS",
   "message": "",
   "values": [
-   "assertIn(Non-negativity, {'Objective', 'Inventory conservation', 'Non-negativity'})"
+   "assertIn(Non-negativity, {'Objective', 'Non-negativity', 'Inventory conservation'})"
   ],
-  "seconds": 0.30449770018458366,
+  "seconds": 0.27309580007568,
   "value_count": 1
  },
  {
@@ -1367,7 +1367,7 @@
   "values": [
    "assertIn(Solver, {'Solver'})"
   ],
-  "seconds": 0.2992533000651747,
+  "seconds": 0.2672601998783648,
   "value_count": 1
  },
  {
@@ -1377,7 +1377,7 @@
   "values": [
    "assertIn(Transportation timing, {'Objective', 'Transportation timing', 'Inventory conservation'})"
   ],
-  "seconds": 0.3156888000667095,
+  "seconds": 0.3380923999939114,
   "value_count": 1
  },
  {
@@ -1385,9 +1385,9 @@
   "outcome": "PASS",
   "message": "",
   "values": [
-   "assertIn(Demand satisfaction, {'Demand satisfaction', 'Objective', 'Inventory conservation'})"
+   "assertIn(Demand satisfaction, {'Objective', 'Inventory conservation', 'Demand satisfaction'})"
   ],
-  "seconds": 0.3140716999769211,
+  "seconds": 0.30624509998597205,
   "value_count": 1
  },
  {
@@ -1397,7 +1397,7 @@
   "values": [
    "assertIn(Objective, {'Objective'})"
   ],
-  "seconds": 0.2861894001252949,
+  "seconds": 0.29157610004767776,
   "value_count": 1
  },
  {
@@ -1418,7 +1418,7 @@
    "assertGreaterEqual(np.float64(374.02), 374.019999)",
    "assertGreaterEqual(np.float64(158.13), 158.129999)"
   ],
-  "seconds": 0.0023719999007880688,
+  "seconds": 0.002366499975323677,
   "value_count": 20
  },
  {
@@ -1428,7 +1428,7 @@
   "values": [
    "assertEqual(infeasible, infeasible)"
   ],
-  "seconds": 0.13412339985370636,
+  "seconds": 0.13991959998384118,
   "value_count": 1
  },
  {
@@ -1438,7 +1438,7 @@
   "values": [
    "assertAlmostEqual(289562.1803929335, 289562.18)"
   ],
-  "seconds": 0.1667162999510765,
+  "seconds": 0.16562880016863346,
   "value_count": 1
  },
  {
@@ -1448,7 +1448,7 @@
   "values": [
    "assertAlmostEqual(1.0, 1.0)"
   ],
-  "seconds": 0.1601110000628978,
+  "seconds": 0.15786140016280115,
   "value_count": 1
  },
  {
@@ -1458,7 +1458,7 @@
   "values": [
    "assertAlmostEqual(1.47047, 1.47047)"
   ],
-  "seconds": 2.759997732937336e-05,
+  "seconds": 0.00010520010255277157,
   "value_count": 1
  },
  {
@@ -1479,7 +1479,7 @@
    "assertAlmostEqual(8.0, 8.0)",
    "assertAlmostEqual(-0.0, 0)"
   ],
-  "seconds": 0.2080943000037223,
+  "seconds": 0.20571979996748269,
   "value_count": 56
  },
  {
@@ -1487,10 +1487,10 @@
   "outcome": "PASS",
   "message": "",
   "values": [
-   "assertNotIn(('P-D', 'F', 4), <pyomo.core.base.set.OrderedScalarSet object at 0x00000222039A2B70>)",
-   "assertNotIn(('D-M', 'F', 4), <pyomo.core.base.set.OrderedScalarSet object at 0x00000222039A2B70>)"
+   "assertNotIn(('P-D', 'F', 4), <pyomo.core.base.set.OrderedScalarSet object at 0x000002428E01AB70>)",
+   "assertNotIn(('D-M', 'F', 4), <pyomo.core.base.set.OrderedScalarSet object at 0x000002428E01AB70>)"
   ],
-  "seconds": 0.014977900078520179,
+  "seconds": 0.015332599868997931,
   "value_count": 2
  },
  {
@@ -1502,7 +1502,7 @@
    "assertEqual(22.0, 22.0)",
    "assertEqual(0.0, 0.0)"
   ],
-  "seconds": 6.769993342459202e-05,
+  "seconds": 0.0001287998165935278,
   "value_count": 3
  },
  {
@@ -1512,7 +1512,7 @@
   "values": [
    "assertEqual({'P': 0, 'D': 1, 'M': 2}, {'P': 0, 'D': 1, 'M': 2})"
   ],
-  "seconds": 4.120008088648319e-05,
+  "seconds": 8.839997462928295e-05,
   "value_count": 1
  },
  {
@@ -1532,7 +1532,7 @@
    "assertAlmostEqual(159.0, 159.0)",
    "assertAlmostEqual(190.0, 190.0)"
   ],
-  "seconds": 1.321633400162682,
+  "seconds": 1.2344158999621868,
   "value_count": 24
  },
  {
@@ -1544,7 +1544,7 @@
    "assertEqual(20.0, 20.0)",
    "assertEqual(0.0, 0.0)"
   ],
-  "seconds": 9.159999899566174e-05,
+  "seconds": 8.080014958977699e-05,
   "value_count": 3
  },
  {
@@ -1555,7 +1555,7 @@
    "assertEqual(4.0, 4.0)",
    "assertEqual(0.0, 0.0)"
   ],
-  "seconds": 8.739996701478958e-05,
+  "seconds": 7.6299998909235e-05,
   "value_count": 2
  },
  {
@@ -1570,7 +1570,7 @@
    "assertGreaterEqual(127.2, 126.000359999)",
    "assertGreater(130.0, 126.00036)"
   ],
-  "seconds": 0.13777919998392463,
+  "seconds": 0.12842570012435317,
   "value_count": 6
  },
  {
@@ -1581,7 +1581,7 @@
    "assertAlmostEqual(124.0, 124.0)",
    "assertAlmostEqual(218.0, 218.0)"
   ],
-  "seconds": 0.06247329991310835,
+  "seconds": 0.05540929990820587,
   "value_count": 2
  },
  {
@@ -1592,7 +1592,7 @@
    "assertAlmostEqual(43.0, 43)",
    "assertEqual(1, 1)"
   ],
-  "seconds": 0.030024999985471368,
+  "seconds": 0.030561600113287568,
   "value_count": 2
  },
  {
@@ -1603,7 +1603,7 @@
    "assertEqual(1.0, 1.0)",
    "assertEqual(2.0, 2.0)"
   ],
-  "seconds": 6.29001297056675e-05,
+  "seconds": 9.980006143450737e-05,
   "value_count": 2
  },
  {
@@ -1613,7 +1613,7 @@
   "values": [
    "assertAlmostEqual(328.0, 328.0)"
   ],
-  "seconds": 0.02851479989476502,
+  "seconds": 0.028477800078690052,
   "value_count": 1
  },
  {
@@ -1624,7 +1624,7 @@
    "assertEqual(64, 64)",
    "assertAlmostEqual(470.0, 470.0)"
   ],
-  "seconds": 0.9170285000000149,
+  "seconds": 0.8145429999567568,
   "value_count": 2
  },
  {
@@ -1636,7 +1636,7 @@
    "assertAlmostEqual(384.25, 384.25)",
    "assertAlmostEqual(152.0, 152.0)"
   ],
-  "seconds": 9.296975599834695,
+  "seconds": 8.944549900013953,
   "value_count": 3
  },
  {
@@ -1646,7 +1646,7 @@
   "values": [
    "assertIn(production and changeover hours fit within line hours plus overtime, ['plant and DC stock balances hold every day', 'all cases are accounted for over the horizon', 'objective matches a recalculation from the tables', 'production ...)"
   ],
-  "seconds": 0.05244369991123676,
+  "seconds": 0.043554099975153804,
   "value_count": 1
  },
  {
@@ -1656,7 +1656,7 @@
   "values": [
    "assertIn(setup and changeover decisions are whole numbers, ['setup and changeover decisions are whole numbers'])"
   ],
-  "seconds": 0.012524799909442663,
+  "seconds": 0.010842100018635392,
   "value_count": 1
  },
  {
@@ -1666,7 +1666,7 @@
   "values": [
    "assertEqual([], [])"
   ],
-  "seconds": 0.009944300167262554,
+  "seconds": 0.010053399950265884,
   "value_count": 1
  },
  {
@@ -1676,7 +1676,7 @@
   "values": [
    "assertIn(no changeover leaves a family the line isn't on, [\"no changeover leaves a family the line isn't on\"])"
   ],
-  "seconds": 0.04243610007688403,
+  "seconds": 0.04031249997206032,
   "value_count": 1
  },
  {
@@ -1686,7 +1686,7 @@
   "values": [
    "assertIn(nothing is made without an active setup, ['plant and DC stock balances hold every day', 'all cases are accounted for over the horizon', 'objective matches a recalculation from the tables', 'nothing is ...)"
   ],
-  "seconds": 0.04595900001004338,
+  "seconds": 0.04358839988708496,
   "value_count": 1
  },
  {
@@ -1696,7 +1696,7 @@
   "values": [
    "assertIn(nothing is made without an active setup, ['plant and DC stock balances hold every day', 'all cases are accounted for over the horizon', 'objective matches a recalculation from the tables', 'nothing is ...)"
   ],
-  "seconds": 0.029934000223875046,
+  "seconds": 0.025060599902644753,
   "value_count": 1
  },
  {
@@ -1706,7 +1706,7 @@
   "values": [
    "assertIn(no batch exceeds what could still be useful, ['plant and DC stock balances hold every day', 'all cases are accounted for over the horizon', 'objective matches a recalculation from the tables', 'no batch ex...)"
   ],
-  "seconds": 0.044830899918451905,
+  "seconds": 0.041516599943861365,
   "value_count": 1
  },
  {
@@ -1716,7 +1716,7 @@
   "values": [
    "assertIn(no setup is paid for on a day the family isn't made, [\"no setup is paid for on a day the family isn't made\", 'setup or changeover cost matches a recalculation from the walk', 'total cost = LP cost parts + setup or...)"
   ],
-  "seconds": 0.03050810005515814,
+  "seconds": 0.02536619990132749,
   "value_count": 1
  },
  {
@@ -1726,7 +1726,7 @@
   "values": [
    "assertIn(solver proved optimality, ['solver proved optimality'])"
   ],
-  "seconds": 0.011060799937695265,
+  "seconds": 0.012808999978005886,
   "value_count": 1
  },
  {
@@ -1736,7 +1736,7 @@
   "values": [
    "assertIn(exactly one family is set up at the start of every day, ['exactly one family is set up at the start of every day', 'each day starts where the walk from the initial setup says it must'])"
   ],
-  "seconds": 0.010173100046813488,
+  "seconds": 0.010088599985465407,
   "value_count": 1
  },
  {
@@ -1746,7 +1746,7 @@
   "values": [
    "assertIn(setup or changeover cost matches a recalculation from the walk, ['setup or changeover cost matches a recalculation from the walk'])"
   ],
-  "seconds": 0.012067199917510152,
+  "seconds": 0.010487099876627326,
   "value_count": 1
  },
  {
@@ -1756,7 +1756,7 @@
   "values": [
    "assertIn(each day starts where the walk from the initial setup says it must, ['each day starts where the walk from the initial setup says it must'])"
   ],
-  "seconds": 0.010463000042364001,
+  "seconds": 0.010814699809998274,
   "value_count": 1
  },
  {
@@ -1767,7 +1767,7 @@
    "assertEqual(84, 84)",
    "assertEqual(172, 172)"
   ],
-  "seconds": 0.07920040003955364,
+  "seconds": 0.09395619994029403,
   "value_count": 2
  },
  {
@@ -1780,7 +1780,7 @@
    "assertEqual(418.16, 418.16)",
    "assertEqual(312.51, 312.51)"
   ],
-  "seconds": 4.050019197165966e-05,
+  "seconds": 3.569992259144783e-05,
   "value_count": 4
  },
  {
@@ -1797,7 +1797,7 @@
    "assertEqual(14, 14)",
    "assertEqual(5, 5)"
   ],
-  "seconds": 0.06973120011389256,
+  "seconds": 0.0709314001724124,
   "value_count": 21
  },
  {
@@ -1807,7 +1807,7 @@
   "values": [
    "assertEqual({'P1': 'F1', 'P2': 'F2'}, {'P1': 'F1', 'P2': 'F2'})"
   ],
-  "seconds": 3.290013410151005e-05,
+  "seconds": 3.100000321865082e-05,
   "value_count": 1
  },
  {
@@ -1817,7 +1817,7 @@
   "values": [
    "assertAlmostEqual(534614.3313949647, 534614.3314)"
   ],
-  "seconds": 0.13936079991981387,
+  "seconds": 0.17976730014197528,
   "value_count": 1
  },
  {
@@ -1838,7 +1838,7 @@
    "assertEqual(stock[P1,F1,11] == stock[P1,F1,10] + make[P1,F1,11] - (ship[P1-D1,F1,11] + ship[P1-D2,F1,11]), stock[P1,F1,11] == stock[P1,F1,10] + make[P1,F1,11] - (ship[P1-D1,F1,11] + ship[P1-D2,F1,11]))",
    "assertEqual(stock[P1,F1,12] == stock[P1,F1,11] + make[P1,F1,12] - (ship[P1-D1,F1,12] + ship[P1-D2,F1,12]), stock[P1,F1,12] == stock[P1,F1,11] + make[P1,F1,12] - (ship[P1-D1,F1,12] + ship[P1-D2,F1,12]))"
   ],
-  "seconds": 0.15059460001066327,
+  "seconds": 0.1538058000151068,
   "value_count": 733
  },
  {
@@ -1848,7 +1848,7 @@
   "values": [
    "assertEqual(0.0, 0.0)"
   ],
-  "seconds": 0.00015089986845850945,
+  "seconds": 0.0001460001803934574,
   "value_count": 4
  },
  {
@@ -1869,7 +1869,7 @@
    "assertLessEqual(375.4, 3442.535968390933)",
    "assertLessEqual(0.0, 3442.535968390933)"
   ],
-  "seconds": 0.002884899964556098,
+  "seconds": 0.0030267999973148108,
   "value_count": 84
  },
  {
@@ -1880,7 +1880,7 @@
    "assertAlmostEqual(130.0, 130.0)",
    "assertAlmostEqual(9.0, 9.0)"
   ],
-  "seconds": 0.12985339993610978,
+  "seconds": 0.13101309980265796,
   "value_count": 2
  },
  {
@@ -1901,7 +1901,7 @@
    "assertAlmostEqual(218.0, 218.0)",
    "assertAlmostEqual(193.0, 193.0)"
   ],
-  "seconds": 0.45899530011229217,
+  "seconds": 0.5048799999058247,
   "value_count": 40
  },
  {
@@ -1912,7 +1912,7 @@
    "assertAlmostEqual(138.0, 138)",
    "assertAlmostEqual(141.0, 141)"
   ],
-  "seconds": 0.065029599936679,
+  "seconds": 0.06631050002761185,
   "value_count": 2
  },
  {
@@ -1927,7 +1927,7 @@
    "assertAlmostEqual(0.07, 0.07)",
    "assertAlmostEqual(4.0, 4.0)"
   ],
-  "seconds": 0.04009130015037954,
+  "seconds": 0.027312600053846836,
   "value_count": 7
  },
  {
@@ -1937,7 +1937,7 @@
   "values": [
    "assertEqual(1, 1)"
   ],
-  "seconds": 0.044948300113901496,
+  "seconds": 0.04447449999861419,
   "value_count": 1
  },
  {
@@ -1947,7 +1947,7 @@
   "values": [
    "assertFalse(False)"
   ],
-  "seconds": 0.01359939994290471,
+  "seconds": 0.015751099912449718,
   "value_count": 1
  },
  {
@@ -1957,7 +1957,7 @@
   "values": [
    "assertFalse(False)"
   ],
-  "seconds": 0.015624599996954203,
+  "seconds": 0.014372500125318766,
   "value_count": 1
  },
  {
@@ -1967,7 +1967,7 @@
   "values": [
    "assertFalse(False)"
   ],
-  "seconds": 0.01292969984933734,
+  "seconds": 0.012577699963003397,
   "value_count": 1
  },
  {
@@ -1979,7 +1979,7 @@
    "assertEqual([], [])",
    "assertEqual(6, 6)"
   ],
-  "seconds": 0.4524926000740379,
+  "seconds": 0.45024180016480386,
   "value_count": 3
  },
  {
@@ -1987,7 +1987,7 @@
   "outcome": "PASS",
   "message": "",
   "values": [],
-  "seconds": 0.0001876999158412218,
+  "seconds": 9.529991075396538e-05,
   "value_count": 0
  },
  {
@@ -1997,7 +1997,7 @@
   "values": [
    "assertFalse(False)"
   ],
-  "seconds": 0.01497770007699728,
+  "seconds": 0.0202568001113832,
   "value_count": 1
  },
  {
@@ -2007,7 +2007,7 @@
   "values": [
    "assertFalse(False)"
   ],
-  "seconds": 0.013404499972239137,
+  "seconds": 0.015039700083434582,
   "value_count": 1
  },
  {
@@ -2020,7 +2020,7 @@
    "assertEqual(('A', {'B', 'A'}), ('A', {'B', 'A'}))",
    "assertIsNone(None)"
   ],
-  "seconds": 5.6999968364834785e-05,
+  "seconds": 7.770000956952572e-05,
   "value_count": 4
  },
  {
@@ -2032,7 +2032,7 @@
    "assertAlmostEqual(10.0, 10.0)",
    "assertEqual(4, 4)"
   ],
-  "seconds": 0.13848969992250204,
+  "seconds": 0.1418082001619041,
   "value_count": 4
  },
  {
@@ -2046,7 +2046,7 @@
    "assertEqual(10, 10)",
    "assertAlmostEqual(5.0, 5.0)"
   ],
-  "seconds": 0.11921679996885359,
+  "seconds": 0.10662529990077019,
   "value_count": 8
  },
  {
@@ -2058,7 +2058,7 @@
    "assertEqual(0, 0)",
    "assertEqual(A, A)"
   ],
-  "seconds": 0.0001583998091518879,
+  "seconds": 0.00029360014013946056,
   "value_count": 3
  },
  {
@@ -2069,7 +2069,7 @@
    "assertEqual(1, 1)",
    "assertAlmostEqual(20.0, 20.0)"
   ],
-  "seconds": 0.00011939997784793377,
+  "seconds": 0.00023830006830394268,
   "value_count": 2
  },
  {
@@ -2081,7 +2081,7 @@
    "assertAlmostEqual(5.0, 5.0)",
    "assertEqual([('P-D', 'A', 1, 2, 6.0)], [('P-D', 'A', 1, 2, 6.0)])"
   ],
-  "seconds": 0.00020200014114379883,
+  "seconds": 0.00024330010637640953,
   "value_count": 3
  },
  {
@@ -2094,7 +2094,7 @@
    "assertEqual([['M', 'A', 3, 2.0]], [['M', 'A', 3, 2.0]])",
    "assertAlmostEqual(0.0, 0.0)"
   ],
-  "seconds": 0.0001183999702334404,
+  "seconds": 0.00014990009367465973,
   "value_count": 4
  },
  {
@@ -2105,7 +2105,7 @@
    "assertEqual([], [])",
    "assertAlmostEqual(500.0, 500.0)"
   ],
-  "seconds": 7.129996083676815e-05,
+  "seconds": 6.170012056827545e-05,
   "value_count": 2
  },
  {
@@ -2115,7 +2115,7 @@
   "values": [
    "assertAlmostEqual(1.15, 1.15)"
   ],
-  "seconds": 2.759997732937336e-05,
+  "seconds": 2.350006252527237e-05,
   "value_count": 1
  },
  {
@@ -2125,7 +2125,7 @@
   "values": [
    "assertTrue(True)"
   ],
-  "seconds": 0.00011160015128552914,
+  "seconds": 9.810016490519047e-05,
   "value_count": 1
  },
  {
@@ -2139,7 +2139,7 @@
    "assertEqual({1: 1, 2: 0}, {1: 1, 2: 0})",
    "assertEqual([('M', 'A', 2, 4.0)], [('M', 'A', 2, 4.0)])"
   ],
-  "seconds": 0.00012960005551576614,
+  "seconds": 0.00011560018174350262,
   "value_count": 5
  },
  {
@@ -2153,7 +2153,7 @@
    "assertEqual([], [])",
    "assertGreater(28, 0)"
   ],
-  "seconds": 0.012396399863064289,
+  "seconds": 0.011798999970778823,
   "value_count": 10
  },
  {
@@ -2166,7 +2166,7 @@
    "assert_allclose(largest difference 0.000e+00)",
    "assertEqual([], [])"
   ],
-  "seconds": 0.0005237997975200415,
+  "seconds": 0.0006909000221639872,
   "value_count": 4
  },
  {
@@ -2179,7 +2179,7 @@
    "assert_allclose(largest difference 0.000e+00)",
    "assertEqual([], [])"
   ],
-  "seconds": 0.001959499903023243,
+  "seconds": 0.0011712999548763037,
   "value_count": 4
  },
  {
@@ -2190,7 +2190,7 @@
    "assertEqual(infeasible, infeasible)",
    "assertAlmostEqual(1.0, 1.0)"
   ],
-  "seconds": 0.00022459984757006168,
+  "seconds": 0.00029080011881887913,
   "value_count": 2
  },
  {
@@ -2205,7 +2205,7 @@
    "assertGreater(2, 0)",
    "assertAlmostEqual(0.0, 0.0)"
   ],
-  "seconds": 0.000580300111323595,
+  "seconds": 0.0008100999984890223,
   "value_count": 7
  },
  {
@@ -2219,7 +2219,7 @@
    "assertEqual([], [])",
    "assertAlmostEqual(np.float64(-1.0), -1.0)"
   ],
-  "seconds": 0.0004817000590264797,
+  "seconds": 0.0007116000633686781,
   "value_count": 5
  },
  {
@@ -2233,7 +2233,7 @@
    "assertEqual([], [])",
    "assertEqual(1, 1)"
   ],
-  "seconds": 0.0004748001229017973,
+  "seconds": 0.0006989999674260616,
   "value_count": 5
  },
  {
@@ -2247,7 +2247,7 @@
    "assertEqual([], [])",
    "assertEqual(0, 0)"
   ],
-  "seconds": 0.000501799862831831,
+  "seconds": 0.0006831998471170664,
   "value_count": 6
  },
  {
@@ -2257,7 +2257,7 @@
   "values": [
    "assertEqual(unbounded, unbounded)"
   ],
-  "seconds": 0.00019069993868470192,
+  "seconds": 0.00025899987667798996,
   "value_count": 1
  },
  {
@@ -2267,7 +2267,7 @@
   "values": [
    "assertTrue([{'check': 'Primal feasibility: largest row violation', 'value': 6.0, 'passed': False}, {'check': 'Complementary slackness, rows: largest product', 'value': 6.0...)"
   ],
-  "seconds": 0.0003301999531686306,
+  "seconds": 0.0004140001256018877,
   "value_count": 1
  },
  {
@@ -2280,7 +2280,7 @@
    "assert_allclose(largest difference 0.000e+00)",
    "assertEqual([], [])"
   ],
-  "seconds": 0.0003868001513183117,
+  "seconds": 0.0005214998964220285,
   "value_count": 4
  },
  {
@@ -2301,7 +2301,7 @@
    "assertAlmostEqual(115.0, 115.0)",
    "assertAlmostEqual(436.0, 436.0)"
   ],
-  "seconds": 0.04931559995748103,
+  "seconds": 0.04629700002260506,
   "value_count": 21
  },
  {
@@ -2311,7 +2311,7 @@
   "values": [
    "assertAlmostEqual(np.float64(65005.61552746694), 65005.61552746694)"
   ],
-  "seconds": 0.017532099969685078,
+  "seconds": 0.016651100013405085,
   "value_count": 1
  },
  {
@@ -2324,7 +2324,7 @@
    "assertGreater(12, 0)",
    "assertEqual(2, 2)"
   ],
-  "seconds": 0.024212999967858195,
+  "seconds": 0.04404790000990033,
   "value_count": 4
  },
  {
@@ -2338,7 +2338,7 @@
    "assert_allclose(largest difference 2.274e-12)",
    "assert_allclose(largest difference 7.390e-13)"
   ],
-  "seconds": 0.0361497001722455,
+  "seconds": 0.03498080000281334,
   "value_count": 5
  },
  {
@@ -2349,7 +2349,7 @@
    "assertEqual(['original', 'free_minus', 'original'], ['original', 'free_minus', 'original'])",
    "assert_allclose(largest difference 0.000e+00)"
   ],
-  "seconds": 0.000201700022444129,
+  "seconds": 0.00022849999368190765,
   "value_count": 2
  },
  {
@@ -2363,7 +2363,7 @@
    "assertEqual(2, 2)",
    "assertTrue(np.True_)"
   ],
-  "seconds": 0.00011139991693198681,
+  "seconds": 0.00011479994282126427,
   "value_count": 5
  },
  {
@@ -2376,7 +2376,7 @@
    "assertAlmostEqual(36.25, 36.25)",
    "assertEqual(40, 40)"
   ],
-  "seconds": 6.079999729990959e-05,
+  "seconds": 6.369990296661854e-05,
   "value_count": 5
  },
  {
@@ -2390,7 +2390,7 @@
    "assertAlmostEqual(43.7, 43.7)",
    "assertAlmostEqual(58.0, 58.0)"
   ],
-  "seconds": 0.10098430002108216,
+  "seconds": 0.11118619982153177,
   "value_count": 6
  },
  {
@@ -2403,7 +2403,7 @@
    "assertAlmostEqual(30.5, 30.5)",
    "assertAlmostEqual(31.0, 31.0)"
   ],
-  "seconds": 0.02521379990503192,
+  "seconds": 0.023949699942022562,
   "value_count": 4
  },
  {
@@ -2413,7 +2413,7 @@
   "values": [
    "assertAlmostEqual(29.666666666666668, 29.666666666666668)"
   ],
-  "seconds": 3.529991954565048e-05,
+  "seconds": 3.720005042850971e-05,
   "value_count": 1
  },
  {
@@ -2421,7 +2421,7 @@
   "outcome": "PASS",
   "message": "",
   "values": [],
-  "seconds": 0.0033535000402480364,
+  "seconds": 0.002506999997422099,
   "value_count": 0
  },
  {
@@ -2429,7 +2429,7 @@
   "outcome": "PASS",
   "message": "",
   "values": [],
-  "seconds": 0.00038330000825226307,
+  "seconds": 0.0002087999600917101,
   "value_count": 0
  },
  {
@@ -2440,7 +2440,7 @@
    "assertAlmostEqual(0.9333333333333323, 0.9333333333333333)",
    "assertAlmostEqual(0.9999999999999989, 1.0)"
   ],
-  "seconds": 0.0056356999557465315,
+  "seconds": 0.005353800021111965,
   "value_count": 2
  },
  {
@@ -2451,7 +2451,7 @@
    "assertEqual(6, 6)",
    "assertTrue(True)"
   ],
-  "seconds": 4.069996066391468e-05,
+  "seconds": 4.160008393228054e-05,
   "value_count": 2
  },
  {
@@ -2462,7 +2462,7 @@
    "assertEqual(30, 30)",
    "assertAlmostEqual(0.9999999999999989, 1.0)"
   ],
-  "seconds": 2.7900096029043198e-05,
+  "seconds": 2.7799978852272034e-05,
   "value_count": 2
  },
  {
@@ -2473,7 +2473,7 @@
    "assertEqual(31, 31)",
    "assertEqual(30, 30)"
   ],
-  "seconds": 0.0007605999708175659,
+  "seconds": 0.0008036000654101372,
   "value_count": 2
  },
  {
@@ -2484,7 +2484,7 @@
    "assertEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20])",
    "assertAlmostEqual(1.0, 1.0)"
   ],
-  "seconds": 0.0627020001411438,
+  "seconds": 0.06280309986323118,
   "value_count": 2
  },
  {
@@ -2497,7 +2497,7 @@
    "assertEqual([1, 2], [1, 2])",
    "assertEqual([], [])"
   ],
-  "seconds": 0.3279999999795109,
+  "seconds": 0.3450538001488894,
   "value_count": 6
  },
  {
@@ -2507,7 +2507,7 @@
   "values": [
    "assertEqual([], [])"
   ],
-  "seconds": 0.2629173998720944,
+  "seconds": 0.2015736000612378,
   "value_count": 6
  },
  {
@@ -2518,7 +2518,7 @@
    "assertTrue(True, S1 uncertain demand: staff for the high case)",
    "assertTrue(True, S2 outage risk: don't staff the risky day)"
   ],
-  "seconds": 8.499994874000549e-05,
+  "seconds": 7.459986954927444e-05,
   "value_count": 2
  },
  {
@@ -2533,7 +2533,7 @@
    "assertAlmostEqual(16.0, 16.0)",
    "assertAlmostEqual(2.0, 2.0)"
   ],
-  "seconds": 4.810001701116562e-05,
+  "seconds": 3.760005347430706e-05,
   "value_count": 6
  },
  {
@@ -2548,7 +2548,7 @@
    "assertAlmostEqual(7.0, 7.0)",
    "assertAlmostEqual(4.0, 4.0)"
   ],
-  "seconds": 4.1999854147434235e-05,
+  "seconds": 3.37997917085886e-05,
   "value_count": 6
  },
  {
@@ -2558,7 +2558,7 @@
   "values": [
    "assertAlmostEqual(36.0, 36.0)"
   ],
-  "seconds": 0.04860209999606013,
+  "seconds": 0.04799790005199611,
   "value_count": 1
  },
  {
@@ -2569,7 +2569,7 @@
    "assertEqual({'shift_open': {('P', 1, 1): 1, ('P', 1, 2): 1, ('P', 1, 3): 1}, 'workers': {('P', 1, 1): 2, ('P', 1, 2): 0, ('P', 1, 3): 0}, 'booked': {('D-M', 1): 0, ('D-M', ..., {'shift_open': {('P', 1, 1): 1, ('P', 1, 2): 1, ('P', 1, 3): 1}, 'workers': {('P', 1, 1): 2, ('P', 1, 2): 0, ('P', 1, 3): 0}, 'booked': {('D-M', 1): 0, ('D-M', ...)",
    "assertEqual(2, 2)"
   ],
-  "seconds": 0.00016120006330311298,
+  "seconds": 0.0001556000206619501,
   "value_count": 2
  },
  {
@@ -2579,7 +2579,7 @@
   "values": [
    "assertIn(nonanticipativity: stage-1 decisions are identical in every scenario, ['a full crew is present whenever the line runs, shift by shift', 'expected cost = sum of probability x scenario cost', 'nonanticipativity: stage-1 decisions ar...)"
   ],
-  "seconds": 0.03174900007434189,
+  "seconds": 0.031103000044822693,
   "value_count": 1
  },
  {
@@ -2589,7 +2589,7 @@
   "values": [
    "assertEqual([1, 2], [1, 2])"
   ],
-  "seconds": 0.0002258999738842249,
+  "seconds": 0.0001091999001801014,
   "value_count": 1
  },
  {
@@ -2601,7 +2601,7 @@
    "assertEqual((47.0, 36.0, [47.0, 40.0], [{'shift_open': {('P', 1, 1): 1, ('P', 1, 2): 1, ('P', 1, 3): 1}, 'workers': {('P', 1, 1): 1, ('P', 1, 2): 0, ('P', 1, 3): 0}, 'booke..., (47.0, 36.0, [47.0, 40.0], [{'shift_open': {('P', 1, 1): 1, ('P', 1, 2): 1, ('P', 1, 3): 1}, 'workers': {('P', 1, 1): 1, ('P', 1, 2): 0, ('P', 1, 3): 0}, 'booke...)",
    "assertEqual((52.0, 34.0, [52.0, 36.0], [{'shift_open': {('P', 1, 1): 1, ('P', 1, 2): 1, ('P', 1, 3): 1, ('P', 1, 4): 1}, 'workers': {('P', 1, 1): 0, ('P', 1, 2): 1, ('P', 1..., (52.0, 34.0, [52.0, 36.0], [{'shift_open': {('P', 1, 1): 1, ('P', 1, 2): 1, ('P', 1, 3): 1, ('P', 1, 4): 1}, 'workers': {('P', 1, 1): 0, ('P', 1, 2): 1, ('P', 1...)"
   ],
-  "seconds": 22.651499500032514,
+  "seconds": 21.354144599987194,
   "value_count": 6
  },
  {
@@ -2613,7 +2613,7 @@
    "assertAlmostEqual(32.0, 32.0)",
    "assertTrue(True)"
   ],
-  "seconds": 0.007451200159266591,
+  "seconds": 0.006110799964517355,
   "value_count": 3
  },
  {
@@ -2625,7 +2625,7 @@
    "assertEqual({'shift_open': {('P', 1, 1): 1, ('P', 1, 2): 1, ('P', 1, 3): 1, ('P', 1, 4): 1}, 'workers': {('P', 1, 1): 1, ('P', 1, 2): 0, ('P', 1, 3): 0, ('P', 1, 4): 0}, 'b..., {'shift_open': {('P', 1, 1): 1, ('P', 1, 2): 1, ('P', 1, 3): 1, ('P', 1, 4): 1}, 'workers': {('P', 1, 1): 1, ('P', 1, 2): 0, ('P', 1, 3): 0, ('P', 1, 4): 0}, 'b...)",
    "assertEqual([], [])"
   ],
-  "seconds": 0.07808549981564283,
+  "seconds": 0.07737919990904629,
   "value_count": 3
  },
  {
@@ -2636,7 +2636,7 @@
    "assertAlmostEqual(218.39999999999998, 218.4)",
    "assertEqual([], [])"
   ],
-  "seconds": 0.04266040003858507,
+  "seconds": 0.04482150007970631,
   "value_count": 2
  },
  {
@@ -2646,7 +2646,7 @@
   "values": [
    "assertAlmostEqual(58.0, 58.0)"
   ],
-  "seconds": 0.08130580000579357,
+  "seconds": 0.08062779996544123,
   "value_count": 2
  },
  {
@@ -2656,7 +2656,7 @@
   "values": [
    "assertAlmostEqual(0.0, 0.0)"
   ],
-  "seconds": 5.640019662678242e-05,
+  "seconds": 5.430006422102451e-05,
   "value_count": 3
  },
  {
@@ -2666,7 +2666,7 @@
   "values": [
    "assertAlmostEqual(58.0, 58.0)"
   ],
-  "seconds": 0.07500900002196431,
+  "seconds": 0.07641690014861524,
   "value_count": 1
  },
  {
@@ -2676,7 +2676,7 @@
   "values": [
    "assertIn(extra trips each day fit in the premium trucks hired, ['extra trips each day fit in the premium trucks hired'])"
   ],
-  "seconds": 0.01698199985548854,
+  "seconds": 0.02151559991762042,
   "value_count": 1
  },
  {
@@ -2686,7 +2686,7 @@
   "values": [
    "assertIn(production and changeovers fit the reduced hours on outage days, ['plant and DC stock balances hold every day', 'all cases are accounted for over the horizon', 'a full crew is present whenever the line runs, shift by shift', ...)"
   ],
-  "seconds": 0.016402299981564283,
+  "seconds": 0.020679699955508113,
   "value_count": 1
  },
  {
@@ -2696,7 +2696,7 @@
   "values": [
    "assertIn(scenario probabilities sum to 1, ['scenario probabilities sum to 1', 'expected cost = sum of probability x scenario cost'])"
   ],
-  "seconds": 0.030766600044444203,
+  "seconds": 0.03580790013074875,
   "value_count": 1
  },
  {
@@ -2708,7 +2708,7 @@
    "assertAlmostEqual(156.0, 156.0)",
    "assertEqual([], [])"
   ],
-  "seconds": 0.10911599989049137,
+  "seconds": 0.12354839988984168,
   "value_count": 3
  },
  {
@@ -2718,7 +2718,7 @@
   "values": [
    "assertEqual([], [])"
   ],
-  "seconds": 0.03214349993504584,
+  "seconds": 0.023203100077807903,
   "value_count": 2
  },
  {
@@ -2729,7 +2729,7 @@
    "assertEqual(PASS, PASS)",
    "assertIn(assertEqual(4, 4), assertEqual(4, 4))"
   ],
-  "seconds": 0.00015469989739358425,
+  "seconds": 0.00014730007387697697,
   "value_count": 2
  },
  {
@@ -2741,7 +2741,7 @@
    "assertIn(4, assertEqual(4, 5))",
    "assertIn(5, assertEqual(4, 5))"
   ],
-  "seconds": 0.0026271000970155,
+  "seconds": 0.023738499963656068,
   "value_count": 3
  },
  {
@@ -2751,7 +2751,7 @@
   "values": [
    "assertEqual(1, 1)"
   ],
-  "seconds": 0.0034092001151293516,
+  "seconds": 0.003719000145792961,
   "value_count": 2
  }
 ]

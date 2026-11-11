@@ -1,9 +1,9 @@
 Node D2 / F1, markets ['M3', 'M4', 'M5']; K 863.52, c 6.3838, h 4.7983, pi 30.9009, order limit 3412, storage 11942, opening 3764.4
                                                            Case  Expected cost  Seconds  Orders
-                                              Deterministic: DP  135614.126000 0.062986    12.0
-            Deterministic: MILP (Wagner-Whitin with lost sales)  135614.126000 0.084701    12.0
-                      Stochastic: DP policy (exact expectation)  143209.580136 0.071198     NaN
-   Stochastic: mean-demand MILP plan, fixed (exact expectation)  150021.066721 0.061941    12.0
+                                              Deterministic: DP  135614.126000 0.056230    12.0
+            Deterministic: MILP (Wagner-Whitin with lost sales)  135614.126000 0.078363    12.0
+                      Stochastic: DP policy (exact expectation)  143209.580136 0.064737     NaN
+   Stochastic: mean-demand MILP plan, fixed (exact expectation)  150021.066721 0.064676    12.0
        Stochastic: DP policy on the 30 scenario paths (average)  143148.609063      NaN     NaN
 Stochastic: mean-demand plan on the 30 scenario paths (average)  154529.287238      NaN     NaN
  day      s      S  violations  capacity_capped

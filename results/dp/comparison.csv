@@ -1,7 +1,7 @@
 Case,Expected cost,Seconds,Orders
-Deterministic: DP,200134.37399999995,0.08720709988847375,19.0
-Deterministic: MILP (Wagner-Whitin with lost sales),200134.374,0.09668929991312325,19.0
-Stochastic: DP policy (exact expectation),211096.73259144017,0.10150190000422299,
-"Stochastic: mean-demand MILP plan, fixed (exact expectation)",224181.76400050157,0.08990939985960722,19.0
+Deterministic: DP,200134.37399999995,0.08498799987137318,19.0
+Deterministic: MILP (Wagner-Whitin with lost sales),200134.374,0.09486059984192252,19.0
+Stochastic: DP policy (exact expectation),211096.73259144017,0.09647220000624657,
+"Stochastic: mean-demand MILP plan, fixed (exact expectation)",224181.76400050157,0.09443589998409152,19.0
 Stochastic: DP policy on the 30 scenario paths (average),211035.7575407278,,
 Stochastic: mean-demand plan on the 30 scenario paths (average),235528.15409118187,,
