@@ -1,6 +1,6 @@
 """The 14-day case: the project rerun with a 14-day planning horizon, compared with the 21-day baseline.
 
-    python run_h14.py --tasks 1,2,3,4,5,w5,10     (also 6 and at1; Tasks 7-9 solve on CPLEX: run_h14_cplex.py)
+    python run_h14.py            all tasks; 7-9 re-check the CPLEX results saved by run_h14_cplex.py
 
 Owner's plan (2026-11-09): once the whole model is built, every layer is rerun on 14 and 21 days. Defaults
 H1-H4 (decisions.md, provisional): the first 14 days of the same data and scenarios; the same physical
@@ -336,9 +336,20 @@ def task_at1(checks, solve=False):
     return table
 
 
+def task789(checks, which):
+    """Tasks 7-9 were solved on CPLEX (run_h14_cplex.py); here their saved 14-day results are re-checked without CPLEX."""
+    spec = {"7": ("run_stochastic.py", "Task 7 (stochastic, 14 days)", OUT / "stochastic" / "checks_all.csv"),
+            "8": ("run_cvar.py", "Task 8 (CVaR, 14 days)", OUT / "cvar" / "checks_all.csv"),
+            "9": ("run_rolling.py", "Task 9 (rolling horizon, 14 days)", OUT / "rolling" / "checks_all.csv")}
+    script, g, path = spec[which]
+    run_layer(script, checks, g)
+    ok, detail = _all_pass(path)
+    checks.append(Check(g, "the saved CPLEX results pass every independent re-check on this machine", ok, detail))
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--tasks", default="1,2,3,4,5,w5,6,at1,10", help="comma-separated: 1,2,3,4,5,w5 (Week 5 baseline),6,at1,10")
+    ap.add_argument("--tasks", default="1,2,3,4,5,w5,6,at1,7,8,9,10", help="comma-separated: 1,2,3,4,5,w5 (Week 5 baseline),6,at1,7,8,9,10 (7-9 re-check saved CPLEX results)")
     ap.add_argument("--solve", action="store_true", help="also re-solve Task 6 and Additional Task 1 (about an hour each); otherwise their saved plans are re-checked")
     args = ap.parse_args()
     tasks = {x.strip().lower() for x in args.tasks.split(",")}
@@ -370,6 +381,10 @@ def main():
     if "at1" in tasks:
         print("Additional Task 1: late delivery on 14 days", flush=True)
         task_at1(checks, args.solve)
+    for t in ("7", "8", "9"):
+        if t in tasks:
+            print(f"Task {t}: re-check the saved 14-day CPLEX results", flush=True)
+            task789(checks, t)
     if "10" in tasks:
         print("Task 10: dynamic programming on 14 days", flush=True)
         task10(checks)

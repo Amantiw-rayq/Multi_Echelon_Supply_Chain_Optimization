@@ -41,6 +41,12 @@ Week 5 baseline (14 days),"every physical rule holds in every baseline plan (out
 Week 5 baseline (14 days),the siloed baseline costs more than 4b on every 14-day dataset,True,
 "Task 6 (integrated MILP, 14 days)",run_integrated.py --days 14 runs and passes its own checks,True,exit code 0; log results/h14/logs/run_integrated.log
 "Task 6 (integrated MILP, 14 days)",every saved plan passes the independent checks; the integrated plan is no worse than any other complete plan,True,228 of 228
+"Task 7 (stochastic, 14 days)",run_stochastic.py --days 14 runs and passes its own checks,True,exit code 0; log results/h14/logs/run_stochastic.log
+"Task 7 (stochastic, 14 days)",the saved CPLEX results pass every independent re-check on this machine,True,15284 of 15284
+"Task 8 (CVaR, 14 days)",run_cvar.py --days 14 runs and passes its own checks,True,exit code 0; log results/h14/logs/run_cvar.log
+"Task 8 (CVaR, 14 days)",the saved CPLEX results pass every independent re-check on this machine,True,81 of 81
+"Task 9 (rolling horizon, 14 days)",run_rolling.py --days 14 runs and passes its own checks,True,exit code 0; log results/h14/logs/run_rolling.log
+"Task 9 (rolling horizon, 14 days)",the saved CPLEX results pass every independent re-check on this machine,True,62 of 62
 "Task 10 (dynamic programming, 14 days)",run_dp.py --days 14 runs and passes its own checks,True,exit code 0; log results/h14/logs/run_dp.log
 "Task 10 (dynamic programming, 14 days)","DP = MILP with known demand, (s, S) structure and every other DP check hold",True,6 of 6
 "Additional Task 1 (late delivery, 14 days)",run_late_delivery.py --days 14 runs and passes its own checks,True,exit code 0; log results/h14/logs/run_late_delivery.log

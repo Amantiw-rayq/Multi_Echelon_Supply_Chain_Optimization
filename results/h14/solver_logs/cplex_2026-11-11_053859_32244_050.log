@@ -1,0 +1,104 @@
+Solver command line: ['D:\\Gurobi\\cplex\\bin\\x64_win64\\cplex.exe']
+
+
+Welcome to IBM(R) ILOG(R) CPLEX(R) Interactive Optimizer 22.2.0.0
+  with Simplex, Mixed Integer & Barrier Optimizers
+5725-A06 5725-A29 5724-Y48 5724-Y49 5724-Y54 5724-Y55 5655-Y21
+Copyright IBM Corp. 1988, 2026.  All Rights Reserved.
+
+Type 'help' for a list of available commands.
+Type 'help' followed by a command name for more
+information on commands.
+
+CPLEX> Logfile 'cplex.log' closed.
+Logfile 'D:\ACADEMICS\SHEETS\northstar_h14_cplex\northstar_h14_cplex\results\solver_logs\cplex_2026-11-11_053859_32244_050.log' open.
+CPLEX> New value for time limit in seconds: 60
+CPLEX> New value for mixed integer optimality gap tolerance: 0.001
+CPLEX> New value for absolute mixed integer optimality gap tolerance: 1e-06
+CPLEX> New value for seed to initialize the random number generator: 1
+CPLEX> New value for default parallel thread count: 4
+CPLEX> Problem 'C:\Users\amana\AppData\Local\Temp\tmpm7846ozi.pyomo.lp' read.
+Read time = 0.02 sec. (0.20 ticks)
+CPLEX> Problem name         : C:\Users\amana\AppData\Local\Temp\tmpm7846ozi.pyomo.lp
+Objective sense      : Minimize
+Variables            :    2016  [Nneg: 1695,  Fix: 1,  Box: 204,  Binary: 116]
+Objective nonzeros   :    1542
+Linear constraints   :    1860  [Less: 1164,  Greater: 14,  Equal: 682]
+  Nonzeros           :    6224
+  RHS nonzeros       :     876
+
+Variables            : Min LB: 0.000000         Max UB: 4.000000       
+Objective nonzeros   : Min   : 0.2500000        Max   : 71600.41       
+Linear constraints   :
+  Nonzeros           : Min   : 0.005482720      Max   : 3508.861       
+  RHS nonzeros       : Min   : 1.000000         Max   : 11942.00       
+CPLEX> Version identifier: 22.2.0.0 | 2026-05-04 | 5dff98e58
+CPXPARAM_Threads                                 4
+CPXPARAM_RandomSeed                              1
+CPXPARAM_TimeLimit                               60
+CPXPARAM_MIP_Tolerances_MIPGap                   0.001
+Tried aggregator 2 times.
+MIP Presolve eliminated 743 rows and 155 columns.
+MIP Presolve modified 114 coefficients.
+Aggregator did 232 substitutions.
+Reduced MIP has 885 rows, 1629 columns, and 4667 nonzeros.
+Reduced MIP has 63 binaries, 0 generals, 0 SOSs, and 0 indicators.
+Presolve time = 0.00 sec. (4.06 ticks)
+Probing time = 0.00 sec. (0.06 ticks)
+Tried aggregator 1 time.
+Detecting symmetries...
+Reduced MIP has 885 rows, 1629 columns, and 4667 nonzeros.
+Reduced MIP has 63 binaries, 0 generals, 0 SOSs, and 0 indicators.
+Presolve time = 0.01 sec. (2.02 ticks)
+Probing time = 0.00 sec. (0.06 ticks)
+Clique table members: 2.
+MIP emphasis: balance optimality and feasibility.
+MIP search method: dynamic search.
+Parallel mode: deterministic, using up to 4 threads.
+Root relaxation solution time = 0.02 sec. (12.40 ticks)
+
+        Nodes                                         Cuts/
+   Node  Left     Objective  IInf  Best Integer    Best Bound    ItCnt     Gap
+
+      0     0   469330.3519    25                 469330.3519      894         
+*     0+    0                       922400.4757   469330.3519            49.12%
+      0     0   473008.1737    33   922400.4757      Cuts: 85     1009   48.72%
+*     0+    0                       537922.8396   473008.1737            12.07%
+      0     0   474974.8799    41   537922.8396      Cuts: 76     1122   11.70%
+*     0+    0                       491326.5392   474974.8799             3.33%
+      0     0   475458.1297    43   491326.5392      Cuts: 31     1175    3.23%
+      0     0   475721.3274    38   491326.5392      Cuts: 24     1205    3.18%
+      0     0   475729.5545    41   491326.5392       Cuts: 4     1209    3.17%
+Detecting symmetries...
+      0     0   475736.7602    41   491326.5392    MIRcuts: 1     1216    3.17%
+*     0+    0                       484249.7925   475736.7602             1.76%
+*     0+    0                       480297.4303   475736.7602             0.95%
+Detecting symmetries...
+      0     2   475736.7602    41   480297.4303   476493.9818     1216    0.79%
+Elapsed time = 0.28 sec. (224.02 ticks, tree = 0.02 MB, solutions = 5)
+*    69+   17                       479785.2130   477779.9642             0.42%
+*    94+   16                       478983.5033   477845.6155             0.24%
+
+Flow cuts applied:  12
+Mixed integer rounding cuts applied:  71
+Lift and project cuts applied:  22
+Gomory fractional cuts applied:  6
+
+Root node processing (before b&c):
+  Real time             =    0.28 sec. (223.53 ticks)
+Parallel b&c, 4 threads:
+  Real time             =    0.12 sec. (115.48 ticks)
+  Sync time (average)   =    0.03 sec.
+  Wait time (average)   =    0.00 sec.
+                          ------------
+Total (root+branch&cut) =    0.41 sec. (339.01 ticks)
+
+Solution pool: 7 solutions saved.
+
+MIP - Integer optimal, tolerance (0.001/1e-06):  Objective =  4.7898350334e+05
+Current MIP best bound =  4.7854354976e+05 (gap = 439.954, 0.09%)
+Solution time =    0.41 sec.  Iterations = 6298  Nodes = 116 (16)
+Deterministic time = 339.02 ticks  (835.02 ticks/sec)
+
+CPLEX> Incumbent solution written to file 'C:\Users\amana\AppData\Local\Temp\tmp7yqd9lqo.cplex.sol'.
+CPLEX> 
