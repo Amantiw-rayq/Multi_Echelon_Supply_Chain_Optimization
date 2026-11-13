@@ -1,6 +1,6 @@
 COMMAND: C:\Users\Jayaram\Downloads\matheconproject\.venv\Scripts\python.exe run_h14.py
 EXIT CODE: 0
-SECONDS: 639.9
+SECONDS: 687.2
 
 Task 1: data and scenarios on 14 days
                                              Measure  21-day case  14-day case
@@ -60,22 +60,22 @@ Cost +% with DC opening stock x 0.25                              5.770201      
 Cost +% with DC opening stock x 0.75                             -0.296569                        -0.438654
 Task 4: revised simplex on 14 days
  Days Case  Rows  Variables                                 Solver     Objective  Iterations  Median seconds
-   21 full  1027       1260 Revised simplex (Python, from scratch) 534614.331395       779.0       62.492151
-   21 full  1027       1260                          HiGHS simplex 534614.331395         NaN        0.104355
-   21 full  1027       1260                   HiGHS interior point 534614.331395         NaN        0.126563
-   14 full   691        826 Revised simplex (Python, from scratch) 361447.151768       529.0       15.800283
-   14 full   691        826                          HiGHS simplex 361447.151768         NaN        0.116272
-   14 full   691        826                   HiGHS interior point 361447.151768         NaN        0.086340
+   21 full  1027       1260 Revised simplex (Python, from scratch) 534614.331395       779.0       68.628776
+   21 full  1027       1260                          HiGHS simplex 534614.331395         NaN        0.121752
+   21 full  1027       1260                   HiGHS interior point 534614.331395         NaN        0.144486
+   14 full   691        826 Revised simplex (Python, from scratch) 361447.151768       529.0       18.637366
+   14 full   691        826                          HiGHS simplex 361447.151768         NaN        0.139995
+   14 full   691        826                   HiGHS interior point 361447.151768         NaN        0.091405
 Task 5: lot-sizing MILP on 14 days
                  Case  Days            LP   4a (setups)  4b (changeovers)  4a above LP  4b above LP  Setups (4a)  Changeovers (4b)  Changeovers per day (4b)  4a seconds  4b seconds
-       Base, C = 1.75    21 534614.331395 707272.229992     549590.297132     0.322958     0.028013           27                32                  1.523810   35.082998    1.778302
-              C = 1.5    21 537624.183394 714388.279248     555807.627826     0.328787     0.033822           27                30                  1.428571   35.066684    9.156821
-              C = 2.0    21 533981.065853 705629.150547     547443.636593     0.321450     0.025212           27                34                  1.619048   79.448340    1.775600
-Realistic-cost preset    21 488711.030093 498795.659432     492773.037313     0.020635     0.008312           24                 6                  0.285714  255.266201   21.645097
-       Base, C = 1.75    14 361447.151768 464308.053452     370901.467205     0.284581     0.026157           17                20                  1.428571    7.709444    3.387983
-              C = 1.5    14 364307.273418 470694.766238     376091.040291     0.292027     0.032346           16                18                  1.285714   10.070744    4.353062
-              C = 2.0    14 360180.672042 462309.479368     368514.880535     0.283549     0.023139           17                19                  1.357143    8.620817    1.409931
-Realistic-cost preset    14 314056.992613 320309.530572     316528.253734     0.019909     0.007869           15                 4                  0.285714   18.789226    2.817606
+       Base, C = 1.75    21 534614.331395 707272.229992     549590.297132     0.322958     0.028013           27                32                  1.523810   35.941724    1.798998
+              C = 1.5    21 537624.183394 714388.279248     555807.627826     0.328787     0.033822           27                30                  1.428571   35.688493    9.228005
+              C = 2.0    21 533981.065853 705629.150547     547443.636593     0.321450     0.025212           27                34                  1.619048   79.902843    1.765275
+Realistic-cost preset    21 488711.030093 498795.659432     492773.037313     0.020635     0.008312           24                 6                  0.285714  268.515688   23.360283
+       Base, C = 1.75    14 361447.151768 464308.053452     370901.467205     0.284581     0.026157           17                20                  1.428571    8.044211    3.397858
+              C = 1.5    14 364307.273418 470694.766238     376091.040291     0.292027     0.032346           16                18                  1.285714   10.357343    4.686493
+              C = 2.0    14 360180.672042 462309.479368     368514.880535     0.283549     0.023139           17                19                  1.357143    8.750877    1.407770
+Realistic-cost preset    14 314056.992613 320309.530572     316528.253734     0.019909     0.007869           15                 4                  0.285714   19.154836    2.944242
 Week 5: siloed baseline on 14 days
                  Case  Days  Baseline (per-case)  Baseline (whole-truck)            LP       4b MILP  Baseline above 4b       Holding  Holding share  Changeovers  Lost cases  Lowest market fill  Ending shortfall (cases)
        Base, C = 1.75    21         1.345917e+06            1.454342e+06 534614.331395 549590.297132           1.448946 729311.631096       0.541870           34         0.0                 1.0                  740.9264

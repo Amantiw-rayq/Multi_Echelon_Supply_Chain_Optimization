@@ -145,6 +145,8 @@ def build():
     bb = base[base.Case == "Base, C = 1.75"].set_index("Days")
     breal = base[base.Case == "Realistic-cost preset"].set_index("Days")
     integ = rd("h14/integrated/comparison_14_vs_21.csv").set_index("Days")
+    PTT_ = "Plan first, truck afterwards (Stage B)"
+    prov_int = {t: 1 - integ.loc[t, "Integrated model (Stage C)"] / (integ.loc[t, PTT_] * (1 - integ.loc[t, f"{PTT_}: gap"])) for t in (21, 14)}
     late = rd("h14/late_delivery/comparison_14_vs_21.csv")
     l5 = late[late.Plan == "Layer 5 integrated"].set_index("Days")
     st = {21: dict(rd("stochastic/run1_no_groups/values.csv").itertuples(index=False, name=None)), 14: dict(rd("h14/stochastic/values.csv").itertuples(index=False, name=None))}
@@ -385,7 +387,7 @@ fleet:              Σ trips still out on day t ≤ 18 + e_t,   e_t ≤ 3 premiu
 {decisions([("T1", "Labor-hours rule", "Owner"), ("T2", "Workers belong to the plant's one line", "Owner"), ("T3", "Premium trucks 600 on top of the trip cost, up to 3 a day", "Owner"), ("T4", "No lane limits beyond docks", "Owner"), ("T5", "0.01 CU tie-break per open shift-day", "Owner")])}
 {assumptions(["L1", "L2", "L3", "L4", "L5", "F1", "F2", "F3", "F4"])}
 <h3>What it means</h3>{inf([
-    ("solid", f"Planning everything together beats planning production first: by at least {pct(integ.loc[21, 'Integrated below plan-then-truck'], 1)} (21 days) and {pct(integ.loc[14, 'Integrated below plan-then-truck'], 1)} (14 days). 'At least', because the integrated plan is a real plan and the optimum can only be cheaper."),
+    ("solid", f"Planning everything together beats planning production first. The plans found differ by {pct(integ.loc[21, 'Integrated below plan-then-truck'], 1)} (21 days) and {pct(integ.loc[14, 'Integrated below plan-then-truck'], 1)} (14 days). Both solves stopped short of proven optimality, so allowing for the sequential plan's own gap, the proven minimum saving is {pct(prov_int[21], 1)} and {pct(prov_int[14], 1)}."),
     ("solid", f"Real labor and whole trucks cost much more than the earlier per-case shortcut suggested: the integrated plan is {pct(integ.loc[21, 'Integrated above 4b (adds labor and whole trucks)'], 0)} above 4b on 21 days."),
     ("np", f"A bigger saving on 14 days is not proven: the 21-day solve stopped {pct(integ.loc[21, 'Integrated model (Stage C): gap'], 1)} above its bound."),
 ])}"""))
@@ -491,7 +493,7 @@ V_t(I) = min over order q ≥ 0 of  { K·[q > 0] + c·q + E[ h·(I + q − D_t)�
     S.append(chapter(17, "The six research questions", f"""
 <p class="q">Q1. How much does integrated planning save compared with siloed rules?</p>
 <p>About half of realized cost. In simulation on the same months, daily re-planned integrated operation costs {pct(min(silo[21].values()), 0)}-{pct(max(silo[21].values()), 0)} less than the siloed rules (21 days) and {pct(min(silo[14].values()), 0)}-{pct(max(silo[14].values()), 0)} less (14 days), and on 21 days serves every customer within 3 days (one 14-day test month lost 199 cases).
-Most of the saving is stock the siloed teams hold to protect themselves. In the deterministic models, integrating workers and trucks saves at least {pct(integ.loc[21, 'Integrated below plan-then-truck'], 1)} over planning production first. {TAG['solid']}</p>
+Most of the saving is stock the siloed teams hold to protect themselves. In the deterministic models, integrating workers and trucks saves {pct(integ.loc[21, 'Integrated below plan-then-truck'], 1)} over planning production first between the plans found, and at least {pct(prov_int[21], 1)} once both solver gaps are allowed for ({pct(prov_int[14], 1)} on 14 days). {TAG['solid']}</p>
 <p class="q">Q2. What is the value of stochastic planning?</p>
 <p>Small. VSS is at most about 2.3% of the cost (21 days: 0 to {money(st[21]['VSS high'])}; 14 days: proven {money(st[14]['VSS low'])} to {money(st[14]['VSS high'])}). A perfect forecast would be worth about 1.3-1.4%. Planning for uncertainty pays little here because NorthStar's fallback options (premium trucks, overtime, late delivery) are cheap. {TAG['solid']}</p>
 <p class="q">Q3. What does the cost-versus-CVaR frontier show?</p>

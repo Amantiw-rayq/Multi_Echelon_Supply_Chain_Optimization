@@ -104,6 +104,8 @@ def build():
     base = rd("h14/baseline/comparison_14_vs_21.csv")
     bbase = base[base.Case == "Base, C = 1.75"].set_index("Days")
     integ = rd("h14/integrated/comparison_14_vs_21.csv").set_index("Days")
+    PTT_ = "Plan first, truck afterwards (Stage B)"
+    prov_int = {t: 1 - integ.loc[t, "Integrated model (Stage C)"] / (integ.loc[t, PTT_] * (1 - integ.loc[t, f"{PTT_}: gap"])) for t in (21, 14)}
     late = rd("h14/late_delivery/comparison_14_vs_21.csv")
     l5 = late[late.Plan == "Layer 5 integrated"].set_index("Days")
     st = {21: dict(rd("stochastic/run1_no_groups/values.csv").itertuples(index=False, name=None)), 14: dict(rd("h14/stochastic/values.csv").itertuples(index=False, name=None))}
@@ -146,7 +148,7 @@ assumptions it rests on, results on both horizons side by side, and what the com
     ("solid", f"<b>Rolling-horizon planning was the cheapest policy in all 10 simulated months</b> (5 per horizon): {pct(min(roll_sav[14].values()), 1)}-{pct(max(roll_sav[14].values()), 1)} below the one-shot plan on 14 days and {pct(min(roll_sav[21].values()), 1)}-{pct(max(roll_sav[21].values()), 1)} on 21 days."),
     ("solid", f"<b>Planning for uncertainty has a proven, small value on 14 days:</b> the value of the stochastic solution is at least {money(vss_min14)} CU ({pct(vss_min14 / st[14]['EEV'], 2)} of the expected cost). On 21 days it could only be bounded between 0 and {money(st[21]['VSS high'])}."),
     ("ind", f"<b>A shorter horizon is dominated by its start and end.</b> Opening stock covers {pct(data.loc['Opening stock and pipeline, share of horizon demand', '14-day case'], 0)} of 14-day demand against {pct(data.loc['Opening stock and pipeline, share of horizon demand', '21-day case'], 0)}, and the ending-stock rule weighs more, so 14-day totals depend more on those two assumptions."),
-    ("np", f"<b>Integration looks worth more on 14 days</b> (at least {pct(integ.loc[14, 'Integrated below plan-then-truck'], 1)} below plan-first-truck-later, against at least {pct(integ.loc[21, 'Integrated below plan-then-truck'], 1)}), but the 21-day integrated solve has a {pct(integ.loc[21, 'Integrated model (Stage C): gap'], 1)} gap, so the true 21-day saving may be as large."),
+    ("np", f"<b>Integration looks worth more on 14 days</b> (proven at least {pct(prov_int[14], 1)} below plan-first-truck-later, against at least {pct(prov_int[21], 1)} on 21 days), but the 21-day integrated solve has a {pct(integ.loc[21, 'Integrated model (Stage C): gap'], 1)} gap, so the true 21-day saving may be as large."),
 ])}
 <h3>Contents</h3><ol class="toc">
 <li>The project and its scale</li><li>How the 14-day case was built: decisions H1-H8</li><li>Task 1: data and scenarios</li><li>Task 2: the LP (Layer 1)</li>
@@ -349,7 +351,7 @@ ending targets, the boundary weighs more on 14 days (chapter 3), and that drives
             ("T4", "No lane limits beyond docks", "Owner"), ("T5", "0.01 CU tie-break per open shift-day (reported separately)", "Owner"), ("A3, A4", "Capacity tied to workers; overtime only on open shifts", "Owner rulings")])}
 {assumptions(["L1", "L2", "L3", "L4", "L5", "F1", "F2", "F3", "F4", "F5"])}
 <h3>Inferences</h3>{inf([
-    ("solid", f"On both horizons the integrated plan is cheaper than both sequential approaches, and it is a real, workable plan, so integration is worth <b>at least</b> {pct(integ.loc[21, 'Integrated below plan-then-truck'], 1)} (21 days) and {pct(integ.loc[14, 'Integrated below plan-then-truck'], 1)} (14 days) against planning production first."),
+    ("solid", f"On both horizons the integrated plan is cheaper than both sequential approaches. The plans found differ by {pct(integ.loc[21, 'Integrated below plan-then-truck'], 1)} (21 days) and {pct(integ.loc[14, 'Integrated below plan-then-truck'], 1)} (14 days); allowing for the sequential solve's own gap, integration is proven worth <b>at least</b> {pct(prov_int[21], 1)} and {pct(prov_int[14], 1)}."),
     ("np", f"Whether integration is worth <i>more</i> on 14 days is not proven: the 21-day integrated solve stopped {pct(integ.loc[21, 'Integrated model (Stage C): gap'], 1)} above its bound, so its true optimum, and saving, could be as large as on 14 days."),
     ("solid", f"Adding real labor and whole trucks costs {pct(integ.loc[21, 'Integrated above 4b (adds labor and whole trucks)'], 0)} (21 days) and {pct(integ.loc[14, 'Integrated above 4b (adds labor and whole trucks)'], 0)} (14 days) over 4b: the per-case truck cost of the earlier layers understates real trucking."),
     ("ind", "The smaller model is much easier: the proven gap halves on 14 days, and the sequential stages solve to optimality."),
