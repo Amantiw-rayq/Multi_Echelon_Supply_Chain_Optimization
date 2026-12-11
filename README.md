@@ -47,7 +47,7 @@ python -m unittest discover -s tests   # 243 unit tests (about a minute)
 | Bottlenecks | Staffed shift time and truck space bind; machine capacity almost never does |
 | Validation | **4,567 automated checks passed, 0 failed** in the last full run |
 
-The full story, from the problem to the answers, is in [`reports/NorthStar_complete_report.pdf`](https://www.google.com/search?q=reports/NorthStar_complete_report.pdf).
+The full story, from the problem to the answers, is in [`reports/NorthStar_complete_report.pdf`](reports/NorthStar_complete_report.pdf).
 
 ## The model, layer by layer
 <p align="center">
