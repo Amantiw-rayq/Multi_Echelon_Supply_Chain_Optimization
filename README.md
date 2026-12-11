@@ -103,9 +103,8 @@ The full story, from the problem to the answers, is in [`reports/NorthStar_compl
 
 ## Reports and presentation
 
-* [`reports/NorthStar_complete_report.pdf`](https://www.google.com/search?q=reports/NorthStar_complete_report.pdf): the final report, the complete project from problem to models to answers to verification, on both horizons (58 pages)
-* [`reports/NorthStar_14_vs_21_report.pdf`](https://www.google.com/search?q=reports/NorthStar_14_vs_21_report.pdf): every task compared on the 21-day and 14-day horizons, with decisions, assumptions and evidence-tagged inferences (33 pages)
-* [`presentation/NorthStar_final_slides.pdf`](https://www.google.com/search?q=presentation/NorthStar_final_slides.pdf): the final presentation slides
+* [`reports/NorthStar_complete_report.pdf`](reports/NorthStar_complete_report.pdf): the final report, the complete project from problem to models to answers to verification, on both horizons (58 pages)
+* [`presentation/NorthStar_final_slides.pdf`](reports/Project_Slides.pdf): the final presentation slides
 
 ## Setup
 
@@ -116,7 +115,7 @@ python -m venv .venv
 ```
 
 * **Solvers:** HiGHS (installed with `highspy`) runs every layer up to Layer 5 and the dynamic program. The stochastic, CVaR and rolling-horizon layers were solved with **CPLEX** (academic licence), which is not installed by pip.
-* **Raw data:** download the M5 Forecasting – Accuracy archive (source and MD5 checksum in [`docs/references.md`](https://www.google.com/search?q=docs/references.md)) to `data/raw/m5/m5-forecasting-accuracy.zip`. Only needed to regenerate `data/final`, which is already included.
+* **Raw data:** download the M5 Forecasting – Accuracy archive (source and MD5 checksum in [`docs/references.md`](docs/references.md)) to `data/raw/m5/m5-forecasting-accuracy.zip`. Only needed to regenerate `data/final`, which is already included.
 * **Optional:** Microsoft Edge, which `tools/build_complete_report.py` uses to print the report to PDF.
 
 ## Reproducing the results
@@ -133,11 +132,11 @@ Long solves (`run_integrated.py --solve`, `run_late_delivery.py --solve`, `run_s
 
 ## Documentation
 
-* [`docs/specification.md`](https://www.google.com/search?q=docs/specification.md): every equation as implemented
-* [`docs/decisions.md`](https://www.google.com/search?q=docs/decisions.md): all modelling rulings and decisions
-* [`docs/assumptions.md`](https://www.google.com/search?q=docs/assumptions.md): every assumption with its evidence level
-* [`docs/research_conclusions.md`](https://www.google.com/search?q=docs/research_conclusions.md): answers to the six research questions
-* [`docs/h14_case.md`](https://www.google.com/search?q=docs/h14_case.md): the 14-day horizon case
+* [`docs/specification.md`](docs/specification.md): every equation as implemented
+* [`docs/decisions.md`](docs/decisions.md): all modelling rulings and decisions
+* [`docs/assumptions.md`](docs/assumptions.md): every assumption with its evidence level
+* [`docs/research_conclusions.md`](docs/research_conclusions.md): answers to the six research questions
+* [`docs/h14_case.md`](docs/h14_case.md): the 14-day horizon case
 
 ## Limitations
 
