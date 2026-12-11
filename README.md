@@ -1,122 +1,147 @@
-# NorthStar: Multi-Echelon Supply Chain Optimization
+```markdown
+<p align="center">
+  <img src="assets/banner.png" alt="NorthStar Supply Chain Optimization" width="100%">
+</p>
 
-Integrated production and distribution planning for a multi-echelon supply chain (the NorthStar case). The project builds and compares several optimization approaches on the same data, from classical LP/MILP formulations to stochastic, risk-averse (CVaR) and rolling-horizon planning.
+# Supply Chain Optimization Under Uncertainty
 
-## Methods covered
+<p align="center">
+  <img src="https://img.shields.io/badge/python-3.13%20%7C%203.14-3776AB" alt="Python 3.13 | 3.14">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="License MIT">
+  <img src="https://img.shields.io/badge/checks-4%2C567%20passing-brightgreen" alt="Checks 4,567 passing">
+  <img src="https://img.shields.io/badge/modelling-Pyomo-orange" alt="Modelling Pyomo">
+  <img src="https://img.shields.io/badge/solvers-HiGHS%20%7C%20CPLEX-lightgrey" alt="Solvers HiGHS | CPLEX">
+</p>
 
-| Area | What it does |
-|---|---|
-| LP / Simplex | Linear programming formulation and a simplex implementation |
-| MILP | Mixed-integer formulation of the planning problem |
-| Duality | Dual values and sensitivity analysis |
-| Dynamic programming | DP-based planning |
-| Heuristic H14 | Heuristic solution, with a CPLEX-backed variant for comparison |
-| Stochastic programming | Scenario-based model (EV, WS, EEV, SP, value of the stochastic solution) |
-| CVaR | Risk-averse planning across a range of lambda values |
-| Rolling horizon | Re-planning over a moving window |
-| Integrated model | Combined production and distribution planning |
-| Late delivery / scalability | Service-level analysis and solver scaling tests |
+**How much does a company save by planning production, inventory, staff and trucks together instead of department by department, and how should it plan when demand is uncertain and factories break down?**
 
-## Project structure
+This project answers that for **NorthStar Consumer Goods**, a fictional manufacturer with 2 plants, 2 distribution centres and 5 regional markets, using **real Walmart M5 demand**. It builds one optimization model in layers, from a linear program to lot-sizing MILPs, an integrated workforce-and-truck model, two-stage stochastic programming, CVaR risk management and daily rolling-horizon re-planning. Every result is checked independently, on both a 21-day and a 14-day planning horizon.
+
+*HS3102 Operations Research project, Team 15.*
+
+## Quick start
+
+```bash
+git clone [https://github.com/kinglyjay/northstar-planning.git](https://github.com/kinglyjay/northstar-planning.git)
+cd northstar-planning
+pip install -r requirements.txt
+python run_lp.py                       # solve the base linear program (seconds)
+python -m unittest discover -s tests   # 243 unit tests (about a minute)
 
 ```
+
+> Costs are in a **synthetic cost unit (CU)**, not real currency. Demand is real; costs, capacities, labour and fleet data are documented synthetic assumptions (`config/assumption_register.json`).
+
+## Key results
+
+| Question | Answer |
+| --- | --- |
+| Integrated planning vs siloed departmental rules | Daily re-planned integrated operation cost **46–58% less** in the five simulated 21-day months (one month per test) |
+| Joint vs sequential workforce-and-truck planning | **3.1%** cheaper between the plans found; **proven minimum 1.5%** (21 days) and **7.0%** (14 days) |
+| Value of planning for uncertainty (VSS) | Small: **0–16,508 CU** (≤ 2.3% of cost) on 21 days; **proven 1,438–10,679 CU** on 14 days |
+| Risk (CVaR 95%) | Every bad month is a plant-outage month; protection (λ = 2) costs **+2.2%** average cost for **−1.7%** CVaR |
+| Rolling-horizon re-planning vs a fixed plan | Cheapest in **10 / 10** test combinations; 175 daily solves, all proved optimal |
+| Bottlenecks | Staffed shift time and truck space bind; machine capacity almost never does |
+| Validation | **4,567 automated checks passed, 0 failed** in the last full run |
+
+The full story, from the problem to the answers, is in [`reports/NorthStar_complete_report.pdf`](https://www.google.com/search?q=reports/NorthStar_complete_report.pdf).
+
+## The model, layer by layer
+
+| Layer | Model | Code | Results |
+| --- | --- | --- | --- |
+| Data | M5 demand → 13 tables, forecasts, 30 demand/outage scenarios | `src/northstar/data`, `run_data_pipeline.py` | `data/final`, `results/data_summary` |
+| 1 | Linear program (production, inventory, shipments) | `src/northstar/lp`, `run_lp.py` | `results/lp` |
+| 2 | Duality, shadow prices, sensitivity | `run_duality.py` | `results/duality` |
+| 3 | Revised simplex from scratch, benchmarked against HiGHS and MATLAB | `src/northstar/simplex`, `run_simplex.py`, `matlab/` | `results/simplex` |
+| 4 | Lot-sizing MILP (setups, sequence-dependent changeovers) | `src/northstar/milp`, `run_milp.py` | `results/milp` |
+| — | Siloed rule-based baseline | `src/northstar/baseline`, `run_baseline.py` | `results/baseline` |
+| 5 | Integrated workforce + transportation MILP | `src/northstar/integrated`, `run_integrated.py` | `results/integrated` |
+| + | Late delivery (up to 3 days) with churn cost | `run_late_delivery.py` | `results/late_delivery` |
+| 6 | Two-stage stochastic program, VSS and EVPI | `src/northstar/stochastic`, `run_stochastic.py` | `results/stochastic` |
+| 7 | CVaR risk-averse planning | `run_cvar.py` | `results/cvar` |
+| 8 | Rolling-horizon control and simulation | `src/northstar/rolling`, `run_rolling.py` | `results/rolling` |
+| 9 | Dynamic program, (s, S) policy | `src/northstar/dp`, `run_dp.py` | `results/dp` |
+| — | Scalability study, research questions | `run_scalability.py`, `run_research.py` | `results/scalability`, `results/research` |
+| — | 14-day horizon case (every layer) | `run_h14.py`, `run_h14_cplex.py` | `results/h14` |
+
+## Repository structure
+
+```text
 .
-├── config/          # JSON configuration (data_config, assumption_register, test_catalog)
-├── data/            # Input data and data-pipeline outputs
-├── src/             # Core library: models, solvers, data handling
-├── stochastic/      # Stochastic and scenario-based modelling code
-├── scripts/         # Entry points (run_*.py), one per method or task
-├── tests/           # Automated test suite
-├── tools/           # Helper utilities (report and speaker-script builders, etc.)
-├── excel/           # Excel inputs and outputs
-├── matlab/          # MATLAB code
-├── experiments/     # Experimental and exploratory runs
-├── figures/         # Figures used in reports and slides
-├── reports/         # Written reports
-├── docs/            # Documentation, problem statement and slides
-├── results/         # Generated outputs (not tracked by git)
-├── archive/         # Old zips and raw run data (not tracked by git)
+├── README.md
+├── CITATION.cff
+├── assets/                    README images
+├── LICENSE
 ├── requirements.txt
-├── .gitignore
-└── .gitattributes
+├── run_*.py                   entry points, one per layer (see the table above)
+├── config/                    every parameter and seed; the assumption register
+├── data/
+│   ├── final/                 the 13 processed input tables
+│   ├── sensitivity/           alternative datasets (presets)
+│   ├── metadata/              calibration terms and checksums
+│   └── raw/m5/                place the M5 archive here (not included)
+├── src/northstar/             the models: data, lp, simplex, milp, baseline, integrated, stochastic, rolling, dp
+├── tests/                     unit tests
+├── tools/                     report builders, test helpers
+├── experiments/               one-off diagnostics
+├── matlab/                    MATLAB revised simplex benchmark
+├── excel/                     live Excel version of the LP
+├── docs/                      formulations, decisions, assumptions, references
+├── results/                   every result table, figure and saved plan; test logs
+├── reports/                   the final report and the 14-vs-21-day report (PDF)
+└── presentation/              final presentation slides and figures
+
 ```
 
-`results/`, `archive/`, `.venv/` and `__pycache__/` are generated or local-only and are excluded by `.gitignore`.
+## Reports and presentation
+
+* [`reports/NorthStar_complete_report.pdf`](https://www.google.com/search?q=reports/NorthStar_complete_report.pdf): the final report, the complete project from problem to models to answers to verification, on both horizons (58 pages)
+* [`reports/NorthStar_14_vs_21_report.pdf`](https://www.google.com/search?q=reports/NorthStar_14_vs_21_report.pdf): every task compared on the 21-day and 14-day horizons, with decisions, assumptions and evidence-tagged inferences (33 pages)
+* [`presentation/NorthStar_final_slides.pdf`](https://www.google.com/search?q=presentation/NorthStar_final_slides.pdf): the final presentation slides
 
 ## Setup
 
-1. Clone the repository:
-
-   ```bash
-   git clone https://github.com/Amantiw-rayq/Multi_Echelon_Supply_Chain_Optimization.git
-   cd Multi_Echelon_Supply_Chain_Optimization
-   ```
-
-2. Create and activate a virtual environment:
-
-   ```powershell
-   python -m venv .venv
-   .venv\Scripts\activate        # Windows
-   # source .venv/bin/activate   # macOS / Linux
-   ```
-
-3. Install the dependencies:
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **CPLEX (optional, needed for the CPLEX-based runs).** Install IBM CPLEX Optimization Studio separately and make sure its Python API (`cplex` / `docplex`) is available in the virtual environment. A license is required for models above the community-edition size limits.
-
-## Running the project
-
-Run all commands from the project root.
-
 ```bash
-python -m scripts.run_data_pipeline   # build input data
-python -m scripts.run_baseline        # baseline plan
-python -m scripts.run_lp              # LP model
-python -m scripts.run_simplex         # simplex implementation
-python -m scripts.run_milp            # MILP model
-python -m scripts.run_duality         # duality and sensitivity
-python -m scripts.run_dp              # dynamic programming
-python -m scripts.run_h14             # H14 heuristic
-python -m scripts.run_h14_cplex       # H14 vs CPLEX
-python -m scripts.run_stochastic      # stochastic programming
-python -m scripts.run_cvar            # CVaR (risk-averse) planning
-python -m scripts.run_rolling         # rolling horizon
-python -m scripts.run_integrated      # integrated production-distribution model
-python -m scripts.run_late_delivery   # late-delivery analysis
-python -m scripts.run_scalability     # scalability tests
-python -m scripts.run_excel           # Excel export
-python -m scripts.run_task8           # Task 8 (CVaR)
-python -m scripts.run_task9           # Task 9 (H14 and rolling horizon)
-python -m scripts.run_all_solves      # run every solve
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt      # Windows: .venv\Scripts\pip install -r requirements.txt
+
 ```
 
-Outputs are written to `results/`.
+* **Solvers:** HiGHS (installed with `highspy`) runs every layer up to Layer 5 and the dynamic program. The stochastic, CVaR and rolling-horizon layers were solved with **CPLEX** (academic licence), which is not installed by pip.
+* **Raw data:** download the M5 Forecasting – Accuracy archive (source and MD5 checksum in [`docs/references.md`](https://www.google.com/search?q=docs/references.md)) to `data/raw/m5/m5-forecasting-accuracy.zip`. Only needed to regenerate `data/final`, which is already included.
+* **Optional:** Microsoft Edge, which `tools/build_complete_report.py` uses to print the report to PDF.
 
-## Testing
+## Reproducing the results
 
 ```bash
-python -m scripts.run_all_tests
+python run_data_pipeline.py all    # data and validation
+python run_lp.py                   # Layer 1, and so on for each run_*.py
+python run_h14.py                  # the 14-day case (re-checks saved CPLEX results)
+python run_all_tests.py            # every check, logged to results/test_logs
+
 ```
 
-The test catalog is defined in `config/test_catalog.json`, and each run is logged. The latest run passed all 4,567 tests.
-
-## Configuration
-
-- `config/data_config.json`: data sources and model parameters
-- `config/assumption_register.json`: documented modelling assumptions
-- `config/test_catalog.json`: catalog of tests and checks
+Long solves (`run_integrated.py --solve`, `run_late_delivery.py --solve`, `run_stochastic.py --solve`, `run_cvar.py --solve`, `run_rolling.py --solve`) save their plans; without `--solve`, each script re-checks the saved results instead. Every plan is verified by a separate validator that never uses the model's own equations.
 
 ## Documentation
 
-Problem statement, slides and reports are in `docs/` and `reports/`. Figures are in `figures/`.
+* [`docs/specification.md`](https://www.google.com/search?q=docs/specification.md): every equation as implemented
+* [`docs/decisions.md`](https://www.google.com/search?q=docs/decisions.md): all modelling rulings and decisions
+* [`docs/assumptions.md`](https://www.google.com/search?q=docs/assumptions.md): every assumption with its evidence level
+* [`docs/research_conclusions.md`](https://www.google.com/search?q=docs/research_conclusions.md): answers to the six research questions
+* [`docs/h14_case.md`](https://www.google.com/search?q=docs/h14_case.md): the 14-day horizon case
 
-## Authors
+## Limitations
 
-- Aman Tiwari
-- Jayaram
+Synthetic costs and capacities; integrated and stochastic plans are best-found with proven optimality gaps, not proven optima; each rolling-horizon stress test is one simulated month; the two-stage model reveals each scenario's month at once, so its costs are optimistic.
 
-Developed as part of a Semester 5 course project on multi-echelon supply chain optimization.
+## Licence
+
+MIT; see [`LICENSE`](https://www.google.com/search?q=LICENSE). The M5 demand data remain subject to their own terms (see `docs/references.md`).
+
+```[cite: 1, 2, 3, 4, 5, 6, 7]
+
+Update the three image filenames (`assets/banner.png`, `assets/rolling_savings.png`, `assets/network_map.png`) to match the exact filenames in your `assets/` folder, and swap the `git clone` URL in **Quick start** if you are hosting this under your own GitHub username.
+
+```
