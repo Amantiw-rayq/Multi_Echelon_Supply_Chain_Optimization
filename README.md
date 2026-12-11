@@ -29,6 +29,9 @@ python run_lp.py                       # solve the base linear program (seconds)
 python -m unittest discover -s tests   # 243 unit tests (about a minute)
 
 ```
+<p align="center">
+  <img src="rolling_savings.png" alt="NorthStar Supply Chain Optimization" width="100%">
+</p>
 
 > Costs are in a **synthetic cost unit (CU)**, not real currency. Demand is real; costs, capacities, labour and fleet data are documented synthetic assumptions (`config/assumption_register.json`).
 
@@ -47,6 +50,10 @@ python -m unittest discover -s tests   # 243 unit tests (about a minute)
 The full story, from the problem to the answers, is in [`reports/NorthStar_complete_report.pdf`](https://www.google.com/search?q=reports/NorthStar_complete_report.pdf).
 
 ## The model, layer by layer
+<p align="center">
+  <img src="network_map.png" alt="NorthStar Supply Chain Optimization" width="100%">
+</p>
+
 
 | Layer | Model | Code | Results |
 | --- | --- | --- | --- |
