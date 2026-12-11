@@ -144,7 +144,7 @@ Synthetic costs and capacities; integrated and stochastic plans are best-found w
 
 ## Licence
 
-MIT; see [`LICENSE`](https://www.google.com/search?q=LICENSE). The M5 demand data remain subject to their own terms (see `docs/references.md`).
+MIT; see [`LICENSE`](LICENSE). The M5 demand data remain subject to their own terms (see `docs/references.md`).
 
 ```[cite: 1, 2, 3, 4, 5, 6, 7]
 
