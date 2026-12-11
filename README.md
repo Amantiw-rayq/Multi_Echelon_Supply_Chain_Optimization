@@ -1,4 +1,4 @@
-```markdown
+
 <p align="center">
   <img src="assets/banner.png" alt="NorthStar Supply Chain Optimization" width="100%">
 </p>
@@ -22,7 +22,7 @@ This project answers that for **NorthStar Consumer Goods**, a fictional manufact
 ## Quick start
 
 ```bash
-git clone [https://github.com/kinglyjay/northstar-planning.git](https://github.com/kinglyjay/northstar-planning.git)
+git clone [https://github.com/Amantiw-rayq/https://github.com/Amantiw-rayq/Multi_Echelon_Supply_Chain_Optimization.git)
 cd northstar-planning
 pip install -r requirements.txt
 python run_lp.py                       # solve the base linear program (seconds)
