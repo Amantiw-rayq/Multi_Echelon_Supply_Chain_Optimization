@@ -1,107 +1,122 @@
-# NorthStar: integrated production-distribution planning under uncertainty
+# NorthStar: Multi-Echelon Supply Chain Optimization
 
-HS3102 project, Team 15. **Current stage: data layer, Layer 1 LP, Layer 2 duality analysis, Layer 3 revised simplex, Layer 4 lot-sizing MILP, the Week 5 siloed baseline (provisional) and the Layer 5 integrated workforce and transport MILP. No stochastic models exist yet.**
+Integrated production and distribution planning for a multi-echelon supply chain (the NorthStar case). The project builds and compares several optimization approaches on the same data, from classical LP/MILP formulations to stochastic, risk-averse (CVaR) and rolling-horizon planning.
 
-NorthStar Consumer Goods is fictional. Demand history comes from real M5 Walmart data; all operational parameters are synthetic or drawn from published ranges and are documented.
+## Methods covered
 
-## Run it
+| Area | What it does |
+|---|---|
+| LP / Simplex | Linear programming formulation and a simplex implementation |
+| MILP | Mixed-integer formulation of the planning problem |
+| Duality | Dual values and sensitivity analysis |
+| Dynamic programming | DP-based planning |
+| Heuristic H14 | Heuristic solution, with a CPLEX-backed variant for comparison |
+| Stochastic programming | Scenario-based model (EV, WS, EEV, SP, value of the stochastic solution) |
+| CVaR | Risk-averse planning across a range of lambda values |
+| Rolling horizon | Re-planning over a moving window |
+| Integrated model | Combined production and distribution planning |
+| Late delivery / scalability | Service-level analysis and solver scaling tests |
 
-Use the project environment in `.venv`, which has every package, including Pyomo and HiGHS. The `python` found first on this machine's PATH (MSYS2) doesn't have them. To recreate it, run `python -m venv .venv` with the Windows Python install, then `.venv\Scripts\python.exe -m pip install -r requirements.txt`.
-
-```powershell
-.venv\Scripts\python.exe run_data_pipeline.py all         # generate, validate, report
-.venv\Scripts\python.exe run_lp.py                        # hand examples, then the LP
-.venv\Scripts\python.exe run_duality.py                   # duals, shadow prices, sensitivity
-.venv\Scripts\python.exe run_simplex.py                   # revised simplex benchmark, uses MATLAB if found
-.venv\Scripts\python.exe run_milp.py                      # lot-sizing MILP, about 25 minutes; results in results/milp
-.venv\Scripts\python.exe run_baseline.py                  # siloed baseline, after run_milp.py; results in results/baseline
-.venv\Scripts\python.exe run_integrated.py --solve         # Layer 5, about an hour; without --solve it re-checks saved plans
-.venv\Scripts\python.exe run_late_delivery.py --solve       # Additional Task 1; without --solve it re-runs LP, 4b, sensitivity and re-checks Layer 5
-.venv\Scripts\python.exe run_stochastic.py --solve          # Task 7 (needs CPLEX: see docs/stochastic_formulation.md); without --solve: scenarios, hand examples, feasibility, re-check saved plans
-.venv\Scripts\python.exe tools\probe_stochastic.py --engine cplex   # Task 7 timing probe for a solver
-.venv\Scripts\python.exe run_cvar.py --solve                # Task 8 CVaR (after Task 7's run); without --solve: CVaR checks, re-check saved plans
-.venv\Scripts\python.exe run_all_solves.py                  # Tasks 7 then 8 in one go (server); set N_JOBS (cores) at the top of the file
-.venv\Scripts\python.exe run_rolling.py --solve            # Task 9 rolling horizon (CPLEX); without --solve: checks, re-check saved results
-.venv\Scripts\python.exe run_task9.py                       # Task 9 in one go; set N_JOBS at the top of the file
-.venv\Scripts\python.exe run_research.py                    # the six research questions, from every task's results
-.venv\Scripts\python.exe run_dp.py                          # Task 10A dynamic program (single DC), DP vs MILP, (s, S) check
-.venv\Scripts\python.exe run_scalability.py                 # Task 10B scalability (about 40 min, HiGHS)
-.venv\Scripts\python.exe tools\build_final_report.py        # Task 10C final report (reports/NorthStar_final_report.pdf)
-.venv\Scripts\python.exe run_excel.py                     # assumptions document and Excel model
-powershell -ExecutionPolicy Bypass -File tools\verify_excel.ps1   # tests the workbook in Excel
-.venv\Scripts\python.exe -m unittest discover -s tests    # run after the above
-```
-
-`run_data_pipeline.py` and `run_lp.py` exit with status 1 if any validation check fails. The M5 archive must be at `data/raw/m5/m5-forecasting-accuracy.zip`; see `docs/references.md` for its source and checksum.
-
-## Test logs
-
-To run every test in the project and log it, with conditions, expected and obtained values, results and interpretations:
-
-```powershell
-.venv\Scripts\python.exe run_all_tests.py --commit
-```
-
-- `results/test_logs/latest/test_log.md`: the newest run, in readable form
-- `results/test_logs/latest/test_log.csv`: the same, for filtering
-- `results/test_logs/history.md`: one row per run
-- `docs/project_history.md`: what happened before logging began
-
-## Folder structure
+## Project structure
 
 ```
-matheconproject/
-├── README.md
-├── requirements.txt              pinned package versions
-├── run_data_pipeline.py          command-line entry point
-├── config/data_config.json       every parameter and seed
-├── config/assumption_register.json  source for the assumptions document and Excel sheet
-├── excel/NorthStar_LP_Model.xlsx    live Excel version of the LP
-├── run_excel.py                  builds the assumptions document and workbook
-├── tools/verify_excel.ps1        tests the workbook in real Excel
-├── data/
-│   ├── raw/m5/                   M5 archive, unchanged
-│   ├── final/                    the 13 CSV files (base case)
-│   ├── sensitivity/              presets that replace some base files
-│   └── metadata/                 calibration, checksums, day-of-week and SNAP terms
-├── docs/
-│   ├── data_dictionary.md        generated: columns, types, units, keys, examples
-│   ├── assumptions.md            generated: every assumption and how it was validated
-│   ├── decisions.md              formulation and method rulings
-│   ├── lp_formulation.md         Layer 1 equations, examples and findings
-│   ├── duality.md                Layer 2 dual derivation, shadow prices, sensitivity
-│   ├── revised_simplex.md        Layer 3 theory, worked example and benchmark
-│   ├── fill_rate_diagnostic.md   why the fill-rate constraint doesn't bind
-│   ├── project_history.md        chronology, including before logging began
-│   ├── deck_formulation.md       the deck's equations, uncorrected
-│   ├── schedule.md               revised 15-week schedule
-│   └── references.md             sources and what was verified
-├── experiments/                  one-off tests, such as the forecast trend test
-├── results/lp/                   LP summary, validation report, schedules per case, charts
-├── results/duality/              Layer 2 tables and charts
-├── results/simplex/              Layer 3 benchmark, iteration logs, verification report
-├── results/fill_rate_diagnostic/ fill-rate diagnostic tables and charts
-├── results/test_logs/            every test, run by run
-├── matlab/                       MATLAB simplex and benchmark script
-├── src/northstar/simplex/        standard form, revised simplex, instances
-├── results/data_summary/
-│   ├── validation_report*.md     generated, one per case
-│   ├── summary_statistics.md     generated
-│   ├── demand_statistics.csv     generated
-│   └── figures/                  six generated charts
-├── src/northstar/data/
-│   ├── schema.py                 definition of the 13 tables
-│   ├── m5.py                     real data extraction
-│   ├── demand.py                 forecasts, error model, scenarios, outages
-│   ├── parameters.py             network, production, labor, fleet, inventory
-│   ├── generate.py               builds and writes all tables
-│   ├── validate.py               automated checks
-│   └── report.py                 statistics, figures, dictionary
-├── src/northstar/lp/             data, model, solver, results, validation, examples, reporting
-├── run_lp.py                     Layer 1 entry point
-└── tests/                        fault injection, hand examples, leakage, reproducibility
+.
+├── config/          # JSON configuration (data_config, assumption_register, test_catalog)
+├── data/            # Input data and data-pipeline outputs
+├── src/             # Core library: models, solvers, data handling
+├── stochastic/      # Stochastic and scenario-based modelling code
+├── scripts/         # Entry points (run_*.py), one per method or task
+├── tests/           # Automated test suite
+├── tools/           # Helper utilities (report and speaker-script builders, etc.)
+├── excel/           # Excel inputs and outputs
+├── matlab/          # MATLAB code
+├── experiments/     # Experimental and exploratory runs
+├── figures/         # Figures used in reports and slides
+├── reports/         # Written reports
+├── docs/            # Documentation, problem statement and slides
+├── results/         # Generated outputs (not tracked by git)
+├── archive/         # Old zips and raw run data (not tracked by git)
+├── requirements.txt
+├── .gitignore
+└── .gitattributes
 ```
 
-## Key rule for later stages
+`results/`, `archive/`, `.venv/` and `__pycache__/` are generated or local-only and are excluded by `.gitignore`.
 
-Only `demand_history` rows with `split = train` may be used for fitting. Rows with `split = holdout` are the real demand for days 1–21, kept for out-of-sample testing.
+## Setup
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/Amantiw-rayq/Multi_Echelon_Supply_Chain_Optimization.git
+   cd Multi_Echelon_Supply_Chain_Optimization
+   ```
+
+2. Create and activate a virtual environment:
+
+   ```powershell
+   python -m venv .venv
+   .venv\Scripts\activate        # Windows
+   # source .venv/bin/activate   # macOS / Linux
+   ```
+
+3. Install the dependencies:
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. **CPLEX (optional, needed for the CPLEX-based runs).** Install IBM CPLEX Optimization Studio separately and make sure its Python API (`cplex` / `docplex`) is available in the virtual environment. A license is required for models above the community-edition size limits.
+
+## Running the project
+
+Run all commands from the project root.
+
+```bash
+python -m scripts.run_data_pipeline   # build input data
+python -m scripts.run_baseline        # baseline plan
+python -m scripts.run_lp              # LP model
+python -m scripts.run_simplex         # simplex implementation
+python -m scripts.run_milp            # MILP model
+python -m scripts.run_duality         # duality and sensitivity
+python -m scripts.run_dp              # dynamic programming
+python -m scripts.run_h14             # H14 heuristic
+python -m scripts.run_h14_cplex       # H14 vs CPLEX
+python -m scripts.run_stochastic      # stochastic programming
+python -m scripts.run_cvar            # CVaR (risk-averse) planning
+python -m scripts.run_rolling         # rolling horizon
+python -m scripts.run_integrated      # integrated production-distribution model
+python -m scripts.run_late_delivery   # late-delivery analysis
+python -m scripts.run_scalability     # scalability tests
+python -m scripts.run_excel           # Excel export
+python -m scripts.run_task8           # Task 8 (CVaR)
+python -m scripts.run_task9           # Task 9 (H14 and rolling horizon)
+python -m scripts.run_all_solves      # run every solve
+```
+
+Outputs are written to `results/`.
+
+## Testing
+
+```bash
+python -m scripts.run_all_tests
+```
+
+The test catalog is defined in `config/test_catalog.json`, and each run is logged. The latest run passed all 4,567 tests.
+
+## Configuration
+
+- `config/data_config.json`: data sources and model parameters
+- `config/assumption_register.json`: documented modelling assumptions
+- `config/test_catalog.json`: catalog of tests and checks
+
+## Documentation
+
+Problem statement, slides and reports are in `docs/` and `reports/`. Figures are in `figures/`.
+
+## Authors
+
+- Aman Tiwari
+- Jayaram
+
+Developed as part of a Semester 5 course project on multi-echelon supply chain optimization.
