@@ -1,6 +1,6 @@
 
 <p align="center">
-  <img src="assets/banner.png" alt="NorthStar Supply Chain Optimization" width="100%">
+  <img src="banner.png" alt="NorthStar Supply Chain Optimization" width="100%">
 </p>
 
 # Supply Chain Optimization Under Uncertainty
