@@ -1,6 +1,6 @@
 
 <p align="center">
-  <img src="banner.png" alt="NorthStar Supply Chain Optimization" width="100%">
+  <img src="figures/banner.png" alt="NorthStar Supply Chain Optimization" width="100%">
 </p>
 
 # Supply Chain Optimization Under Uncertainty
@@ -30,7 +30,7 @@ python -m unittest discover -s tests   # 243 unit tests (about a minute)
 
 ```
 <p align="center">
-  <img src="rolling_savings.png" alt="NorthStar Supply Chain Optimization" width="100%">
+  <img src="figures/rolling_savings.png" alt="NorthStar Supply Chain Optimization" width="100%">
 </p>
 
 > Costs are in a **synthetic cost unit (CU)**, not real currency. Demand is real; costs, capacities, labour and fleet data are documented synthetic assumptions (`config/assumption_register.json`).
@@ -51,7 +51,7 @@ The full story, from the problem to the answers, is in [`reports/NorthStar_compl
 
 ## The model, layer by layer
 <p align="center">
-  <img src="network_map.png" alt="NorthStar Supply Chain Optimization" width="100%">
+  <img src="figures/network_map.png" alt="NorthStar Supply Chain Optimization" width="100%">
 </p>
 
 
